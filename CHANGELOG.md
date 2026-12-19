@@ -155,6 +155,24 @@ by code that builds it, and every structural duplicate is gone.
   run exactly where it was; the YES paths un-freeze the sound before
   restarting or leaving. No path can leave the game running behind a
   dialog any more.
+- **The DLL layer lost ~5 MB of dead weight — the glib chain** (the
+  size-reduction plan, step 1): MSYS2's freetype pulled libharfbuzz →
+  libglib → libiconv / libpcre / libintl / libffi into every package,
+  and a game rendering plain TTFs never loads any of it. CI now builds
+  freetype from source (pinned VER-2-13-3) with every optional codec
+  disabled — no harfbuzz, png, zlib, bzip2, brotli, zstd — and ships
+  that minimal `libfreetype-6.dll` next to the exe. Windows resolves
+  DLL imports from the application folder first, so libsfml-graphics
+  binds to the minimal one and the fat chain never enters the bundle;
+  the ldd fixpoint still guarantees nothing the game imports can go
+  missing. A new CI guard FAILS the build if any glib-chain DLL
+  reappears, and the zip check's DLL floor drops 10 → 7 to match the
+  slim set (4 SFML + 3 GNU runtime + openal + minimal freetype).
+  Expected net drop ~4-5 MB raw across zip and installer; exact
+  numbers land in the CI size report.
+  Not done this round, on purpose: static-linking libstdc++ does NOT
+  shrink the bundle — the SFML and OpenAL DLLs import libstdc++-6.dll
+  themselves, so it stays either way. It only grows the exe.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
