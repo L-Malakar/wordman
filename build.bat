@@ -149,8 +149,18 @@ xcopy /y /d "%BIN%\libfreetype-6.dll"      "%OUT_DIR%\" >nul 2>nul
 xcopy /y /d "%BIN%\libgcc_s_seh-1.dll"     "%OUT_DIR%\" >nul 2>nul
 xcopy /y /d "%BIN%\libstdc++-6.dll"        "%OUT_DIR%\" >nul 2>nul
 xcopy /y /d "%BIN%\libwinpthread-1.dll"    "%OUT_DIR%\" >nul 2>nul
-:: Audio dependencies for sfml-audio (SFML 3 embeds its MP3/OGG/FLAC codecs
-:: inside libsfml-audio-3.dll, so libFLAC/libvorbis/libogg are not needed)
+:: Audio dependencies depend on HOW the sfml in %BIN% was built. The MSYS2
+:: package links the system codec DLLs - libsfml-audio-3.dll hard-imports
+:: libFLAC.dll + libogg-0.dll + libvorbis-*.dll, and without them the exe
+:: REFUSES TO START (missing-DLL error). Vendored/upstream builds embed the
+:: codecs instead and simply don't ship those files; xcopy then copies
+:: nothing and that is fine. openal: the current package links it statically
+:: (no DLL exists to copy), older dynamic builds ship libopenal-1.dll.
+xcopy /y /d "%BIN%\libFLAC.dll"            "%OUT_DIR%\" >nul 2>nul
+xcopy /y /d "%BIN%\libogg-0.dll"           "%OUT_DIR%\" >nul 2>nul
+xcopy /y /d "%BIN%\libvorbis-0.dll"        "%OUT_DIR%\" >nul 2>nul
+xcopy /y /d "%BIN%\libvorbisenc-2.dll"     "%OUT_DIR%\" >nul 2>nul
+xcopy /y /d "%BIN%\libvorbisfile-3.dll"    "%OUT_DIR%\" >nul 2>nul
 xcopy /y /d "%BIN%\*openal*.dll"           "%OUT_DIR%\" >nul 2>nul
 
 :: ======================================================
