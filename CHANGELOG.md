@@ -188,6 +188,15 @@ by code that builds it, and every structural duplicate is gone.
   imported each addition, so any future regression names its culprit
   in the log, and the banned list grew to cover the codec, TLS and
   glib chains together.
+- CI ordering bug (caught by the next run): the exe was compiled
+  before the SFML/freetype source steps ran, so every
+  `#include <SFML/...>` failed with "No such file or directory" — the
+  old build found SFML headers implicitly in /ucrt64/include, but the
+  source-built ones live in /tmp/sfml, which did not exist yet at
+  compile time. Step order is now Setup → minimal freetype →
+  SFML 3.0.2 → exe → bundle; the freetype step creates Wordman/
+  itself (it now runs before the exe step does), and a verify guard
+  pins the order so it cannot silently flip back.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
