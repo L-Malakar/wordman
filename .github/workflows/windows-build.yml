@@ -43,48 +43,16 @@ jobs:
           # rolling, and between two runs its sfml moved to 3.1 and dragged
           # in system codecs (libFLAC/libvorbis), harfbuzz text shaping
           # (+ the whole glib chain) and a TLS-capable network module - the
-          # banned-DLL guard caught it. The two steps below build SFML 3.0.2
-          # and a minimal freetype from pinned source instead. openal stays:
-          # it is the one audio DLL libsfml-audio imports at runtime.
-
-      - name: Build a minimal libfreetype-6.dll (cuts the glib chain)
-        shell: msys2 {0}
-        run: |
-          set -e
-          # This step MUST run before the exe build: the SFML step below
-          # compiles against THIS freetype, and the exe compile needs the
-          # SFML headers the next step installs. MSYS2's own freetype drags
-          # in libharfbuzz -> libglib -> libiconv / libpcre / libintl /
-          # libffi (~5 MB of DLLs) that a game rendering plain TTFs never
-          # uses - ours is built with every optional codec disabled and put
-          # next to the exe: Windows resolves DLL imports from the
-          # application folder first, so libsfml-graphics binds to this one
-          # and the glib chain never loads. The ldd fixpoint in the bundle
-          # step copies only what is really imported.
-          # Pinned tag: the FT_* API is stable C, a newer tag is fine too.
-          mkdir -p Wordman
-          git clone --depth 1 --branch VER-2-13-3 \
-            https://github.com/freetype/freetype.git /tmp/freetype
-          cmake -S /tmp/freetype -B /tmp/ftbuild -G "MinGW Makefiles" \
-            -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=ON \
-            -DCMAKE_SHARED_LINKER_FLAGS="-s" \
-            -DFT_DISABLE_HARFBUZZ=TRUE -DFT_DISABLE_BROTLI=TRUE \
-            -DFT_DISABLE_BZIP2=TRUE -DFT_DISABLE_PNG=TRUE \
-            -DFT_DISABLE_ZLIB=TRUE -DFT_DISABLE_ZSTD=TRUE
-          cmake --build /tmp/ftbuild --parallel
-          # Install the headers/import lib too: the SFML step below finds
-          # THIS freetype through CMAKE_PREFIX_PATH=/tmp/ft, so
-          # libsfml-graphics is compiled against the minimal one from the
-          # start instead of merely resolving it at runtime.
-          cmake --install /tmp/ftbuild --prefix /tmp/ft
-          find /tmp/ftbuild -name '*.dll' -exec cp {} Wordman/libfreetype-6.dll \;
-          ls -la Wordman/libfreetype-6.dll
+          # banned-DLL guard caught it. The step below builds SFML 3.0.2
+          # from pinned source instead (it vendors its own minimal
+          # freetype). openal stays: it is the one audio DLL libsfml-audio
+          # imports at runtime.
 
       - name: Build SFML 3.0.2 from source (pinned, no network, no system codecs)
         shell: msys2 {0}
         run: |
           set -e
-          # This step MUST run before the exe build too: the game compiles
+          # This step MUST run before the exe build: the game compiles
           # against /tmp/sfml/include and links /tmp/sfml/lib. The MSYS2
           # sfml package is a rolling target: between two runs it moved to
           # 3.1 and pulled in libFLAC/libvorbis (system codecs), harfbuzz
@@ -95,14 +63,22 @@ jobs:
           #     mbedtls/libssh2/libcrypto chain has no importer at all
           #   - audio codecs are vendored inside libsfml-audio
           #     (dr_mp3 / dr_flac / stb_vorbis) - no libFLAC/libvorbis DLLs
-          #   - CMAKE_PREFIX_PATH=/tmp/ft: graphics compiles against OUR
-          #     minimal freetype, so no harfbuzz/glib chain
+          #   - freetype: SFML vendors its own (VER-2-13-2, cloned by its
+          #     FetchContent - git is installed for exactly that) with
+          #     harfbuzz / brotli / png / zlib / bzip2 disabled, static and
+          #     linked INSIDE libsfml-graphics - no freetype DLL ships at
+          #     all, so the old separate freetype step is gone
+          #   - CMAKE_CXX_STANDARD_LIBRARIES="-lstdc++": with GCC 16.2 the
+          #     plain shared C++ link left the std::string move ctor
+          #     unresolved (sfml-system died at 35%); pinning the dynamic
+          #     libstdc++ after the objects fixes the link AND keeps ONE
+          #     shared runtime copy, like MSYS2's own package ships
           git clone --depth 1 --branch 3.0.2 https://github.com/SFML/SFML.git /tmp/SFML
           cmake -S /tmp/SFML -B /tmp/sfmlbuild -G "MinGW Makefiles" \
             -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=ON \
             -DCMAKE_INSTALL_PREFIX=/tmp/sfml \
             -DCMAKE_SHARED_LINKER_FLAGS="-s" \
-            -DCMAKE_PREFIX_PATH=/tmp/ft \
+            -DCMAKE_CXX_STANDARD_LIBRARIES="-lstdc++" \
             -DSFML_BUILD_NETWORK=FALSE \
             -DSFML_BUILD_EXAMPLES=FALSE \
             -DSFML_BUILD_TEST_SUITE=FALSE
@@ -126,9 +102,8 @@ jobs:
           windres -O coff -i Wordman/app.rc -o Wordman/app_res.o
 
           # Compile: same std, flags, defines, includes and libraries as
-          # build.bat. SFML headers come from /tmp/sfml/include and the
-          # minimal freetype from /tmp/ft - both built by the two library
-          # steps ABOVE, so this step must stay after them or every
+          # build.bat. SFML headers come from /tmp/sfml/include, built by
+          # the SFML step ABOVE, so this step must stay after it or every
           # #include <SFML/...> dies (that exact failure shipped once).
           # Size pack (zero behavior change): -Os optimize-for-size, -s strip
           # all symbols, gc-sections drops unreferenced code, -fno-rtti (the
@@ -174,11 +149,11 @@ jobs:
           echo "game data in place: Wordman/main/{assets,Data}"
 
           # 1) Known-good start: OUR four SFML DLLs (built two steps ago,
-          #    unprefixed cmake names like sfml-graphics-3.dll) plus openal
-          #    and the GNU runtime from MSYS2. libfreetype-6.dll is already
-          #    in place from the freetype step; nothing else is copied on
-          #    faith - the ldd fixpoint below picks up whatever is really
-          #    imported, and the banned-DLL guard rejects known-fat chains.
+          #    unprefixed cmake names like sfml-graphics-3.dll; freetype is
+          #    vendored inside libsfml-graphics) plus openal and the GNU
+          #    runtime from MSYS2. Nothing else is copied on faith - the
+          #    ldd fixpoint below picks up whatever is really imported, and
+          #    the banned-DLL guard rejects known-fat chains.
           cp -u /tmp/sfml/bin/*.dll Wordman/
           for p in "libgcc_s_seh-1.dll" "libstdc++-6.dll" \
                    "libwinpthread-1.dll" "*openal*.dll"; do
@@ -223,7 +198,7 @@ jobs:
           # packages name the same libraries libsfml-graphics-3.dll. Both
           # spellings satisfy the check.
           for req in "sfml-graphics-" "sfml-window-" "sfml-audio-" "sfml-system-" \
-                     "libstdc++-6" "libgcc_s_seh-1" "libwinpthread-1" "libopenal" "libfreetype"; do
+                     "libstdc++-6" "libgcc_s_seh-1" "libwinpthread-1" "libopenal"; do
             if ! ls Wordman/ | grep -q "^${req}"; then
               echo "MISSING: $req"
               exit 1
@@ -347,11 +322,11 @@ jobs:
           $ogg  = (Get-ChildItem (Join-Path $root "main\assets\audio\SFX") -Filter *.ogg).Count
           $gifs = (Get-ChildItem (Join-Path $root "main\assets\graphic\game") -Recurse -Filter *.gif).Count
           $exe  = Get-Item (Join-Path $root "Wordman.exe")
-          # 9 DLLs expected since the minimal freetype: 4 SFML + 3 GNU runtime
-          # (libstdc++/libgcc/winpthread, still imported by the SFML DLLs) +
-          # openal + our minimal libfreetype-6.dll. The old glib/harfbuzz/
-          # iconv/pcre chain is gone, so the floor drops from 10 to 7 and a
-          # sudden count change still fails the build.
+          # 8 DLLs expected since the source-built SFML: 4 SFML (freetype
+          # vendored inside libsfml-graphics) + 3 GNU runtime
+          # (libstdc++/libgcc/winpthread, imported by the SFML DLLs) +
+          # openal. The old glib/harfbuzz/iconv/pcre chain is gone, so the
+          # floor drops from 10 to 7 and a sudden count change still fails.
           if ($dlls -lt 7) { throw "ZIP INCOMPLETE: only $dlls DLLs bundled" }
           if ($sfx  -lt 18) { throw "ZIP INCOMPLETE: only $sfx SFX mp3 files (13 game + 5 UI)" }
           if ($ogg  -lt 1)  { throw "ZIP INCOMPLETE: pause_beat.ogg missing (the one OGG SFX)" }
