@@ -226,16 +226,18 @@ jobs:
           echo "--- DLLs bundled: ---"
           ls -1 Wordman/*.dll
           echo "--- required DLLs present? ---"
-          # NOTE: the greps carry no "lib" anchor on purpose: the pinned
-          # package names are lib-prefixed (libsfml-graphics-3.dll), while
-          # the old in-house build produced unprefixed ones. The minimal
-          # freetype and the audio codecs are required too - they have real
-          # importers, and a naming drift (flac once renamed libFLAC-8.dll
-          # to libFLAC.dll) must fail the build loudly.
+          # Two naming schemes must both pass: the pinned pacman package
+          # ships lib-prefixed names (libsfml-graphics-3.dll) while an
+          # in-house cmake build produces unprefixed ones; the runtime,
+          # freetype and codec entries are always lib-prefixed. Each entry
+          # passes if EITHER spelling exists (plain grep, no -E, so the ++
+          # in libstdc++ stays a literal). The 0.1.3 run died here: the
+          # single anchored pattern could never match libsfml-*.dll.
           for req in "sfml-graphics-" "sfml-window-" "sfml-audio-" "sfml-system-" \
                      "libstdc++-6" "libgcc_s_seh-1" "libwinpthread-1" \
                      "libfreetype" "libFLAC" "libvorbis"; do
-            if ! ls Wordman/ | grep -q "^${req}"; then
+            if ! ls Wordman/ | grep -q "^${req}" \
+               && ! ls Wordman/ | grep -q "^lib${req}"; then
               echo "MISSING: $req"
               exit 1
             fi
