@@ -12,5 +12,11 @@ https://opengameart.org/content/8bit-title-screen
 https://opengameart.org/content/4-chiptunes-adventure
 https://opengameart.org/content/8-bit-victory-loop
 
-Downloaded 2026-12-16 and re-encoded to OGG Vorbis; leading and trailing
-silence was trimmed so the tracks loop tightly.
+Downloaded 2026-12-16 from the pages above and re-encoded to OGG Vorbis
+quality 0, straight from the published CC0 sources: music_menu from the
+site's MP3, music_spin from the pack's lossless WAV ("4. Stage Select"),
+music_pass from the site's high-rate OGG. "8-Bit Victory Loop" is a
+Famitracker render whose left and right channels are identical, so the
+shipped file is mono (48 kbps) — nothing audible is lost; the other two
+keep their stereo image. Durations match the previous encodes within
+11 ms, so the tracks loop exactly as tightly as before.
