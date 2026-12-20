@@ -29,16 +29,23 @@ jobs:
           update: true
           install: >-
             mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-sfml
             mingw-w64-ucrt-x86_64-binutils
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-make
+            mingw-w64-ucrt-x86_64-openal
             git
-          # NOTE: git is needed by the minimal-freetype step below. The git
-          # that actions/checkout installs lives outside the msys2 PATH, so
-          # "git clone" inside a "shell: msys2 {0}" step needs the msys2 git
-          # package (this exact gap made the first CI run die with
+          # NOTE: git is needed by the clone-based library builds below. The
+          # git that actions/checkout installs lives outside the msys2 PATH,
+          # so "git clone" inside a "shell: msys2 {0}" step needs the msys2
+          # git package (this exact gap made the first CI run die with
           # "git: command not found", exit 127).
+          # The MSYS2 sfml package is deliberately NOT installed: the repo is
+          # rolling, and between two runs its sfml moved to 3.1 and dragged
+          # in system codecs (libFLAC/libvorbis), harfbuzz text shaping
+          # (+ the whole glib chain) and a TLS-capable network module - the
+          # banned-DLL guard caught it. The two steps below build SFML 3.0.2
+          # and a minimal freetype from pinned source instead. openal stays:
+          # it is the one audio DLL libsfml-audio imports at runtime.
 
       - name: Build Wordman.exe
         shell: msys2 {0}
@@ -64,10 +71,12 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Os -s -ffunction-sections -fdata-sections \
             -Wl,--gc-sections -fno-rtti -DPACMAN_BUILD -mwindows \
             -I core/lib/header -I core/src -I core/src/engine \
+            -I /tmp/sfml/include \
             core/src/engine/PacmanMain.cpp \
             core/lib/cpp/*.cpp \
             core/lib/cpp/enemy/*.cpp \
             Wordman/app_res.o \
+            -L /tmp/sfml/lib \
             -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system -lshell32 \
             -o Wordman/Wordman.exe
 
@@ -92,8 +101,41 @@ jobs:
             -DFT_DISABLE_BZIP2=TRUE -DFT_DISABLE_PNG=TRUE \
             -DFT_DISABLE_ZLIB=TRUE -DFT_DISABLE_ZSTD=TRUE
           cmake --build /tmp/ftbuild --parallel
+          # Install the headers/import lib too: the SFML step below finds
+          # THIS freetype through CMAKE_PREFIX_PATH=/tmp/ft, so
+          # libsfml-graphics is compiled against the minimal one from the
+          # start instead of merely resolving it at runtime.
+          cmake --install /tmp/ftbuild --prefix /tmp/ft
           find /tmp/ftbuild -name '*.dll' -exec cp {} Wordman/libfreetype-6.dll \;
           ls -la Wordman/libfreetype-6.dll
+
+      - name: Build SFML 3.0.2 from source (pinned, no network, no system codecs)
+        shell: msys2 {0}
+        run: |
+          set -e
+          # The MSYS2 sfml package is a rolling target: between two runs it
+          # moved to 3.1 and pulled in libFLAC/libvorbis (system codecs),
+          # harfbuzz (+ the whole glib chain) and a TLS network module -
+          # exactly what the banned-DLL guard failed the build for. A pinned
+          # source build fixes the tree by construction:
+          #   - SFML_BUILD_NETWORK=FALSE: the game never links it, so the
+          #     mbedtls/libssh2/libcrypto chain has no importer at all
+          #   - audio codecs are vendored inside libsfml-audio
+          #     (dr_mp3 / dr_flac / stb_vorbis) - no libFLAC/libvorbis DLLs
+          #   - CMAKE_PREFIX_PATH=/tmp/ft: graphics compiles against OUR
+          #     minimal freetype, so no harfbuzz/glib chain
+          git clone --depth 1 --branch 3.0.2 https://github.com/SFML/SFML.git /tmp/SFML
+          cmake -S /tmp/SFML -B /tmp/sfmlbuild -G "MinGW Makefiles" \
+            -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=ON \
+            -DCMAKE_INSTALL_PREFIX=/tmp/sfml \
+            -DCMAKE_SHARED_LINKER_FLAGS="-s" \
+            -DCMAKE_PREFIX_PATH=/tmp/ft \
+            -DSFML_BUILD_NETWORK=FALSE \
+            -DSFML_BUILD_EXAMPLES=FALSE \
+            -DSFML_BUILD_TEST_SUITE=FALSE
+          cmake --build /tmp/sfmlbuild --parallel
+          cmake --install /tmp/sfmlbuild
+          ls -1 /tmp/sfml/bin/*.dll
 
       - name: Bundle assets, Data and ALL runtime DLLs
         shell: msys2 {0}
@@ -121,34 +163,42 @@ jobs:
           done
           echo "game data in place: Wordman/main/{assets,Data}"
 
-          # 1) The DLL set build.bat copies after a local build (known good start)
-          #    SFML 3 embeds its audio codecs (dr_mp3 / dr_flac / stb_vorbis)
-          #    inside libsfml-audio-3.dll, so the SFML 2-era libFLAC / libvorbis /
-          #    libogg copies were dead weight (~1.3 MB, imported by nothing).
-          #    openal is the only audio DLL that stays; anything else the game
-          #    really needs is picked up by the ldd fixpoint below.
-          #    libfreetype is NOT copied from /ucrt64: the previous step built
-          #    the minimal one into Wordman/ already (no harfbuzz/glib chain).
-          for p in "*sfml*.dll" "libgcc_s_seh-1.dll" "libstdc++-6.dll" \
+          # 1) Known-good start: OUR four SFML DLLs (built two steps ago,
+          #    unprefixed cmake names like sfml-graphics-3.dll) plus openal
+          #    and the GNU runtime from MSYS2. libfreetype-6.dll is already
+          #    in place from the freetype step; nothing else is copied on
+          #    faith - the ldd fixpoint below picks up whatever is really
+          #    imported, and the banned-DLL guard rejects known-fat chains.
+          cp -u /tmp/sfml/bin/*.dll Wordman/
+          for p in "libgcc_s_seh-1.dll" "libstdc++-6.dll" \
                    "libwinpthread-1.dll" "*openal*.dll"; do
             cp -u /ucrt64/bin/$p Wordman/ 2>/dev/null || echo "optional: $p not found"
           done
 
           # 2) Collect EVERY DLL the exe and the DLLs themselves import (fixpoint).
-          #    This catches freetype's own dependencies (libpng, zlib, brotli, ...)
-          #    and anything else, so the game can never start with files missing.
+          #    This catches freetype's own dependencies and anything else, so
+          #    the game can never start with files missing. Scans one file at
+          #    a time and remembers WHO imported each dependency, so a future
+          #    bloat regression names its culprit in the log.
           round=0
           while [ $round -lt 6 ]; do
             round=$((round+1))
-            find Wordman -maxdepth 1 \( -name '*.exe' -o -name '*.dll' \) -print0 \
-              | xargs -0 -n1 ldd 2>/dev/null \
-              | awk '$3 ~ /^\/ucrt64\// {print $3}' | sort -u > /tmp/deps.txt
+            : > /tmp/deps.txt; : > /tmp/who.txt
+            for f in Wordman/*.exe Wordman/*.dll; do
+              ldd "$f" 2>/dev/null \
+                | awk '$3 ~ /^\/ucrt64\// {print $3}' > /tmp/fdeps.txt
+              cat /tmp/fdeps.txt >> /tmp/deps.txt
+              while IFS= read -r d; do
+                echo "$(basename "$d") <- $(basename "$f")" >> /tmp/who.txt
+              done < /tmp/fdeps.txt
+            done
+            sort -u /tmp/deps.txt -o /tmp/deps.txt
             copied=0
             while IFS= read -r dll; do
               base=$(basename "$dll")
               if [ ! -f "Wordman/$base" ]; then
                 cp "$dll" Wordman/
-                echo "added missing dependency: $base"
+                echo "added missing dependency: $(grep -F "$base" /tmp/who.txt | head -1)"
                 copied=1
               fi
             done < /tmp/deps.txt
@@ -158,9 +208,11 @@ jobs:
           echo "--- DLLs bundled: ---"
           ls -1 Wordman/*.dll
           echo "--- required DLLs present? ---"
-          # NOTE: MSYS2 names the SFML libraries "libsfml-*-3.dll" (with the lib prefix),
-          # so the check greps the file list instead of globbing bare sfml-* names.
-          for req in "libsfml-graphics-" "libsfml-window-" "libsfml-audio-" "libsfml-system-" \
+          # NOTE: the greps carry no "lib" anchor on purpose: our source-built
+          # SFML produces unprefixed names (sfml-graphics-3.dll), while MSYS2
+          # packages name the same libraries libsfml-graphics-3.dll. Both
+          # spellings satisfy the check.
+          for req in "sfml-graphics-" "sfml-window-" "sfml-audio-" "sfml-system-" \
                      "libstdc++-6" "libgcc_s_seh-1" "libwinpthread-1" "libopenal" "libfreetype"; do
             if ! ls Wordman/ | grep -q "^${req}"; then
               echo "MISSING: $req"
@@ -168,12 +220,17 @@ jobs:
             fi
             echo "ok: ${req}"
           done
-          # And the flip side: the glib chain must NOT have come back. If any
-          # of these appears, the minimal-freetype step failed or something
-          # new imports them - fix the cause, do not just ship the bloat.
-          for banned in "libharfbuzz" "libglib-2.0" "libiconv-2" "libpcre" "libintl-8" "libffi" "zlib1"; do
+          # And the flip side: none of the fat chains may ever come back.
+          # glib/harfbuzz (freetype shaping), the codec chain (system FLAC/
+          # vorbis instead of the vendored ones) and the TLS chain (the
+          # network module) each crept in once via the rolling MSYS2 repo;
+          # if any of them appears again, a build input changed - fix the
+          # cause, do not just ship the bloat.
+          for banned in "libharfbuzz" "libglib-2.0" "libiconv-2" "libpcre" "libintl-8" "libffi" \
+                        "graphite2" "libpng" "zlib1" "libFLAC" "libvorbis" "libogg-" \
+                        "libmbed" "libssh2" "libcrypto" "libcurl" "libsfml-network"; do
             if ls Wordman/ | grep -q "^${banned}"; then
-              echo "BLOAT: ${banned}*.dll is bundled but the minimal freetype build should have cut it"
+              echo "BLOAT: ${banned}*.dll is bundled but the source-built library set must have cut it"
               exit 1
             fi
             echo "clean: no ${banned}"
