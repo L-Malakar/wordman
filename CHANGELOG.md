@@ -193,10 +193,20 @@ by code that builds it, and every structural duplicate is gone.
   `#include <SFML/...>` failed with "No such file or directory" — the
   old build found SFML headers implicitly in /ucrt64/include, but the
   source-built ones live in /tmp/sfml, which did not exist yet at
-  compile time. Step order is now Setup → minimal freetype →
-  SFML 3.0.2 → exe → bundle; the freetype step creates Wordman/
-  itself (it now runs before the exe step does), and a verify guard
-  pins the order so it cannot silently flip back.
+  compile time. A verify guard now pins the step order so it cannot
+  silently flip back.
+- CI fix, second half: the SFML source build compiled cleanly but the
+  first DLL link died — GCC 16.2 left the std::string move constructor
+  unresolved in the sfml-system shared link. The fix pins the dynamic
+  libstdc++ after the objects via
+  `-DCMAKE_CXX_STANDARD_LIBRARIES="-lstdc++"`, which repairs the link
+  and keeps one shared runtime copy (what MSYS2's own package ships).
+  While reading the SFML source it also turned out that SFML vendors
+  its own minimal freetype (harfbuzz/brotli/png/zlib/bzip2 disabled)
+  statically INSIDE libsfml-graphics — so the separate minimal-freetype
+  step is gone entirely: no freetype DLL ships at all, the pipeline is
+  one clone shorter, and the expected bundle is 8 DLLs (4 SFML + 3 GNU
+  runtime + openal).
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
