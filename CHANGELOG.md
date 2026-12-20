@@ -228,6 +228,26 @@ by code that builds it, and every structural duplicate is gone.
   the MSYS2 package's libsfml-audio hard-imports
   libFLAC/libogg/libvorbis, so a locally built game would have
   refused to start. The copies are back.
+- Size, fifth round: the import-table check (pefile) proved the
+  13-DLL bundle is already minimal — libvorbisenc-2.dll is a hard
+  import of the pinned libsfml-audio-3.dll and must ship, while
+  libsfml-network is imported by nothing and stays banned. The only
+  real bytes left were the three music tracks (962 KB, 82% of the
+  game data). All three are CC0 with published sources, so they were
+  re-encoded straight from those sources at Vorbis quality 0 instead
+  of from the previous lossy files: 962 KB -> 640 KB and both
+  artifacts shrink by the same ~315 KB, with the measured long-term
+  spectrum error in the audible band matching the old files within
+  0.02 dB. "8-Bit Victory Loop" is a mono Famitracker render (side
+  energy -114 dB) and now ships as a 48 kbps mono file; "Stage
+  Select" keeps stereo at 67 kbps (-12 dB side energy is real
+  content) and the title screen keeps stereo at 52 kbps. Everything
+  else measured at its floor: 18 SFX MP3s already 44.1 kHz mono at
+  the codec floor (~78 KB), fonts unsubsetted to avoid missing
+  glyphs (61 KB), graphics optimized in earlier rounds, exe packed
+  with UPX --ultra-brute after -Os -s gc-sections, installer on its
+  measured-optimal raw+lzma2 config, and the zip kept Explorer-native
+  (a 7z would save ~150 KB but breaks casual users).
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
