@@ -173,6 +173,21 @@ by code that builds it, and every structural duplicate is gone.
   Not done this round, on purpose: static-linking libstdc++ does NOT
   shrink the bundle — the SFML and OpenAL DLLs import libstdc++-6.dll
   themselves, so it stays either way. It only grows the exe.
+- **Round 2 — the guard caught the rolling repo in the act**: the next
+  CI run re-bundled the whole fat chain anyway. Cause: MSYS2 is
+  rolling, and its sfml package had moved to 3.1 between builds —
+  system codec DLLs (libFLAC/libvorbis), harfbuzz text shaping (the
+  whole glib chain) and a TLS-capable network module
+  (mbedtls/libssh2/libcrypto) all became real imports again. The fix
+  goes to the root: CI now clones SFML 3.0.2 (pinned) and builds it
+  from source — no network module at all, audio codecs vendored inside
+  libsfml-audio, graphics compiled against our minimal freetype — so
+  the dependency tree is fixed by construction instead of by
+  filtering. The MSYS2 sfml package is dropped from the install list;
+  only openal comes from MSYS2. The ldd fixpoint now logs which DLL
+  imported each addition, so any future regression names its culprit
+  in the log, and the banned list grew to cover the codec, TLS and
+  glib chains together.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
