@@ -247,7 +247,10 @@ by code that builds it, and every structural duplicate is gone.
   glyphs (61 KB), graphics optimized in earlier rounds, exe packed
   with UPX --ultra-brute after -Os -s gc-sections, installer on its
   measured-optimal raw+lzma2 config, and the zip kept Explorer-native
-  (a 7z would save ~150 KB but breaks casual users).
+  (a 7z would save ~150 KB but breaks casual users). The notch below
+  quality 0 was measured too and comes out BIGGER (libvorbis spends
+  more, not less, below quality 0), so q0 is the hard floor rather
+  than a taste choice.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
