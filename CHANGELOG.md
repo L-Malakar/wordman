@@ -215,6 +215,19 @@ by code that builds it, and every structural duplicate is gone.
   strings verified in the DLL) — no openal DLL ships at all. Expected
   bundle: 13 DLLs (4 SFML + 3 GNU runtime + minimal freetype + 5 codec
   DLLs), pinned except the runtime.
+- CI fix, fourth run: the pinned-package pipeline finally BUILT clean —
+  the bundle came out as exactly the 13 predicted DLLs — but the final
+  required-DLL checklist still used the single anchored pattern from
+  the in-house-build era, and `^sfml-graphics-` can never match the
+  package's `libsfml-graphics-3.dll`. The check now accepts both
+  spellings (bare or lib-prefixed), and the local CI simulation
+  replays the required loop against lib-prefixed stand-ins so a
+  checklist/naming mismatch can never reach GitHub again. The same
+  sweep caught a local regression: build.bat had stopped copying the
+  audio codec DLLs based on the wrong "codecs are vendored" claim —
+  the MSYS2 package's libsfml-audio hard-imports
+  libFLAC/libogg/libvorbis, so a locally built game would have
+  refused to start. The copies are back.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
