@@ -197,16 +197,24 @@ by code that builds it, and every structural duplicate is gone.
   silently flip back.
 - CI fix, second half: the SFML source build compiled cleanly but the
   first DLL link died — GCC 16.2 left the std::string move constructor
-  unresolved in the sfml-system shared link. The fix pins the dynamic
-  libstdc++ after the objects via
-  `-DCMAKE_CXX_STANDARD_LIBRARIES="-lstdc++"`, which repairs the link
-  and keeps one shared runtime copy (what MSYS2's own package ships).
-  While reading the SFML source it also turned out that SFML vendors
-  its own minimal freetype (harfbuzz/brotli/png/zlib/bzip2 disabled)
-  statically INSIDE libsfml-graphics — so the separate minimal-freetype
-  step is gone entirely: no freetype DLL ships at all, the pipeline is
-  one clone shorter, and the expected bundle is 8 DLLs (4 SFML + 3 GNU
-  runtime + openal).
+  unresolved in the sfml-system shared link. The fix pinned the dynamic
+  libstdc++ after the objects, but the route still died a second time
+  (see next bullet).
+- CI fix, third strike: the from-source SFML build died again (same
+  `Error 2` tail), so the source-build route is retired. SFML is now
+  installed from MSYS2's own packaged build of the same version
+  (3.0.2), fetched from an immutable versioned archive URL with
+  `pacman -U` — proven binaries that no repo drift can touch. Package
+  evidence settled every bundle question: libsfml-graphics imports
+  only libfreetype-6.dll (19 FT_* symbols, all ancient API — our
+  minimal freetype covers them, so the in-house freetype step is back
+  and the glib chain stays cut); the audio codecs
+  (libFLAC/libogg/libvorbis) are real dependencies and ship via the
+  import fixpoint; libjpeg and the network module are never imported;
+  and openal is statically linked INSIDE libsfml-audio (WASAPI backend
+  strings verified in the DLL) — no openal DLL ships at all. Expected
+  bundle: 13 DLLs (4 SFML + 3 GNU runtime + minimal freetype + 5 codec
+  DLLs), pinned except the runtime.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
