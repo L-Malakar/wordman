@@ -33,6 +33,12 @@ jobs:
             mingw-w64-ucrt-x86_64-binutils
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-make
+            git
+          # NOTE: git is needed by the minimal-freetype step below. The git
+          # that actions/checkout installs lives outside the msys2 PATH, so
+          # "git clone" inside a "shell: msys2 {0}" step needs the msys2 git
+          # package (this exact gap made the first CI run die with
+          # "git: command not found", exit 127).
 
       - name: Build Wordman.exe
         shell: msys2 {0}
