@@ -14,14 +14,23 @@ bool GifAnimation::load(const std::string& path) {
     }
     std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(file)),
                                       std::istreambuf_iterator<char>());
+    // Same guard as the player sprites: game GIFs are tiny, and the cap keeps
+    // the byte count inside int for the decoder call.
+    if (bytes.size() > 32u * 1024u * 1024u) {
+        std::cerr << "[Ghost] GIF too large: " << path << "\n";
+        return false;
+    }
 
     int* delaysMs = nullptr;
     int w = 0, h = 0, count = 0, comp = 0;
     unsigned char* data = stbi_load_gif_from_memory(
         bytes.data(), static_cast<int>(bytes.size()),
         &delaysMs, &w, &h, &count, &comp, 4);
-    if (!data) {
+    if (!data || w <= 0 || h <= 0 || count <= 0 ||
+        static_cast<long long>(w) * h * count > 64LL * 1024 * 1024) {
         std::cerr << "[Ghost] Failed to decode GIF: " << path << "\n";
+        if (data)    stbi_image_free(data);
+        if (delaysMs) stbi_image_free(delaysMs);
         return false;
     }
 
