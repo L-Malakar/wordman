@@ -81,15 +81,17 @@ void Menus::buildInfo(Panel& p) {
     p.addText("MOUSE: CLICK BUTTONS",         {112.f, 120.f}, kWhite);
     p.addText("REBIND KEYS IN SETTINGS",      {112.f, 130.f}, kWhite, 6.f);
 
-    p.addText("CLASSIC: EAT ALL DOTS",        {112.f, 140.f}, kCyan);
-    p.addText("WORD MODE: COLLECT THE",       {112.f, 152.f}, kCyan);
-    p.addText("LETTERS, FAST = BONUS",        {112.f, 164.f}, kCyan);
-    p.addText("WRONG LETTER = -50 PTS",       {112.f, 176.f}, kCyan);
+    p.addText("CLASSIC: EAT ALL DOTS",        {112.f, 140.f}, kCyan, 6.f);
+    p.addText("WORD MODE: COLLECT THE",       {112.f, 150.f}, kCyan, 6.f);
+    p.addText("LETTERS, FAST = BONUS",        {112.f, 160.f}, kCyan, 6.f);
+    p.addText("WRONG LETTER = -50 PTS",       {112.f, 170.f}, kCyan, 6.f);
+    p.addText("PAC-SNAKE: YOUR TAIL KILLS",   {112.f, 180.f}, kCyan, 6.f);
+    p.addText("GHOSTS - DONT CROSS IT",       {112.f, 190.f}, kCyan, 6.f);
 
-    p.addText(std::string("WORD-MAN  V") + WORDMAN_VERSION, {112.f, 194.f}, kYellow);
-    p.addText("FONT: PRESS START 2P",         {112.f, 206.f}, kWhite, 6.f);
-    p.addText("FAN-MADE PROJECT",             {112.f, 216.f}, kWhite, 6.f);
-    p.addText("NOT AFFILIATED WITH BANDAI NAMCO", {112.f, 226.f}, kWhite, 6.f);
+    p.addText(std::string("WORD-MAN  V") + WORDMAN_VERSION, {112.f, 204.f}, kYellow);
+    p.addText("FONT: PRESS START 2P",         {112.f, 214.f}, kWhite, 6.f);
+    p.addText("FAN-MADE PROJECT",             {112.f, 222.f}, kWhite, 6.f);
+    p.addText("NOT AFFILIATED WITH BANDAI NAMCO", {112.f, 230.f}, kWhite, 6.f);
 
     p.addButton(BtnBack, "BACK", {112.f, 242.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
@@ -145,14 +147,17 @@ void Menus::buildUninstallWarning(Panel& p) {
 
 void Menus::buildModeSelect(Panel& p, bool comingSoon) {
     p.clear();
-    p.addText("SELECT MODE", {112.f, 52.f}, kYellow, 16.f);
+    p.addText("SELECT MODE", {112.f, 40.f}, kYellow, 16.f);
 
-    p.addButton(BtnClassic, "CLASSIC", {112.f, 104.f}, {128.f, 18.f}, 8.f, Panel::Icon::Play);
-    p.addText("THE ARCADE GAME", {112.f, 122.f}, kCyan, 6.f);
+    p.addButton(BtnClassic, "CLASSIC", {112.f, 86.f}, {128.f, 18.f}, 8.f, Panel::Icon::Play);
+    p.addText("THE ARCADE GAME", {112.f, 104.f}, kCyan, 6.f);
 
-    p.addButton(BtnWordMode, "WORD FINDING", {112.f, 150.f}, {128.f, 18.f}, 8.f, Panel::Icon::Letter);
-    if (comingSoon) p.addText("COMING SOON!", {112.f, 170.f}, kRed, 8.f);
-    else            p.addText("COLLECT THE SECRET WORD", {112.f, 168.f}, kCyan, 6.f);
+    p.addButton(BtnWordMode, "WORD FINDING", {112.f, 128.f}, {128.f, 18.f}, 8.f, Panel::Icon::Letter);
+    if (comingSoon) p.addText("COMING SOON!", {112.f, 148.f}, kRed, 8.f);
+    else            p.addText("COLLECT THE SECRET WORD", {112.f, 146.f}, kCyan, 6.f);
+
+    p.addButton(BtnSnakeMode, "PAC-SNAKE", {112.f, 170.f}, {128.f, 18.f}, 8.f, Panel::Icon::Restart);
+    p.addText("YOUR TAIL KILLS GHOSTS", {112.f, 188.f}, kCyan, 6.f);
 
     p.addButton(BtnBack, "BACK", {112.f, 214.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
