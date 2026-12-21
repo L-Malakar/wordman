@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <functional>
 #include <string>
 
 #include "enemy/blinky.h"
@@ -40,6 +41,14 @@ public:
     // playerDir: 1 up, 2 down, 3 left, 4 right
     // dotsEaten: dots eaten so far this level
     EnemyResult update(float dt, sf::Vector2f playerWindowPos, int playerDir, int dotsEaten);
+
+    // Pac-Snake mode: every active ghost whose body sits on a solid trail cell
+    // is eaten exactly like a frightened catch (eyes run home along the maze).
+    // `solid` receives ghost positions in map pixels and answers whether a
+    // solid tail cell overlaps them. Returns how many ghosts died; `eatenAt`
+    // (optional) receives the last victim's position in map pixels.
+    int killByTrail(const std::function<bool(sf::Vector2f mapPos)>& solid,
+                    sf::Vector2f* eatenAt = nullptr);
 
     void draw(sf::RenderTarget& target);
 
