@@ -36,7 +36,7 @@ public:
 
 private:
     enum class Align { Left, Center, Right };
-    struct Popup { std::string text; sf::Vector2f pos; float time; };
+    struct Popup { std::string text; sf::Vector2f pos; float time; float total = 1.f; };
 
     void drawText(sf::RenderTarget& target, const std::string& s, sf::Vector2f mapPos,
                   sf::Color color, Align align);
