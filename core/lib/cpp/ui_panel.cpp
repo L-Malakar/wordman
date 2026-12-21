@@ -3,6 +3,7 @@
 #include "motion.h"
 
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 
 namespace {
@@ -287,6 +288,54 @@ void Panel::keyNavigate(int delta) {
 
     setFocusId(m_buttons[static_cast<size_t>(next)].id);
     m_focusFromMouse = false;
+}
+
+// Arrows move the highlight SPATIALLY: the button that lies mostly in the
+// pressed direction wins (alignment beats raw distance), so Up/Down stay
+// inside a column and Left/Right stay inside a row in every menu — including
+// the two-column KEY BINDS grid. When nothing is focused yet, the highlight
+// enters from the edge you pressed toward (Down lands on the topmost button).
+bool Panel::keyDir(int dx, int dy) {
+    if (m_buttons.empty() || (dx == 0 && dy == 0)) return false;
+
+    if (!findButton(m_focusId)) {                      // nothing focused: enter from the edge
+        const ButtonItem* best = &m_buttons.front();
+        float bx = best->rect.position.x + best->rect.size.x / 2.f;
+        float by = best->rect.position.y + best->rect.size.y / 2.f;
+        for (const ButtonItem& b : m_buttons) {
+            const float x = b.rect.position.x + b.rect.size.x / 2.f;
+            const float y = b.rect.position.y + b.rect.size.y / 2.f;
+            const bool better = (dy > 0 && y < by) || (dy < 0 && y > by) ||
+                                (dy == 0 && dx > 0 && x < bx) ||
+                                (dy == 0 && dx < 0 && x > bx);
+            if (better) { best = &b; bx = x; by = y; }
+        }
+        setFocusId(best->id);
+        m_focusFromMouse = false;
+        return true;
+    }
+
+    const ButtonItem* cur = findButton(m_focusId);
+    const sf::Vector2f c = cur->rect.position + cur->rect.size / 2.f;
+    const ButtonItem* best = nullptr;
+    float bestScore = 0.f, bestDist = 0.f;
+    for (const ButtonItem& b : m_buttons) {
+        if (b.id == m_focusId) continue;
+        const sf::Vector2f d = (b.rect.position + b.rect.size / 2.f) - c;
+        const float along = d.x * dx + d.y * dy;       // projection onto the direction
+        if (along <= 1.f) continue;                    // must actually lie that way
+        const float perp = std::fabs(d.x * dy) + std::fabs(d.y * dx);
+        const float score = along - 2.f * perp;        // alignment beats raw distance
+        const float dist = d.x * d.x + d.y * d.y;      // ties: the closer button
+        if (!best || score > bestScore + 1e-4f ||
+            (score > bestScore - 1e-4f && dist < bestDist)) {
+            best = &b; bestScore = score; bestDist = dist;
+        }
+    }
+    if (!best) return false;                           // at the edge: keep the highlight
+    setFocusId(best->id);
+    m_focusFromMouse = false;
+    return true;
 }
 
 int Panel::focusedId() const {
