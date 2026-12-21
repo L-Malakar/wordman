@@ -28,14 +28,24 @@ bool Player::loadGif(const std::string& path, Animation& out) {
     }
     std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(file)),
                                       std::istreambuf_iterator<char>());
+    // The game's GIFs are a few KB; anything huge is not a game asset.
+    // The cap also keeps the size inside int for the decoder call (a value
+    // above INT_MAX would truncate to a negative and confuse the parser).
+    if (bytes.size() > 32u * 1024u * 1024u) {
+        std::cerr << "[Player] GIF too large: " << path << "\n";
+        return false;
+    }
 
     int* delays = nullptr;
     int w = 0, h = 0, frameCount = 0, comp = 0;
     unsigned char* data = stbi_load_gif_from_memory(
         bytes.data(), static_cast<int>(bytes.size()),
         &delays, &w, &h, &frameCount, &comp, 4);   // force RGBA
-    if (!data) {
+    if (!data || w <= 0 || h <= 0 || frameCount <= 0 ||
+        static_cast<long long>(w) * h * frameCount > 64LL * 1024 * 1024) {
         std::cerr << "[Player] Failed to decode GIF: " << path << "\n";
+        if (data)   stbi_image_free(data);
+        if (delays) stbi_image_free(delays);
         return false;
     }
 
