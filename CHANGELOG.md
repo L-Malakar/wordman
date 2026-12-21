@@ -47,6 +47,28 @@ audio, and the download grows by roughly the size of the code alone.
   Finding play exactly as before (the tail exists only while PAC-SNAKE
   runs).
 
+### Fixed
+
+A full code audit (memory management, logic bugs, security) landed in the
+same release, before the mode shipped:
+
+- **RESET SCORES undid itself.** The HUD follows the run score every
+  frame and raises the high score from it; after wiping, the last run's
+  points raised the high score right back, and quitting re-saved it.
+  The wipe now also zeroes the run score, so a wipe is always a wipe.
+- **SVG size clamp** (fruit pickups): a corrupted or malicious SVG that
+  declared a huge width hit an undefined float→int cast before the size
+  check; sizes are now clamped to 2048 px (and 4 M pixels) before any
+  cast, and a failed rasterizer allocation is handled.
+- **GIF size caps** (Pac-Man and ghost sprites): files above 32 MB are
+  rejected before the decoder call (a >2 GB read would truncate the
+  byte count to a negative int), and decoded animations above 64 M
+  pixels are rejected before any textures are built.
+- **Letterbox guard**: a zero-sized window (minimized) produced a NaN
+  viewport; the view is now kept as-is instead.
+- Small comment cleanups where earlier edits had left two comments on
+  one line (no behavior change).
+
 ## [0.1.3] — 2026-12-17
 
 Optimization release: the same game, 45% lighter. No gameplay changes —
