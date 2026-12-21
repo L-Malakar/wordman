@@ -42,16 +42,28 @@ bool PickupSystem::loadSvg(const std::string& path, sf::Texture& tex) {
         std::cerr << "[Pickup] Cannot read SVG: " << path << "\n";
         return false;
     }
-    int w = static_cast<int>(std::ceil(svg->width));
-    int h = static_cast<int>(std::ceil(svg->height));
-    if (w <= 0 || h <= 0) {
-        std::cerr << "[Pickup] SVG has no size: " << path << "\n";
+    // Clamp BEFORE the float->int cast: a corrupted or malicious SVG may
+    // declare a width like 1e12, and casting that to int is undefined
+    // behavior (usually INT_MIN, but no guarantees). The shipped files are
+    // ~16-24 px, so 2048 keeps every honest case.
+    float wf = svg->width > 0.f ? svg->width : 0.f;
+    float hf = svg->height > 0.f ? svg->height : 0.f;
+    wf = std::min(wf, 2048.f);
+    hf = std::min(hf, 2048.f);
+    const int w = static_cast<int>(std::ceil(wf));
+    const int h = static_cast<int>(std::ceil(hf));
+    if (w <= 0 || h <= 0 || static_cast<long long>(w) * h > 4LL * 1024 * 1024) {
+        std::cerr << "[Pickup] SVG has no usable size: " << path << "\n";
         nsvgDelete(svg);
         return false;
     }
 
     NSVGrasterizer* rast = nsvgCreateRasterizer();
-    std::vector<unsigned char> px(static_cast<size_t>(w) * h * 4, 0);
+    if (!rast) {                                       // only on out-of-memory
+        nsvgDelete(svg);
+        return false;
+    }
+    std::vector<unsigned char> px(static_cast<size_t>(w) * static_cast<size_t>(h) * 4u, 0);
     nsvgRasterize(rast, svg, 0.f, 0.f, 1.f, px.data(), w, h, w * 4);
     nsvgDeleteRasterizer(rast);
     nsvgDelete(svg);
