@@ -733,12 +733,10 @@ static int gameMain()
     // ---- Gamepad in the menus ----
     int joyX = 0, joyY = 0;                  // last stick / D-pad direction (-1, 0, 1): react once per push
 
-    auto menuNav = [&](int delta) {          // previous / next button
+    auto menuDir = [&](int dx, int dy) {     // arrows / stick: one spatial step
         Panel* nav = activePanel();
-        if (nav && nav != &hudPanel) {
-            nav->keyNavigate(delta);
+        if (nav && nav != &hudPanel && nav->keyDir(dx, dy))
             audio.play(Sfx::Nav);                // the highlight moves with a tiny tick
-        }
     };
 
     auto menuConfirm = [&]() {               // A: use the highlighted button, or the screen's main action
@@ -867,7 +865,9 @@ static int gameMain()
                      key->code == sf::Keyboard::Key::Escape))
                     skipSpin = true;
 
-                // Menu keys: arrows move the highlight, Enter uses it
+                // Menu keys: arrows move the highlight SPATIALLY (Up/Down stay in
+                // their column, Left/Right stay in their row), Tab steps through
+                // the buttons, Enter uses the highlighted one
                 bool enterConsumed = false;
                 {
                     Panel* nav = activePanel();
@@ -876,13 +876,19 @@ static int gameMain()
                         using NavKey = sf::Keyboard::Key;
                         const bool left  = key->code == NavKey::Left;
                         const bool right = key->code == NavKey::Right;
+                        const bool up    = key->code == NavKey::Up;
+                        const bool down  = key->code == NavKey::Down;
 
                         if ((paused || showSettings) && (left || right))
                             changeVolume(right ? 5.f : -5.f);          // pause menu: left/right = volume
-                        else if (key->code == NavKey::Up || left)
-                            nav->keyNavigate(-1);
-                        else if (key->code == NavKey::Down || right)
-                            nav->keyNavigate(+1);
+                        else if (up)    menuDir(0, -1);
+                        else if (down)  menuDir(0, +1);
+                        else if (left)  menuDir(-1, 0);
+                        else if (right) menuDir(+1, 0);
+                        else if (key->code == NavKey::Tab) {
+                            nav->keyNavigate(key->shift ? -1 : +1);    // Tab cycles, Shift+Tab backwards
+                            audio.play(Sfx::Nav);
+                        }
                         else if (key->code == NavKey::Enter && !key->alt && nav->focusedId() > 0) {
                             int id = nav->focusedId();
                             enterConsumed = true;
@@ -996,12 +1002,12 @@ static int gameMain()
                     joyX = dx;
                     if (dx != 0) {
                         if (paused || showSettings) changeVolume(dx > 0 ? 5.f : -5.f);   // left/right = volume
-                        else                        menuNav(dx);
+                        else                        menuDir(dx, 0);
                     }
                 }
                 if (dy != joyY) {
                     joyY = dy;
-                    if (dy != 0) menuNav(dy);
+                    if (dy != 0) menuDir(0, dy);
                 }
             }
 
