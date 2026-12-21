@@ -41,6 +41,8 @@
 static void applyLetterbox(sf::RenderWindow& window, sf::Vector2u size)
 {
     const float worldW = 800.f, worldH = 600.f;
+    if (size.x == 0 || size.y == 0) return;    // minimized to nothing: keep the last view,
+                                               // a 0/0 ratio would build a NaN viewport
     float windowRatio = static_cast<float>(size.x) / static_cast<float>(size.y);
     float worldRatio  = worldW / worldH;
 
@@ -306,13 +308,13 @@ static int gameMain()
     bool extraLifeGiven = false;
     bool  passVisible = false;            // the LEVEL CLEAR screen is showing
     bool  nextLevelRequested = false;     // NEXT LEVEL was chosen
-    float volumeToast = 0.f;
-    bool  showInfo = false;
+    float volumeToast = 0.f;          // time left for the little volume box
+    bool  showInfo = false;           // the INFO screen is showing
     bool  showAbout = false;          // the ABOUT screen (links) is showing
     bool  showModeSelect = false;     // the SELECT MODE screen is showing
     bool  modeComingSoon = false;     // "COMING SOON!" is showing
     bool  classicRequested = false;   // CLASSIC was chosen
-    bool  snakeRequested = false;     // PAC-SNAKE was chosen                  // the INFO screen is showing              // time left for the little volume box
+    bool  snakeRequested = false;     // PAC-SNAKE was chosen
 
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
@@ -329,12 +331,12 @@ static int gameMain()
     if (!slot.load("main/assets", "main/Data/word.txt"))
         return 1;
     slot.setTransform(gameMap.getPosition(), gameMap.getScale());
-    bool showWordSlot = false;
-    bool showQuitConfirm = false;
+    bool showWordSlot = false;        // the slot machine screen is showing
+    bool showQuitConfirm = false;     // the "Do you want to exit?" screen is showing
     int  confirmWhat = 0;             // what YES means on the confirm screen: 0 exit, 1 restart, 2 menu, 3 reset scores, 4 uninstall
     bool confirmPausedGame = false;   // the confirm froze a RUNNING game: CANCEL resumes it, the YES paths un-freeze too
-    bool showSettings = false;
-    bool scoresCleared = false;       // "SCORES RESET" is showing on the settings screen        // the settings screen (home page) is showing
+    bool showSettings = false;        // the settings screen (home page) is showing
+    bool scoresCleared = false;       // "SCORES RESET" is showing on the settings screen
 #ifdef _WIN32
     const bool canUninstall = std::filesystem::exists(exeFolder() + L"\\unins000.exe");   // installed via the setup exe?
 #else
@@ -342,7 +344,7 @@ static int gameMain()
 #endif
     auto refreshSettings = [&]() {    // rebuild it after the volume or mute changed
         if (showSettings) Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
-    };     // the "Do you want to exit?" screen is showing
+    };
 
     bool showKeyBinds = false;        // the KEY BINDS screen is showing
     bool bindsFromPass = false;       // the KEY BINDS screen was opened from the pass menu
@@ -366,7 +368,7 @@ static int gameMain()
     bool        snakeModeActive = false;      // the current game is Pac-Snake
     bool        wordModeRequested = false;    // PLAY was pressed on the slot screen
     bool        wordRoundNeeded = false;      // scatter new letters when the round is ready
-    std::string roundWord;
+    std::string roundWord;            // word for the next round ("" = pick a random one)
     int  wordBonus = 0;               // time bonus for the word that was just found
     auto decoyCount = [](int lvl) { return std::min(5, std::max(0, lvl - 1)); };   // wrong letters: 0 on level 1 ... 5
     auto highScorePath = [&]() -> std::string {                                   // each mode has its own high score
@@ -377,7 +379,7 @@ static int gameMain()
     bool        wantSpin = false;             // show the spin before the next word
     bool        skipSpin = false;             // BACK / Enter / Space / Esc skips the spin
     float       spinDoneTimer = 0.f;          // how long the finished word has been showing
-    auto wordLength = [](int lvl) { return std::min(10, 4 + lvl); };   // level 1 = 5 letters ... level 6+ = 10                    // word for the next round ("" = pick a random one)        // the slot machine screen is showing
+    auto wordLength = [](int lvl) { return std::min(10, 4 + lvl); };   // level 1 = 5 letters ... level 6+ = 10
 
     // Sound settings from the last run (volume and mute)
     audio.setSettingsFile("main/Data/User_data/sound_settings.txt");
@@ -613,6 +615,10 @@ static int gameMain()
                     std::filesystem::remove("main/Data/User_data/highscore.txt", ec);
                     std::filesystem::remove("main/Data/User_data/highscore_word.txt", ec);
                     std::filesystem::remove("main/Data/User_data/highscore_snake.txt", ec);
+                    eatSystem.clearScore();            // v0.1.4 fix: the HUD score follows the run
+                                                       // score every frame; without zeroing it, the
+                                                       // last run's points raised the high score right
+                                                       // back (the wipe undid itself)
                     hud.setScore(0);                   // the 1UP score shows 00 again, instantly
                     hud.setHighScore(0);               // and the HUD cannot resurrect an old value:
                                                        // loadHighScore() zeroes itself when the file
@@ -1208,8 +1214,8 @@ static int gameMain()
                 enemies.markNewLevel();
                 wordRoundNeeded = true;               // Word Finding: a new word for the next level
                 wantSpin = wordModeActive;
-                cutscenePending = (level == 3);       // intermission cutscene after clearing level 2                                                      // next level, next fruit
-                pickups.setLevel(level);
+                cutscenePending = (level == 3);       // intermission cutscene after clearing level 2
+                pickups.setLevel(level);              // next level, next fruit
 
                 int keepScore = eatSystem.getScore();
                 eatSystem.reset();                                    // every dot comes back
@@ -1230,7 +1236,7 @@ static int gameMain()
             player.startDeath();
             audio.play(Sfx::Death);
             pickups.clearFruit();
-            // (no maze flash on death)   // flashes until the animation ends (stopped below)
+            // (no maze flash on death)
         } else if (gameState == GameState::Dying && player.deathFinished()) {
             if (--lives <= 0) gameState = GameState::GameOver;     // out of lives
             else              { gameState = GameState::Respawn; enemies.markDeath(dotsEaten); }           // short pause on the empty maze
@@ -1334,7 +1340,7 @@ static int gameMain()
             if (loading.finished() || skipLoading) {
                 skipLoading = false;
                 startLock = 0.5f;
-                if (!fullscreen && autoFullscreen) setFullscreen(true);   // go fullscreen when the intro ends                 // Enter must not also start the game
+                if (!fullscreen && autoFullscreen) setFullscreen(true);   // go fullscreen when the intro ends
                 title.reset();
                 stateTimer = 0.f;
                 gameState = GameState::Title;     // continues to the home page below
