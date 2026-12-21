@@ -61,6 +61,18 @@ audio, and the download grows by roughly the size of the code alone.
     check, `scripts/motion_check.cpp`): the same wall-clock time produces
     the same motion at 30 or 240 fps, and menus animate on real time so
     they keep moving while the game is paused.
+- **Tab and directionally accurate menu navigation.** Tab steps through
+  the buttons (Shift+Tab backwards), and the arrow keys — together with
+  the gamepad stick and D-pad — now move the highlight SPATIALLY: the
+  neighbour that lies mostly in the pressed direction wins (alignment
+  beats raw distance), so Up/Down stay inside their column and Left/Right
+  inside their row on every screen, including the two-column KEY BINDS
+  grid. Arrows used to walk the buttons in list order, which wandered
+  sideways in any layout wider than one column. A direction press on a
+  fresh screen enters the menu from that edge, a direction with no
+  neighbour keeps the highlight where it is, and a step that moves the
+  highlight ticks (a no-op stays silent). Pause and settings keep
+  Left/Right as the volume keys.
 - Gameplay is unchanged for the other two modes: Classic and Word
   Finding play exactly as before (the tail exists only while PAC-SNAKE
   runs).
