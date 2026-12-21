@@ -28,7 +28,7 @@ bool MapBox::buildFromImage(const sf::Image& img) {
             bool nonBlack = c.a > 0 && (c.r + c.g + c.b) > 0;
             bool isDot    = c.r > 200 && c.b < 200;      // pellets are (255,183,174)
             int wall = (nonBlack && !isDot) ? 1 : 0;
-            if (wall && x + 1 > m_mazeW) m_mazeW = x + 1;   // remember the maze's right edge     // walls blue, door pink-white
+            if (wall && x + 1 > m_mazeW) m_mazeW = x + 1;   // remember the maze's right edge
 
             size_t i = static_cast<size_t>(y + 1) * (m_w + 1) + (x + 1);
             m_sum[i] = wall
