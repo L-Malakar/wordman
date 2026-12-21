@@ -21,6 +21,7 @@
 #include "slot_machine.h"
 #include <filesystem>
 #include "word_mode.h"
+#include "snake_mode.h"
 #include <iostream>
 #include <sstream>
 #include <cstdlib>
@@ -245,6 +246,9 @@ static int gameMain()
     Panel::setDimWidth(static_cast<float>(mapBox.mazeWidth()));   // dim reaches the maze's right wall
     mapBox.setHitboxSize(6.f);
 
+    SnakeTrail trail;                                 // Pac-Snake mode: the tail follows the head
+    trail.setTransform(gameMap.getPosition(), gameMap.getScale());
+
     const int totalDots = eatSystem.foodLeft() + eatSystem.powerLeft();
 
     EnemyManager enemies;
@@ -307,7 +311,8 @@ static int gameMain()
     bool  showAbout = false;          // the ABOUT screen (links) is showing
     bool  showModeSelect = false;     // the SELECT MODE screen is showing
     bool  modeComingSoon = false;     // "COMING SOON!" is showing
-    bool  classicRequested = false;   // CLASSIC was chosen           // the INFO screen is showing              // time left for the little volume box
+    bool  classicRequested = false;   // CLASSIC was chosen
+    bool  snakeRequested = false;     // PAC-SNAKE was chosen                  // the INFO screen is showing              // time left for the little volume box
 
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
@@ -358,6 +363,7 @@ static int gameMain()
         return 1;
     wordMode.setTransform(gameMap.getPosition(), gameMap.getScale());
     bool        wordModeActive = false;       // the current game is Word Finding
+    bool        snakeModeActive = false;      // the current game is Pac-Snake
     bool        wordModeRequested = false;    // PLAY was pressed on the slot screen
     bool        wordRoundNeeded = false;      // scatter new letters when the round is ready
     std::string roundWord;
@@ -365,7 +371,8 @@ static int gameMain()
     auto decoyCount = [](int lvl) { return std::min(5, std::max(0, lvl - 1)); };   // wrong letters: 0 on level 1 ... 5
     auto highScorePath = [&]() -> std::string {                                   // each mode has its own high score
         return wordModeActive ? "main/Data/User_data/highscore_word.txt"
-                              : "main/Data/User_data/highscore.txt";
+             : snakeModeActive ? "main/Data/User_data/highscore_snake.txt"
+                               : "main/Data/User_data/highscore.txt";
     };
     bool        wantSpin = false;             // show the spin before the next word
     bool        skipSpin = false;             // BACK / Enter / Space / Esc skips the spin
@@ -407,6 +414,7 @@ static int gameMain()
         enemies.reset();
         player.revive();
         spawnPlayer();
+        trail.reset();                        // a fresh run starts with no tail
         enemies.markNewLevel();
         extraLifeGiven = false;
         paused = false;
@@ -530,6 +538,9 @@ static int gameMain()
                 slot.start(wordLength(1));          // level 1: 5 letters
                 Menus::buildWordSlot(slotPanel, false, 0);
                 break;
+            case Menus::BtnSnakeMode:
+                snakeRequested = true;
+                break;
             case Menus::BtnRetry:
                 if (paused) {                          // restart loses the running progress: ask first
                     pauseBehindConfirm();
@@ -597,10 +608,11 @@ static int gameMain()
                     showModeSelect = false;
                     modeComingSoon = false;
                     goToMenu();
-                } else if (confirmWhat == 3) {         // confirmed: wipe both high scores
+                } else if (confirmWhat == 3) {         // confirmed: wipe every high score
                     std::error_code ec;
                     std::filesystem::remove("main/Data/User_data/highscore.txt", ec);
                     std::filesystem::remove("main/Data/User_data/highscore_word.txt", ec);
+                    std::filesystem::remove("main/Data/User_data/highscore_snake.txt", ec);
                     hud.setScore(0);                   // the 1UP score shows 00 again, instantly
                     hud.setHighScore(0);               // and the HUD cannot resurrect an old value:
                                                        // loadHighScore() zeroes itself when the file
@@ -1028,6 +1040,13 @@ static int gameMain()
         if (gameState == GameState::Playing)
             eaten = eatSystem.update(gdt, player.getPosition());
         if (eaten.power > 0) enemies.frighten(cfg.frightTime, cfg.flashes);
+        // Pac-Snake: dots feed the tail, pellets start the phase, and the trail
+        // follows the head every frame (game time: it freezes when the game does)
+        if (snakeModeActive && gameState == GameState::Playing) {
+            if (eaten.food > 0)  trail.grow(eaten.food);
+            if (eaten.power > 0) trail.startPhase(cfg.frightTime);
+            trail.update(gdt, player.getPosition());
+        }
         eatPause += static_cast<float>(eaten.food + 3 * eaten.power) / 60.f;   // arcade: 1 frame per dot, 3 per pellet
         if (eaten.food > 0)  audio.play(Sfx::Dot);            // power pellet: ghosts turn blue
 
@@ -1071,7 +1090,32 @@ static int gameMain()
         }
         if (hit.ghostsEaten > 0) hud.addPopup(std::to_string(hit.score), hit.eatenAt, 1.0f);
 
-                if (hit.playerHit && gameState == GameState::Playing) {
+        // Pac-Snake: ghosts that run into the solid tail die like frightened
+        // ones, for a flat 200 each (the frightened chain stays pellet-exclusive)
+        sf::Vector2f tailKillAt{0.f, 0.f};
+        int tailKills = 0;
+        if (snakeModeActive && gameState == GameState::Playing)
+            tailKills = enemies.killByTrail(
+                [&trail](sf::Vector2f mapPos) { return trail.solidAtMap(mapPos); }, &tailKillAt);
+        if (tailKills > 0) {
+            eatSystem.addScore(200 * tailKills);
+            audio.play(Sfx::EatGhost);
+            ghostFreeze = 1.0f;                      // freeze for a second, score shows
+            enemies.hideEaten(true);
+            hud.addPopup(std::to_string(200 * tailKills), tailKillAt, 1.0f);
+        }
+
+        if (hit.playerHit && gameState == GameState::Playing) {
+            gameState = GameState::Caught;
+            audio.stopAll();            // freeze everything for a moment
+            stateTimer = 0.f;
+        }
+
+        // Pac-Snake: entering one of your own solid tail tiles costs a life.
+        // Fresh tiles under the head are never solid, and the pellet phase
+        // forgives crossing completely (checked inside the trail).
+        if (snakeModeActive && gameState == GameState::Playing &&
+            trail.hitsHead(player.getPosition())) {
             gameState = GameState::Caught;
             audio.stopAll();            // freeze everything for a moment
             stateTimer = 0.f;
@@ -1174,6 +1218,7 @@ static int gameMain()
                 enemies.reset();
                 player.setPosition(gameMap.getPosition() + sf::Vector2f(112.f, 188.f) * gameMap.getScale());
                 player.setDirection(Direction::Left);
+                trail.reset();                    // every level starts with an empty maze again
 
                 gameState = GameState::Ready;
                 stateTimer = 0.f;
@@ -1196,6 +1241,7 @@ static int gameMain()
             enemies.reset();
             player.setPosition(gameMap.getPosition() + sf::Vector2f(112.f, 188.f) * gameMap.getScale());
             player.setDirection(Direction::Left);
+            trail.reset();                        // a new life, an empty maze
         }
 
         // Extra life at 10,000 points
@@ -1318,13 +1364,18 @@ static int gameMain()
                 Menus::buildModeSelect(modePanel, false);
                 startLock = 0.4f;
             }
-            if (classicRequested || wordModeRequested) { wordModeActive = wordModeRequested; hud.setHighScore(0); hud.loadHighScore(highScorePath()); }   // pick the mode
-            if ((classicRequested || wordModeRequested) &&
+            if (classicRequested || wordModeRequested || snakeRequested) {
+                wordModeActive = wordModeRequested;     // pick the mode
+                snakeModeActive = snakeRequested;
+                hud.setHighScore(0); hud.loadHighScore(highScorePath());
+            }
+            if ((classicRequested || wordModeRequested || snakeRequested) &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LAlt) &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RAlt)) {
                 // Fresh game
                 classicRequested = false;
                 wordModeRequested = false;        // the pick must not leak into the NEXT game
+                snakeRequested = false;
                 showModeSelect = false;
                 audio.stopAll();
                 audio.play(Sfx::GameStart);
@@ -1337,6 +1388,7 @@ static int gameMain()
                 player.revive();
                 player.setPosition(gameMap.getPosition() + sf::Vector2f(112.f, 188.f) * gameMap.getScale());
                 player.setDirection(Direction::Left);
+                trail.reset();                        // a fresh run starts with no tail
                 firstStart = true;
                 stateTimer = 0.f;
                 gameState = GameState::Ready;
@@ -1363,6 +1415,7 @@ static int gameMain()
         eatSystem.draw(window);
         pickups.draw(window);
         if (wordModeActive) wordMode.drawLetters(window);
+        if (snakeModeActive) trail.draw(window);      // the tail lies under ghosts and Pac-Man
         bool showEnemies = gameState == GameState::Playing || gameState == GameState::Caught ||
                            (gameState == GameState::Ready && !(firstStart && stateTimer < 1.8f));
         if (showEnemies)
