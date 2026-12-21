@@ -1,5 +1,7 @@
 #include "hud.h"
 
+#include "motion.h"
+
 #include <algorithm>
 #include <fstream>
 #include <iostream>
@@ -47,7 +49,7 @@ bool Hud::loadLifeIcon(const std::string& path) {
 }
 
 void Hud::addPopup(const std::string& text, sf::Vector2f mapPos, float seconds) {
-    m_popups.push_back({text, mapPos, seconds});
+    m_popups.push_back({text, mapPos, seconds, seconds});
 }
 
 void Hud::loadHighScore(const std::string& path) {
@@ -108,8 +110,15 @@ void Hud::draw(sf::RenderTarget& target) {
     if (m_ready)     drawText(target, "READY!",     {112.f, 140.f}, kYellow, Align::Center);
     if (m_gameOver)  drawText(target, "GAME  OVER", {112.f, 140.f}, kRed,    Align::Center);
 
-    // Points where a ghost was eaten
-    for (const Popup& p : m_popups) drawText(target, p.text, p.pos, kCyan, Align::Center);
+    // Points where a ghost was eaten: the score drifts up and fades as it ages
+    for (const Popup& p : m_popups) {
+        const float age01 = (p.total > 0.f) ? std::clamp(1.f - p.time / p.total, 0.f, 1.f) : 0.f;
+        const sf::Vector2f pos = p.pos + sf::Vector2f(0.f, -6.f * Motion::easeOutCubic(age01));
+        const float fade = (p.total > 0.f) ? std::clamp(p.time / (0.35f * p.total), 0.f, 1.f) : 1.f;
+        const sf::Color col(kCyan.r, kCyan.g, kCyan.b,
+                            static_cast<std::uint8_t>(255.f * Motion::easeOutCubic(fade)));
+        drawText(target, p.text, pos, col, Align::Center);
+    }
 
     // Life icons under the maze
     if (m_lifeSprite) {
