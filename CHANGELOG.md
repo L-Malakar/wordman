@@ -43,7 +43,25 @@ audio, and the download grows by roughly the size of the code alone.
     SCORES like the others), and the level flow matches Classic: no slot
     machine, straight to the next level. The HOW TO PLAY screen lists
     the mode.
-- Nothing else changed for the other two modes: Classic and Word
+- **Smooth motion across the whole UI** (new `motion` module, zero assets):
+  every menu now behaves like a modern fan-made remake while the maze keeps
+  its arcade snappiness:
+  - **Buttons swell and glide.** Hovered and keyboard-highlighted buttons
+    ease up to 6% larger, and the highlight frame glides between buttons in
+    about 120 ms instead of jumping.
+  - **Panels rise into place.** Every menu screen slides up ~10 px while
+    fading in when it becomes the active screen (mouse hit-testing uses the
+    settled position, so clicks never miss during the animation).
+  - **Scene dips.** Swapping whole screens — game ↔ menus, death screen,
+    level clear, the slot machine — dips to black for a beat (~0.22 s) and
+    softly releases, instead of cutting.
+  - **Score popups drift and fade**, and the volume toast fades in and out
+    instead of popping.
+  - All easing is frame-rate independent (verified by a dedicated headless
+    check, `scripts/motion_check.cpp`): the same wall-clock time produces
+    the same motion at 30 or 240 fps, and menus animate on real time so
+    they keep moving while the game is paused.
+- Gameplay is unchanged for the other two modes: Classic and Word
   Finding play exactly as before (the tail exists only while PAC-SNAKE
   runs).
 
