@@ -1,5 +1,7 @@
 #include "ui_panel.h"
 
+#include "motion.h"
+
 #include <algorithm>
 #include <iostream>
 
@@ -64,6 +66,61 @@ void Panel::setSliderFromMouse(sf::Vector2f mapPos) {
     m_slider.value = std::clamp((mapPos.x - left) / m_slider.width, 0.f, 1.f);
 }
 
+// ---------------------------------------------------------------- motion
+
+const Panel::ButtonItem* Panel::findButton(int id) const {
+    for (const ButtonItem& b : m_buttons)
+        if (b.id == id) return &b;
+    return nullptr;
+}
+
+void Panel::setFocusId(int id) {
+    if (id == m_focusId) return;
+    const ButtonItem* from = findButton(m_focusId);
+    const ButtonItem* to = findButton(id);
+    if (from && to) {                        // two real buttons: the highlight glides across
+        m_glideFrom = from->rect;
+        m_glideTo = to->rect;
+        m_glideT = 0.f;
+        m_gliding = true;
+    } else {
+        m_gliding = false;                   // highlight appearing or vanishing: no glide
+    }
+    m_focusId = id;
+}
+
+void Panel::resetFocus() {
+    setFocusId(0);
+    m_focusFromMouse = false;
+}
+
+void Panel::show() {
+    m_appear = 0.f;                          // the slide-in starts from the bottom
+}
+
+void Panel::update(float dt) {
+    m_appear = Motion::approach(m_appear, 1.f, 9.f, dt);
+    if (m_gliding) {
+        m_glideT += dt / 0.12f;              // the highlight crosses in about 120 ms
+        if (m_glideT >= 1.f) { m_glideT = 1.f; m_gliding = false; }
+    }
+    for (ButtonItem& b : m_buttons) {
+        const float target = (b.hover || b.id == m_focusId) ? 1.f : 0.f;
+        b.anim = Motion::approach(b.anim, target, 14.f, dt);
+    }
+}
+
+sf::Color Panel::tint(sf::Color c) const {
+    return sf::Color(c.r, c.g, c.b,
+                     static_cast<std::uint8_t>(static_cast<float>(c.a) * m_alphaEff));
+}
+
+sf::Vector2f Panel::originNow() const {
+    // the panel rises 10 map pixels into place while fading in; hit tests
+    // keep using the settled m_origin so clicks never miss during the slide
+    return m_drawOrigin;
+}
+
 // ---------------------------------------------------------------- mouse
 
 void Panel::mouseMoved(sf::Vector2f world) {
@@ -73,7 +130,7 @@ void Panel::mouseMoved(sf::Vector2f world) {
         b.hover = b.rect.contains(m);
         if (b.hover) hoveredId = b.id;
     }
-    if (hoveredId > 0)         { m_focusId = hoveredId; m_focusFromMouse = true; }
+    if (hoveredId > 0)         { setFocusId(hoveredId); m_focusFromMouse = true; }
     else if (m_focusFromMouse) { m_focusId = 0;         m_focusFromMouse = false; }
     if (m_slider.dragging) setSliderFromMouse(m);
 }
@@ -103,27 +160,32 @@ void Panel::drawText(sf::RenderTarget& t, const std::string& s, sf::Vector2f pos
                      sf::Color color, float size, Align align) {
     if (!g_loaded) return;
     sf::Text text(g_font, s, 8);
-    text.setFillColor(color);
+    text.setFillColor(tint(color));
     float w = 8.f * static_cast<float>(s.size());
     float ox = (align == Align::Center) ? w / 2.f : (align == Align::Right ? w : 0.f);
     text.setOrigin({ox, g_top + g_h / 2.f});
     float k = m_scale * size / 8.f;
     text.setScale({k, k});
-    text.setPosition(m_origin + pos * m_scale);
+    text.setPosition(originNow() + pos * m_scale);
     t.draw(text);
 }
 
 void Panel::drawRect(sf::RenderTarget& t, sf::FloatRect rect, sf::Color fill,
                      sf::Color outline, float thickness) {
     sf::RectangleShape r({rect.size.x * m_scale, rect.size.y * m_scale});
-    r.setPosition(m_origin + rect.position * m_scale);
-    r.setFillColor(fill);
-    r.setOutlineColor(outline);
+    r.setPosition(originNow() + rect.position * m_scale);
+    r.setFillColor(tint(fill));
+    r.setOutlineColor(tint(outline));
     r.setOutlineThickness(-thickness * m_scale);          // drawn inside the rectangle
     t.draw(r);
 }
 
 void Panel::draw(sf::RenderTarget& target) {
+    // Refresh the appear animation once per draw: everything below picks up
+    // the same eased alpha and the same slid origin.
+    m_alphaEff = Motion::easeOutCubic(m_appear);
+    m_drawOrigin = m_origin + sf::Vector2f(0.f, (1.f - m_alphaEff) * 10.f * m_scale);
+
     if (m_dim > 0)                                         // darken the whole game area
         // s_dimW is the real maze width (set from MapBox at startup); the hard
         // coded arcade width 224 stopped one column short of the maze's right
@@ -134,21 +196,44 @@ void Panel::draw(sf::RenderTarget& target) {
     for (const TextItem& t : m_texts)
         drawText(target, t.text, t.pos, t.color, t.size, t.align);
 
+    // The highlighted button's frame glides from the previously highlighted
+    // one to the current one; every button swells a little under hover/focus.
+    sf::FloatRect glideRect;
+    bool haveGlide = false;
+    if (const ButtonItem* fb = findButton(m_focusId)) {
+        glideRect = fb->rect;
+        if (m_gliding) {
+            const float k = Motion::easeInOutCubic(m_glideT);
+            glideRect.position = m_glideFrom.position + (m_glideTo.position - m_glideFrom.position) * k;
+            glideRect.size     = m_glideFrom.size     + (m_glideTo.size     - m_glideFrom.size)     * k;
+        }
+        haveGlide = true;
+    }
+
+    auto grownRect = [](const sf::FloatRect& r, float k) {
+        const sf::Vector2f c = r.position + r.size / 2.f;
+        const sf::Vector2f s = r.size * (1.f + k);
+        return sf::FloatRect(c - s / 2.f, s);
+    };
+
     for (const ButtonItem& b : m_buttons) {
-        drawRect(target, b.rect, (b.id == m_focusId) ? kBlue : sf::Color::Black,
-                 (b.id == m_focusId) ? kYellow : kLavender, 1.f);
-        const sf::Color ink = (b.id == m_focusId) ? kYellow : sf::Color::White;
+        const bool focused = (b.id == m_focusId);
+        const float grow = 0.06f * Motion::easeOutCubic(b.anim);   // hovered/focused: up to +6%
+        const sf::FloatRect r = grownRect((focused && haveGlide) ? glideRect : b.rect, grow);
+        drawRect(target, r, focused ? kBlue : sf::Color::Black,
+                 focused ? kYellow : kLavender, 1.f);
+        const sf::Color ink = focused ? kYellow : sf::Color::White;
         if (b.icon != Icon::None) {                       // small pixel glyph on the button
             const bool iconOnly = b.label.empty();        // icon-only buttons keep it centered
             const sf::Vector2f c = iconOnly
-                ? b.rect.position + b.rect.size / 2.f
-                : sf::Vector2f(b.rect.position.x + 6.5f, b.rect.position.y + b.rect.size.y / 2.f);
+                ? r.position + r.size / 2.f
+                : sf::Vector2f(r.position.x + 6.5f, r.position.y + r.size.y / 2.f);
             drawGlyph(target, b.icon, c, ink);
         }
-        sf::Vector2f textPos = b.rect.position + b.rect.size / 2.f;
+        sf::Vector2f textPos = r.position + r.size / 2.f;
         if (b.icon != Icon::None && !b.label.empty())
             textPos.x += 3.f;                             // make room for the glyph
-        drawText(target, b.label, textPos, ink, b.textSize, Align::Center);
+        drawText(target, b.label, textPos, ink, b.textSize * (1.f + grow), Align::Center);
     }
 
     if (m_slider.active) {
@@ -165,8 +250,15 @@ void Panel::draw(sf::RenderTarget& target) {
     }
 }
 
-// Small box in the middle of the maze that shows the volume for a moment
-void Panel::drawVolumeToast(sf::RenderTarget& target, float volume01, bool muted) {
+// Small box in the middle of the maze that shows the volume for a moment.
+// Fades in quickly at the start of its life and out over the last third.
+void Panel::drawVolumeToast(sf::RenderTarget& target, float volume01, bool muted,
+                            float secondsLeft, float secondsTotal) {
+    const float in = (secondsTotal - secondsLeft) / 0.10f;      // first 100 ms: fade in
+    const float out = secondsLeft / (0.35f * secondsTotal);     // last 35%: fade out
+    const float fade = std::clamp(std::min(in, out), 0.f, 1.f);
+    const float saved = m_alphaEff;
+    m_alphaEff = std::min(m_alphaEff, fade);                    // tint() picks it up everywhere
     drawRect(target, sf::FloatRect({64.f, 112.f}, {96.f, 28.f}),
              sf::Color::Black, kLavender, 1.f);
     drawText(target, muted ? "MUTED" : "VOLUME", {112.f, 121.f},
@@ -178,6 +270,7 @@ void Panel::drawVolumeToast(sf::RenderTarget& target, float volume01, bool muted
         drawRect(target, sf::FloatRect({73.f + 8.f * static_cast<float>(i), 130.f}, {6.f, 4.f}),
                  on ? kYellow : sf::Color(60, 60, 100), sf::Color::Transparent, 0.f);
     }
+    m_alphaEff = saved;
 }
 
 void Panel::keyNavigate(int delta) {
@@ -192,7 +285,7 @@ void Panel::keyNavigate(int delta) {
     if (cur < 0) next = (delta > 0) ? 0 : n - 1;       // first press: start at the first (or last) button
     else         next = (cur + delta + n) % n;          // wraps around
 
-    m_focusId = m_buttons[static_cast<size_t>(next)].id;
+    setFocusId(m_buttons[static_cast<size_t>(next)].id);
     m_focusFromMouse = false;
 }
 
@@ -212,17 +305,18 @@ void Panel::addIconButton(int id, Icon icon, sf::Vector2f center, sf::Vector2f s
 void Panel::drawBitmap9(sf::RenderTarget& t, const char* const* rows,
                         sf::Vector2f center, sf::Color color) {
     // Corner positions are computed once, so neighbouring squares share exact edges (no gaps)
+    const sf::Vector2f org = originNow();
     float xs[10], ys[10];
     for (int i = 0; i < 10; ++i) {
-        xs[i] = m_origin.x + (center.x - 4.5f + static_cast<float>(i)) * m_scale;
-        ys[i] = m_origin.y + (center.y - 4.5f + static_cast<float>(i)) * m_scale;
+        xs[i] = org.x + (center.x - 4.5f + static_cast<float>(i)) * m_scale;
+        ys[i] = org.y + (center.y - 4.5f + static_cast<float>(i)) * m_scale;
     }
 
     std::vector<sf::Vertex> v;
     auto add = [&](float x, float y) {
         sf::Vertex p;
         p.position = {x, y};
-        p.color = color;
+        p.color = tint(color);
         v.push_back(p);
     };
 
