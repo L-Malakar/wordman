@@ -15,6 +15,7 @@ body:
       label: Game version
       description: The version you are playing (shown in the window title and on the ABOUT page).
       options:
+        - 0.1.4
         - 0.1.3
         - 0.1.2
         - 0.1.1
