@@ -37,8 +37,11 @@ public:
     int  mousePressed(sf::Vector2f world);              // id of the clicked button, or 0
     void mouseReleased();
 
-    // Keyboard: arrows move the highlight, Enter uses it
-    void keyNavigate(int delta);        // -1 = previous button, +1 = next (wraps around)
+    // Keyboard: arrows move the highlight to the neighbour in that direction,
+    // Tab steps through the buttons, Enter uses it
+    void keyNavigate(int delta);        // -1 = previous button, +1 = next (wraps around; Tab)
+    bool keyDir(int dx, int dy);        // spatial step: (0,-1)=up (1,0)=right ...
+                                        // true when the highlight moved
     int  focusedId() const;             // id of the highlighted button, or 0 if none
     void resetFocus();                  // no button highlighted (a fresh screen)
 
