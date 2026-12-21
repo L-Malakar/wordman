@@ -164,6 +164,18 @@ EnemyResult EnemyManager::update(float dt, sf::Vector2f playerWindowPos, int pla
     return result;
 }
 
+int EnemyManager::killByTrail(const std::function<bool(sf::Vector2f)>& solid, sf::Vector2f* eatenAt) {
+    int killed = 0;
+    for (Ghost* g : m_ghosts) {
+        if (g->state() != Ghost::State::Active) continue;   // eyes and house ghosts are exempt
+        if (!solid(g->position())) continue;
+        g->getEaten();                                      // eyes run home along the maze
+        if (eatenAt) *eatenAt = g->position();
+        ++killed;
+    }
+    return killed;
+}
+
 void EnemyManager::draw(sf::RenderTarget& target) {
     if (!m_box) {
         for (Ghost* g : m_ghosts) g->draw(target, m_origin, m_scale);
