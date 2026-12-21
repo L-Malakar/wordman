@@ -35,6 +35,9 @@ public:
 
     int  getScore()  const { return m_score; }
     void addScore(int points) { m_score += points; }   // e.g. points for eating ghosts
+    void clearScore() { m_score = 0; }                 // RESET SCORES: zero the run score too,
+                                                       // or the HUD would raise the high score
+                                                       // again from it (setScore does that)
     int  foodLeft()  const { return m_foodLeft; }
     int  powerLeft() const { return m_powerLeft; }
     bool allEaten()  const { return m_foodLeft + m_powerLeft == 0; }
