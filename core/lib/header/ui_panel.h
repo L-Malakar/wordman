@@ -40,18 +40,34 @@ public:
     // Keyboard: arrows move the highlight, Enter uses it
     void keyNavigate(int delta);        // -1 = previous button, +1 = next (wraps around)
     int  focusedId() const;             // id of the highlighted button, or 0 if none
-    void resetFocus() { m_focusId = 0; m_focusFromMouse = false; }
+    void resetFocus();                  // no button highlighted (a fresh screen)
+
+    // ---- motion (see motion.h) ----
+    // Advance the hover/focus easing and the focus glide. Call once per frame
+    // for the panel that is on screen, with REAL time (runs while the game
+    // itself is paused). Drawing a panel that was never updated is safe: the
+    // appear value starts fully visible.
+    void update(float dt);
+    // Restart the slide-in/fade of this panel (called when it becomes the
+    // active screen).
+    void show();
 
     void draw(sf::RenderTarget& target);
-    void drawVolumeToast(sf::RenderTarget& target, float volume01, bool muted);
+    void drawVolumeToast(sf::RenderTarget& target, float volume01, bool muted,
+                         float secondsLeft, float secondsTotal);
 
 private:
     struct TextItem   { std::string text; sf::Vector2f pos; sf::Color color; float size; Align align; };
-    struct ButtonItem { int id; std::string label; sf::FloatRect rect; bool hover = false; float textSize = 8.f; Icon icon = Icon::None; };
+    struct ButtonItem { int id; std::string label; sf::FloatRect rect; bool hover = false;
+                        float anim = 0.f; float textSize = 8.f; Icon icon = Icon::None; };   // anim: 0..1 hover/focus easing
     struct SliderItem { bool active = false; sf::Vector2f center; float width = 0.f;
                         float value = 0.f; bool dragging = false; };
 
     sf::Vector2f toMap(sf::Vector2f world) const { return (world - m_origin) / m_scale; }
+    const ButtonItem* findButton(int id) const;
+    void setFocusId(int id);            // records the glide start when the highlight moves
+    sf::Color tint(sf::Color c) const;  // multiplies in the panel's appear alpha
+    sf::Vector2f originNow() const;     // draw origin, slid by the appear animation
     void drawText(sf::RenderTarget& t, const std::string& s, sf::Vector2f pos,
                   sf::Color color, float size, Align align);
     void drawRect(sf::RenderTarget& t, sf::FloatRect rect, sf::Color fill,
@@ -67,6 +83,16 @@ private:
     int  m_focusId = 0;                 // highlighted button (0 = none); kept when a screen is rebuilt
     bool m_focusFromMouse = false;
     int   m_dim = 0;
+
+    // Motion state: m_appear runs 0 -> 1 while the panel slides in; the glide
+    // carries the highlight rectangle from the old button to the new one.
+    float        m_appear    = 1.f;     // 0 just shown, 1 fully in place
+    float        m_alphaEff  = 1.f;     // easeOutCubic(m_appear), refreshed at draw time
+    sf::Vector2f m_drawOrigin{0.f, 0.f}; // m_origin + the appear slide (drawing only, never hit tests)
+    bool         m_gliding   = false;
+    float        m_glideT    = 1.f;     // 0..1 progress of the focus glide
+    sf::FloatRect m_glideFrom{sf::Vector2f(0.f, 0.f), sf::Vector2f(0.f, 0.f)};
+    sf::FloatRect m_glideTo  {sf::Vector2f(0.f, 0.f), sf::Vector2f(0.f, 0.f)};
 
     sf::Vector2f m_origin{0.f, 0.f};
     float m_scale = 1.f;
