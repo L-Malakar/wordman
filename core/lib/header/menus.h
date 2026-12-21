@@ -4,14 +4,14 @@
 
 // What each screen looks like. The ids are what Panel::mousePressed returns.
 namespace Menus {
-enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall, BtnKeyBinds, BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight, BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight, BtnBindPause, BtnBindMute, BtnBindsReset, BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight, BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight, BtnBindRPause, BtnBindRMute };
+enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall, BtnKeyBinds, BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight, BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight, BtnBindPause, BtnBindMute, BtnBindsReset, BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight, BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight, BtnBindRPause, BtnBindRMute, BtnSnakeMode };
 
 void buildTitle(Panel& p);                                   // PLAY / INFO / QUIT + gear & info icons
 void buildHudButtons(Panel& p);                              // the little pause button while playing
 void buildPause(Panel& p, float volume01, bool muted);
 void buildDeath(Panel& p, int score, int highScore, int level);
 void buildPass(Panel& p, int level, int score);
-void buildModeSelect(Panel& p, bool comingSoon);             // Classic / Word Finding
+void buildModeSelect(Panel& p, bool comingSoon);             // Classic / Word Finding / Pac-Snake
 void buildWordSlot(Panel& p, bool finished, int letters);
 void buildWordSpin(Panel& p, bool finished, int letters, int level);   // in-game spin: only BACK
 void buildWordWin(Panel& p, const std::string& word, int level, int score, float seconds, int bonus);   // "WORD FOUND!" screen   // text and buttons under the slot machine
