@@ -77,7 +77,7 @@ void Menus::buildInfo(Panel& p) {
     p.addText("MUTE: M",                      {112.f, 72.f},  kWhite);
     p.addText("VOLUME: - / = / WHEEL",        {112.f, 84.f},  kWhite);
     p.addText("FULLSCREEN: F11/ALT+ENTER",    {112.f, 96.f},  kWhite);
-    p.addText("MENUS: ARROWS + ENTER",        {112.f, 108.f}, kWhite);
+    p.addText("MENUS: ARROWS/TAB + ENTER",    {112.f, 108.f}, kWhite);
     p.addText("MOUSE: CLICK BUTTONS",         {112.f, 120.f}, kWhite);
     p.addText("REBIND KEYS IN SETTINGS",      {112.f, 130.f}, kWhite, 6.f);
 
