@@ -22,6 +22,7 @@
 #include <filesystem>
 #include "word_mode.h"
 #include "snake_mode.h"
+#include "motion.h"
 #include <iostream>
 #include <sstream>
 #include <cstdlib>
@@ -406,7 +407,21 @@ static int gameMain()
         player.setDirection(Direction::Left);
     };
 
+    // Scene-change dip: when a whole screen is swapped (game <-> menus, death,
+    // level pass, slot machine) the view dips to black and softly releases.
+    float dipBlack = 0.f;                       // 1 = fully black, fades out over ~0.22 s
+    auto dip = [&]() { dipBlack = 1.f; };
+    auto drawDip = [&]() {
+        if (dipBlack <= 0.f) return;
+        sf::RectangleShape over({800.f, 600.f});          // the world view; the letterbox
+                                                          // bars around it are black anyway
+        over.setFillColor(sf::Color(0, 0, 0,
+                         static_cast<std::uint8_t>(255.f * Motion::easeOutCubic(dipBlack))));
+        window.draw(over);
+    };
+
     auto startNewGame = [&]() {
+        dip();                                // the menu dissolves into the new run
         audio.stopAll();
         audio.play(Sfx::GameStart);
         eatSystem.reset();                    // dots back, score 0
@@ -429,6 +444,7 @@ static int gameMain()
     };
 
     auto goToMenu = [&]() {
+        dip();                                // leaving the maze: a deliberate break
         hud.saveHighScore(highScorePath());
         audio.stopAll();
         gameMap.stopFlash();
@@ -777,10 +793,15 @@ static int gameMain()
             static Panel* lastPanel = nullptr;
             Panel* cur = activePanel();
             if (cur != lastPanel) {
-                if (cur) cur->resetFocus();
+                if (cur) {
+                    cur->resetFocus();
+                    cur->show();                  // fresh screen: slide in from below
+                }
                 lastPanel = cur;
             }
+            if (cur) cur->update(realDt);         // hover/focus easing on REAL time (menus animate while paused)
         }                      // keeps running while the game is paused
+        if (dipBlack > 0.f) dipBlack = std::max(0.f, dipBlack - realDt / 0.22f);   // the scene dip releases
         if (paused || confirmPausedGame) dt = 0.f;   // the confirm dialog freezes the game too
         if (volumeToast > 0.f) volumeToast -= realDt;
         mouseIdle += realDt;
@@ -1157,6 +1178,7 @@ static int gameMain()
             roundWord = slot.word();
             wordRoundNeeded = true;                   // the letters are scattered when READY! begins
             Menus::buildWordSpin(spinPanel, false, 0, level);
+            dip();                                   // the maze yields to the slot machine
             gameState = GameState::WordSpin;
             stateTimer = 0.f;
         }
@@ -1189,6 +1211,7 @@ static int gameMain()
             hud.setScore(eatSystem.getScore());          // makes sure a new high score counts
             hud.saveHighScore(highScorePath());
             Menus::buildDeath(deathPanel, eatSystem.getScore(), hud.highScore(), level);
+            dip();                                   // the GAME OVER text becomes the panel
             gameState = GameState::DeathScreen;
             stateTimer = 0.f;
         }
@@ -1201,6 +1224,7 @@ static int gameMain()
             if (stateTimer >= 3.5f && !passVisible && !nextLevelRequested) {   // flash done: show the pass screen
                 gameMap.stopFlash();
                 passVisible = true;
+                dip();                               // the celebration settles into LEVEL CLEAR
                 if (wordModeActive) Menus::buildWordWin(passPanel, wordMode.word(), level, eatSystem.getScore(),
                                     wordMode.playTime(), wordBonus);
                 else                Menus::buildPass(passPanel, level, eatSystem.getScore());
@@ -1310,12 +1334,14 @@ static int gameMain()
             if (skipSpin || spinDoneTimer >= 1.6f) {              // finished or skipped: start the round
                 skipSpin = false;
                 stateTimer = 0.f;
+                dip();                                // back from the reels to the maze
                 gameState = GameState::Ready;                     // continues below: READY!, then play
                 if (firstStart) audio.play(Sfx::GameStart);       // after a Retry the intro jingle plays now
             } else {
                 slot.draw(window);
                 spinPanel.draw(window);
                 hud.draw(window);
+                drawDip();
                 window.display();
                 continue;
             }
@@ -1327,9 +1353,11 @@ static int gameMain()
                 skipLoading = false;
                 loading.setShowLoadingUi(true);
                 stateTimer = 0.f;
+                dip();                                // the intermission hands over to the maze
                 gameState = GameState::Ready;         // the new level starts with READY!
             } else {
                 loading.draw(window);
+                drawDip();
                 window.display();
                 continue;
             }
@@ -1346,6 +1374,7 @@ static int gameMain()
                 gameState = GameState::Title;     // continues to the home page below
             } else {
                 loading.draw(window);
+                drawDip();
                 window.display();
                 continue;
             }
@@ -1383,6 +1412,7 @@ static int gameMain()
                 wordModeRequested = false;        // the pick must not leak into the NEXT game
                 snakeRequested = false;
                 showModeSelect = false;
+                dip();                            // mode select dissolves into the run
                 audio.stopAll();
                 audio.play(Sfx::GameStart);
                 eatSystem.reset();                    // dots back, score 0
@@ -1408,10 +1438,11 @@ static int gameMain()
                 else if (showAbout) aboutPanel.draw(window);
                 else          titlePanel.draw(window);
                 if (volumeToast > 0.f && !showSettings)   // the settings screen shows the volume on its own slider
-                    hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted());
+                    hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f);
                 hud.setLives(0);                      // no life icons on the home page
                 if (showQuitConfirm) quitPanel.draw(window);
                 hud.draw(window);
+                drawDip();
                 window.display();
                 continue;
             }
@@ -1437,8 +1468,9 @@ static int gameMain()
         if (showQuitConfirm) quitPanel.draw(window);
         if (wordModeActive) wordMode.drawWordBar(window);
         if (volumeToast > 0.f && !paused && !showSettings && !showKeyBinds)
-            hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted());
+            hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f);
         hud.draw(window);
+        drawDip();                                 // the scene-change dip covers everything drawn
         window.display();
     }
     hud.saveHighScore(highScorePath());
