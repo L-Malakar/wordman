@@ -5,6 +5,48 @@ All notable changes to Word-Man are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.4] — 2026-12-21
+
+New game mode: **PAC-SNAKE** — Word-Man and Snake merged into one maze,
+built from a player feature request ("along with Pac-Man there is another
+popular game, Snake... why not merge them together"). No new assets, no
+new DLLs: the mode is pure code on top of the existing maze, ghosts and
+audio, and the download grows by roughly the size of the code alone.
+
+### Added
+
+- **The PAC-SNAKE mode** (third button on SELECT MODE). Pac-Man plays by
+  the classic rules — same maze, same 240 dots and 4 power pellets, same
+  four ghosts, same tunnel — but every tile he leaves becomes part of a
+  **tail** that follows his exact path:
+  - **Ghosts die on the tail.** A ghost body that touches a solid tail
+    tile is eaten exactly like a frightened catch: eyes run home along
+    the maze, +200 points each (flat — the 200/400/800/1600 chain stays
+    pellet-exclusive), the eaten sound plays and the score popup shows.
+    Eyes and house ghosts are exempt; ghosts do not route around the
+    tail — the map changes, the minds do not.
+  - **You die on your own tail.** Entering a solid tile costs a life,
+    through the same freeze/die/respawn flow as a ghost catch. Two
+    softeners keep it fair: a tile only becomes **solid 0.4 s** after the
+    head left it (turning around into the tile behind you is never an
+    unfair death), and while a power-pellet phase runs, self-crossing is
+    **forgiven completely** — the tail turns cyan to show it.
+  - **The tail is a creature that needs feeding.** Every dot grows it by
+    3 tiles (up to a cap of 60 — about a quarter of the corridor
+    network), and one tile melts away every 1.5 s, so a long tail must
+    be earned and kept. Difficulty rises from your own success: by the
+    last hundred dots the maze is a lattice of your own body.
+  - **The tunnel breaks the tail** — the wrap is a jump, so nothing is
+    drawn or collides across the maze edge. A new life, a new level and
+    a new game all start with an empty maze.
+  - **Own high score file** (`highscore_snake.txt`, wiped by RESET
+    SCORES like the others), and the level flow matches Classic: no slot
+    machine, straight to the next level. The HOW TO PLAY screen lists
+    the mode.
+- Nothing else changed for the other two modes: Classic and Word
+  Finding play exactly as before (the tail exists only while PAC-SNAKE
+  runs).
+
 ## [0.1.3] — 2026-12-17
 
 Optimization release: the same game, 45% lighter. No gameplay changes —
