@@ -1,6 +1,6 @@
 // map_check — headless proof (like nav_check / motion_check) that the three
 // generated mazes are valid before anything is painted. Pure logic, no SFML:
-// it includes map_layouts.h and simulates exactly what map_gen.cpp paints.
+// it includes map_layouts.h and mirrors exactly what map_gen.cpp paints.
 //
 // Checks, per layout:
 //   1. shape: 31 rows x 29 chars, known charset
@@ -8,9 +8,10 @@
 //   3. lane graph: every corridor reachable from Pac-Man's spawn (BFS with
 //      the tunnel wrap), no dead ends
 //   4. pellets: exactly 4, mirrored, sitting on open corridor cells
-//   5. painting geometry: no wall tile rect overlaps a dot/pellet rect, every
-//      dot/pellet stays inside the canvas, the house stamp rect covers the H
-//      cells and nothing else painted
+//   5. painting geometry (the outline renderer): recomputes the wall-line
+//      pixels (face lines, chamfers, border, tunnel-mouth boundaries) and
+//      proves that Pac-Man's 6px hitbox at every lane center — and every
+//      dot/pellet rect — stays clear of the painted lines
 //   6. dot count in the classic arcade range
 #include "../core/lib/header/map_layouts.h"
 
@@ -41,34 +42,20 @@ void expect(bool ok, const char* what) {
     }
 }
 
-struct Rect { int x0, y0, x1, y1; };      // inclusive-exclusive pixel rect
-
-Rect cellRect(int c, int r) {
-    return {kOrigin + kTile * c - 4, kOrigin + kTile * r - 4,
-            kOrigin + kTile * c + 4, kOrigin + kTile * r + 4};
-}
-
-bool overlap(const Rect& a, const Rect& b) {
-    return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-}
-
-bool insideCanvas(const Rect& r) {
-    return r.x0 >= 0 && r.y0 >= 0 && r.x1 <= kCanvasW && r.y1 <= kCanvasH;
-}
-
 char at(int id, int c, int r) {
     return MapLayouts::GRID[id][r + 1][c + 1];
 }
 
 bool isOpen(char ch) { return ch == ' ' || ch == '.' || ch == 'o'; }
+bool isWallCh(char ch) { return ch == '#' || ch == 'H'; }
 
 } // namespace
 
 int main() {
     expect(MapLayouts::COUNT == 3, "three layouts shipped");
-    expect(std::string(MapLayouts::NAME[0]) == "HEART" &&
-           std::string(MapLayouts::NAME[1]) == "TWIN TOWERS" &&
-           std::string(MapLayouts::NAME[2]) == "SPIRAL", "layout names");
+    expect(std::string(MapLayouts::NAME[0]) == "MS. PAC" &&
+           std::string(MapLayouts::NAME[1]) == "CRAZY OTTO" &&
+           std::string(MapLayouts::NAME[2]) == "COOKIE MAN", "layout names");
 
     for (int id = 0; id < MapLayouts::COUNT; ++id) {
         std::printf("--- %s\n", MapLayouts::NAME[id]);
@@ -146,50 +133,94 @@ int main() {
         for (auto& p : pellets)
             expect(cells.count({26 - p.first, p.second}) == 1, "pellet mirrored on an open cell");
 
-        // 5. painting geometry (what map_gen.cpp will draw)
-        std::vector<Rect> walls;
+        // 5. painting geometry: recompute the wall-line pixels exactly like
+        //    map_gen.cpp, then prove the hitbox and the dots stay clear.
+        auto inCanvas = [](int x, int y) { return x >= 0 && y >= 0 && x < kCanvasW && y < kCanvasH; };
+        std::set<std::pair<int, int>> lines;
+        auto mark = [&](int x, int y) { if (inCanvas(x, y)) lines.insert({x, y}); };
+        auto unmark = [&](int x, int y) { lines.erase({x, y}); };
+        auto openAt = [&](int c, int r) {
+            if (r < 0 || r > 28 || c < 0 || c > 26) return false;
+            return isOpen(at(id, c, r));
+        };
+        auto wallAt = [&](int c, int r) {
+            if (r < 0 || r > 28 || c < 0 || c > 26) return false;
+            return isWallCh(at(id, c, r));
+        };
+        for (int r = 0; r <= 28; ++r) {
+            for (int c = 0; c <= 26; ++c) {
+                if (!wallAt(c, r)) continue;
+                const int x0 = kOrigin + kTile * c - 4, y0 = kOrigin + kTile * r - 4;
+                const int x1 = x0 + 7, y1 = y0 + 7;
+                if (openAt(c, r - 1)) for (int x = x0; x <= x1; ++x) mark(x, y0);
+                if (openAt(c, r + 1)) for (int x = x0; x <= x1; ++x) mark(x, y1);
+                if (openAt(c - 1, r)) for (int y = y0; y <= y1; ++y) mark(x0, y);
+                if (openAt(c + 1, r)) for (int y = y0; y <= y1; ++y) mark(x1, y);
+                if (openAt(c, r - 1) && openAt(c - 1, r)) {           // 2px chamfers
+                    unmark(x0, y0); unmark(x0 + 1, y0); unmark(x0, y0 + 1);
+                    mark(x0 + 1, y0 + 1);
+                }
+                if (openAt(c, r - 1) && openAt(c + 1, r)) {
+                    unmark(x1, y0); unmark(x1 - 1, y0); unmark(x1, y0 + 1);
+                    mark(x1 - 1, y0 + 1);
+                }
+                if (openAt(c, r + 1) && openAt(c - 1, r)) {
+                    unmark(x0, y1); unmark(x0 + 1, y1); unmark(x0, y1 - 1);
+                    mark(x0 + 1, y1 - 1);
+                }
+                if (openAt(c, r + 1) && openAt(c + 1, r)) {
+                    unmark(x1, y1); unmark(x1 - 1, y1); unmark(x1, y1 - 1);
+                    mark(x1 - 1, y1 - 1);
+                }
+            }
+        }
+        const int mouth0 = kOrigin + kTile * 13 - 4, mouth1 = kOrigin + kTile * 13 + 3;
+        for (int inset = 0; inset <= 3; inset += 3) {         // the outer border
+            const int a = inset, b = kCanvasW - 1 - inset;
+            const int t = inset, btm = kCanvasH - 1 - inset;
+            for (int x = a + 2; x <= b - 2; ++x) { mark(x, t); mark(x, btm); }
+            for (int y = t + 2; y <= btm - 2; ++y)
+                if (y < mouth0 || y > mouth1) { mark(a, y); mark(b, y); }
+            mark(a + 1, t + 1); mark(b - 1, t + 1);
+            mark(a + 1, btm - 1); mark(b - 1, btm - 1);
+        }
+        for (int x = 0; x < 8; ++x) {                         // tunnel mouth boundaries
+            mark(x, mouth0 - 1); mark(x, mouth1 + 1);
+            mark(kCanvasW - 4 + x, mouth0 - 1);   // right border cell: 4px wide
+            mark(kCanvasW - 4 + x, mouth1 + 1);
+        }
+        // the house stamp overwrites anything painted under it
+        for (int y = kHouseY0; y < kHouseY0 + kHouseH; ++y)
+            for (int x = kHouseX0; x < kHouseX0 + kHouseW; ++x)
+                lines.erase({x, y});
+        // hitbox safety: the 6px hitbox at every lane center must be clear,
+        // and dots/pellets must not sit under a line
         bool geo = true;
-        int dots = 0;
-        for (int r = -1; r <= 29; ++r) {
-            for (int c = -1; c <= 27; ++c) {
+        for (int r = 0; r <= 28 && geo; ++r) {
+            for (int c = 0; c <= 26 && geo; ++c) {
+                if (!isOpen(at(id, c, r))) continue;
+                const int lx = kOrigin + kTile * c, ly = kOrigin + kTile * r;
+                for (int y = ly - 3; y <= ly + 3 && geo; ++y)
+                    for (int x = lx - 3; x <= lx + 3 && geo; ++x)
+                        if (lines.count({x, y})) { geo = false;
+                            std::printf("      hitbox clash c=%d r=%d lane=(%d,%d) px=(%d,%d)\n", c, r, lx, ly, x, y); }
                 const char ch = at(id, c, r);
-                const Rect rect = cellRect(c, r);
-                if (ch == '#') {
-                    // border tiles reach 4 px past the canvas; map_gen clips them,
-                    // so a wall tile only needs to touch the canvas
-                    geo = geo && rect.x1 > 0 && rect.y1 > 0 && rect.x0 < kCanvasW && rect.y0 < kCanvasH;
-                    walls.push_back(rect);
-                } else if (ch == '.') {
-                    Rect d{rect.x0 + 3, rect.y0 + 3, rect.x0 + 5, rect.y0 + 5};
-                    geo = geo && insideCanvas(d);
-                    ++dots;
-                } else if (ch == 'o') {
-                    geo = geo && insideCanvas(rect);
+                if (ch == '.' || ch == 'o') {           // dots and pellets only
+                    const int d0 = (ch == '.') ? 3 : 0, d1 = (ch == '.') ? 5 : 8;
+                    for (int y = ly - 4 + d0; y < ly - 4 + d1 && geo; ++y)
+                        for (int x = lx - 4 + d0; x < lx - 4 + d1 && geo; ++x)
+                            if (lines.count({x, y})) { geo = false;
+                                std::printf("      dot clash c=%d r=%d px=(%d,%d)\n", c, r, x, y); }
                 }
             }
         }
-        for (const Rect& w : walls) {
-            for (int r = -1; r <= 29 && geo; ++r)
-                for (int c = -1; c <= 27 && geo; ++c) {
-                    const char ch = at(id, c, r);
-                    if (ch != '.' && ch != 'o') continue;
-                    Rect d = (ch == '.') ? Rect{cellRect(c, r).x0 + 3, cellRect(c, r).y0 + 3,
-                                                cellRect(c, r).x0 + 5, cellRect(c, r).y0 + 5}
-                                         : cellRect(c, r);
-                    geo = geo && !overlap(w, d);    // a wall tile never covers a dot or pellet
-                }
-        }
-        Rect houseStamp{kHouseX0, kHouseY0, kHouseX0 + kHouseW, kHouseY0 + kHouseH};
-        for (int r = -1; r <= 29 && geo; ++r)
-            for (int c = -1; c <= 27 && geo; ++c) {
-                const Rect rect = cellRect(c, r);
-                const bool inHouse = overlap(rect, houseStamp);
-                const bool isH = (r >= 11 && r <= 15 && c >= 9 && c <= 16);
-                geo = geo && (inHouse == isH);      // the stamp covers exactly the H cells
-            }
-        expect(geo, "painting geometry: walls/dots/pellets/house stamp consistent");
+        expect(geo, "painting geometry: hitbox and dots clear of every painted line");
 
         // 6. dot count
+        int dots = 0;
+        for (int r = 0; r <= 28; ++r)
+            for (int c = 0; c <= 26; ++c)
+                if (at(id, c, r) == '.') ++dots;
         expect(dots >= 170 && dots <= 260, "dot count in the classic arcade range");
     }
 
