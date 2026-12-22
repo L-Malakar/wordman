@@ -104,15 +104,16 @@ bool TitleScreen::startRequested() const {
            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
 }
 
-// mapPos.y is the vertical center of the text; the font advances 8 pixels per letter
+// mapPos.y is the vertical center of the text; the font advances 8 pixels per
+// letter at full size. `size` shrinks the block (6 = the small layout lines).
 void TitleScreen::drawText(sf::RenderTarget& target, const std::string& s, sf::Vector2f mapPos,
-                           sf::Color color, Align align) {
+                           sf::Color color, Align align, float size) {
     sf::Text text(m_font, s, 8);
     text.setFillColor(color);
-    float w = 8.f * static_cast<float>(s.size());
+    float w = 8.f * static_cast<float>(s.size()) * (size / 8.f);
     text.setOrigin({align == Align::Center ? w / 2.f : 0.f, m_glyphTop + m_glyphH / 2.f});
     text.setPosition(m_origin + mapPos * m_scale);
-    text.setScale({m_scale, m_scale});
+    text.setScale({m_scale * (size / 8.f), m_scale * (size / 8.f)});
     target.draw(text);
 }
 
@@ -167,27 +168,30 @@ void TitleScreen::draw(sf::RenderTarget& target) {
         if (m_time >= t0 + 1.2f) drawText(target, kNick[i], {136.f, y}, kGhostColor[i], Align::Left);
     }
 
-    // Point values
+    // Point values (the skin zone lives below, so this block moved one row up
+    // and "1 PLAYER ONLY" sits beside it on the right)
     if (m_time >= 8.2f) {
         sf::RectangleShape dot({2.f * m_scale, 2.f * m_scale});
         dot.setFillColor(kDot);
         dot.setOrigin({m_scale, m_scale});
-        dot.setPosition(m_origin + sf::Vector2f(84.f, 190.f) * m_scale);
+        dot.setPosition(m_origin + sf::Vector2f(66.f, 186.f) * m_scale);
         target.draw(dot);
-        drawText(target, "10 PTS", {96.f, 190.f}, kWhite, Align::Left);
+        drawText(target, "10 PTS", {78.f, 186.f}, kWhite, Align::Left);
 
         if (static_cast<int>(m_time / 0.25f) % 2 == 0) {        // the big pellet blinks
             sf::CircleShape pellet(4.f * m_scale);
             pellet.setFillColor(kDot);
             pellet.setOrigin({4.f * m_scale, 4.f * m_scale});
-            pellet.setPosition(m_origin + sf::Vector2f(84.f, 204.f) * m_scale);
+            pellet.setPosition(m_origin + sf::Vector2f(66.f, 200.f) * m_scale);
             target.draw(pellet);
         }
-        drawText(target, "50 PTS", {96.f, 204.f}, kWhite, Align::Left);
+        drawText(target, "50 PTS", {78.f, 200.f}, kWhite, Align::Left);
     }
+    if (m_time >= 9.4f)
+        drawText(target, "1 PLAYER ONLY", {176.f, 186.f}, kCyan, Align::Center, 6.f);
 
-    // Prompt
+    // Prompt (just above the PLAY / INFO / QUIT row; the skin zone took its
+    // old spot between the point values and the buttons)
     if (static_cast<int>(m_time / 0.5f) % 2 == 0)
-        drawText(target, "PRESS ENTER", {112.f, 226.f}, kOrange, Align::Center);
-    drawText(target, "1 PLAYER ONLY", {112.f, 242.f}, kCyan, Align::Center);
+        drawText(target, "PRESS ENTER", {112.f, 244.f}, kOrange, Align::Center);
 }
