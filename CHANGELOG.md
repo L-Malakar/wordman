@@ -100,6 +100,23 @@ same release, before the mode shipped:
   pixels are rejected before any textures are built.
 - **Letterbox guard**: a zero-sized window (minimized) produced a NaN
   viewport; the view is now kept as-is instead.
+- **The volume toast sat at the window corner.** The little VOLUME/MUTED
+  box is drawn through the HUD panel, which never runs its draw pass on
+  menu screens — and the slide-in draw origin was only refreshed inside
+  that pass. Before the first game rendered, the box therefore appeared
+  relative to the window corner instead of the centered maze position
+  (v0.1.3 read the settled origin directly and never had this bug). The
+  draw origin is now computed on the fly from the appear state, so
+  anything drawn through a resting panel (today the volume toast) lands
+  in the right place on any screen, at any time.
+- **The confirm dialogs hijacked the arrow keys.** RESET SCORES and
+  UNINSTALL open their Yes/No dialogs on top of the settings screen (and
+  RESTART / MENU / EXIT on top of pause) without clearing those flags
+  behind the overlay, so the menu code still treated Left/Right as
+  volume keys while the dialog was up — the two answers were unreachable
+  by arrows. Left/Right are now volume keys only when the pause or
+  settings panel is the active screen; the dialogs and the KEY BINDS
+  screen navigate instead (the gamepad stick follows the same rule).
 - Small comment cleanups where earlier edits had left two comments on
   one line (no behavior change).
 
