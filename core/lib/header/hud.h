@@ -3,6 +3,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include "skins.h"
 
 // Arcade text: 1UP, score, HIGH SCORE, PLAYER ONE, READY!, GAME OVER,
 // ghost score popups and the life icons.
@@ -20,6 +21,7 @@ public:
     void setLives(int extraLives) { m_lives = extraLives; }
     void setLifeTexture(const sf::Texture* tex);
     bool loadLifeIcon(const std::string& path);         // load the life icon from an image file        // Pac-Man icon
+    void setSkin(Skins::Skin skin);                     // the icons wear the skin too
 
     void showPlayerOne(bool v) { m_playerOne = v; }
     void showReady(bool v)     { m_ready = v; }
@@ -58,4 +60,5 @@ private:
     std::vector<Popup> m_popups;
     sf::Texture m_lifeTex;
     std::optional<sf::Sprite> m_lifeSprite;
+    Skins::Skin m_skin = Skins::Skin::Classic;
 };
