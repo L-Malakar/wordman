@@ -64,15 +64,19 @@ audio, and the download grows by roughly the size of the code alone.
 - **Tab and directionally accurate menu navigation.** Tab steps through
   the buttons (Shift+Tab backwards), and the arrow keys — together with
   the gamepad stick and D-pad — now move the highlight SPATIALLY: the
-  neighbour that lies mostly in the pressed direction wins (alignment
-  beats raw distance), so Up/Down stay inside their column and Left/Right
-  inside their row on every screen, including the two-column KEY BINDS
-  grid. Arrows used to walk the buttons in list order, which wandered
-  sideways in any layout wider than one column. A direction press on a
-  fresh screen enters the menu from that edge, a direction with no
-  neighbour keeps the highlight where it is, and a step that moves the
-  highlight ticks (a no-op stays silent). Pause and settings keep
-  Left/Right as the volume keys.
+  nearest button inside a 45° cone around the pressed direction wins, so
+  Up/Down stay inside their column and Left/Right inside their row on
+  every screen, including the two-column KEY BINDS grid. Arrows used to
+  walk the buttons in list order, which wandered sideways in any layout
+  wider than one column. The cone tolerance also guarantees no button is
+  ever unreachable: a hop inside the cone always shortens the distance to
+  any target, so a diagonally placed button (RESET DEFAULTS under the KEY
+  BINDS grid) is one press away along its dominant axis — the first
+  scoring rule orphaned exactly that button, which `scripts/nav_check.cpp`
+  proves and prevents. A direction press on a fresh screen enters the
+  menu from that edge, a direction with no neighbour keeps the highlight
+  where it is, and a step that moves the highlight ticks (a no-op stays
+  silent). Pause and settings keep Left/Right as the volume keys.
 - Gameplay is unchanged for the other two modes: Classic and Word
   Finding play exactly as before (the tail exists only while PAC-SNAKE
   runs).
