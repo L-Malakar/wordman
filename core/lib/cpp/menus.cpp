@@ -9,16 +9,32 @@ const sf::Color kCyan(0, 255, 255);
 const sf::Color kRed(255, 0, 0);
 const sf::Color kOrange(255, 184, 81);
 const sf::Color kWhite(222, 222, 255);
+const sf::Color kLocked(120, 120, 120);        // greyed skin names / previews
 const sf::Vector2f kBtn(116.f, 16.f);
 }
 
-void Menus::buildTitle(Panel& p) {
+void Menus::buildTitle(Panel& p, Skins::Skin skin) {
     p.clear();
     p.addButton(BtnPlay,  "PLAY",  {28.f, 256.f},  {52.f, 14.f}, 8.f, Panel::Icon::Play);
     p.addButton(BtnInfo,  "INFO",  {112.f, 256.f}, {52.f, 14.f}, 8.f, Panel::Icon::Info);
     p.addButton(BtnQuit,  "QUIT",  {196.f, 256.f}, {52.f, 14.f}, 8.f, Panel::Icon::Power);
     p.addIconButton(BtnSettings, Panel::Icon::Gear, {204.f, -16.f}, {24.f, 12.f});   // where the pause button is in the game
     p.addIconButton(BtnAbout,    Panel::Icon::Info, {176.f, -16.f}, {24.f, 12.f});   // the ABOUT page, beside the gear
+
+    // The SKIN zone: arrows look through the skins, the picture between them
+    // shows what you get. An unlocked skin is equipped the moment it shows;
+    // a locked one stays greyed and points at its goal instead.
+    const bool unlocked = Skins::isUnlocked(skin);
+    p.addText("SKIN", {27.f, 222.f}, kCyan, 6.f, Panel::Align::Right);
+    p.addButton(BtnSkinPrev, "<", {38.f, 222.f}, {16.f, 14.f}, 8.f);
+    p.addButton(BtnSkinNext, ">", {88.f, 222.f}, {16.f, 14.f}, 8.f);
+    p.addText(Skins::displayName(skin), {148.f, 222.f}, unlocked ? kYellow : kLocked, 8.f);
+    if (unlocked)
+        p.addText("EQUIPPED", {148.f, 236.f}, kCyan, 6.f);
+    else
+        p.addText("REACH LEVEL " + std::to_string(Skins::needLevel(skin))
+                  + " + " + std::to_string(Skins::needScore(skin)) + " PTS",
+                  {148.f, 236.f}, kRed, 6.f);
 }
 
 void Menus::buildHudButtons(Panel& p) {
