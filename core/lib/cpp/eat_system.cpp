@@ -3,9 +3,14 @@
 #include <cmath>
 #include <iostream>
 
-bool EatSystem::findDotsInImage(const sf::Image& img, sf::Texture& tex, bool power) {
+bool EatSystem::findDots(const std::string& path, sf::Texture& tex, bool power) {
+    sf::Image img;
+    if (!img.loadFromFile(path)) {
+        std::cerr << "[EatSystem] Cannot load: " << path << "\n";
+        return false;
+    }
     if (!tex.loadFromImage(img)) {
-        std::cerr << "[EatSystem] Texture failed\n";
+        std::cerr << "[EatSystem] Texture failed: " << path << "\n";
         return false;
     }
 
@@ -52,26 +57,6 @@ bool EatSystem::findDotsInImage(const sf::Image& img, sf::Texture& tex, bool pow
             m_dots.push_back(d);
         }
     }
-    return true;
-}
-
-bool EatSystem::findDots(const std::string& path, sf::Texture& tex, bool power) {
-    sf::Image img;
-    if (!img.loadFromFile(path)) {
-        std::cerr << "[EatSystem] Cannot load: " << path << "\n";
-        return false;
-    }
-    return findDotsInImage(img, tex, power);
-}
-
-bool EatSystem::loadFromImages(const sf::Image& food, const sf::Image& power) {
-    m_dots.clear();
-    if (!findDotsInImage(food, m_foodTex, false)) return false;
-    if (!findDotsInImage(power, m_powerTex, true)) return false;
-
-    m_foodSprite.emplace(m_foodTex);
-    m_powerSprite.emplace(m_powerTex);
-    reset();
     return true;
 }
 
