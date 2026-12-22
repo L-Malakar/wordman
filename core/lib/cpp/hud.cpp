@@ -48,6 +48,16 @@ bool Hud::loadLifeIcon(const std::string& path) {
     return true;
 }
 
+void Hud::setSkin(Skins::Skin skin) {
+    m_skin = skin;
+    if (!m_lifeSprite) return;
+    // The icons come from the shipped yellow image: the cookie skin gets its
+    // own recolored copy (works for the file icon and the GIF-frame fallback)
+    sf::Image img = m_lifeSprite->getTexture().copyToImage();
+    Skins::recolorImage(img, skin);
+    if (m_lifeTex.loadFromImage(img)) m_lifeSprite.emplace(m_lifeTex);
+}
+
 void Hud::addPopup(const std::string& text, sf::Vector2f mapPos, float seconds) {
     m_popups.push_back({text, mapPos, seconds, seconds});
 }
@@ -127,8 +137,12 @@ void Hud::draw(sf::RenderTarget& target) {
         float fit = m_scale * 14.f / static_cast<float>(sz.y);   // icon height = 14 map pixels
         m_lifeSprite->setScale({fit, fit});
         for (int i = 0; i < std::min(m_lives, 5); ++i) {
-            m_lifeSprite->setPosition(m_origin + sf::Vector2f(24.f + 16.f * i, 256.f) * m_scale);
+            const sf::Vector2f pos = m_origin + sf::Vector2f(24.f + 16.f * i, 256.f) * m_scale;
+            m_lifeSprite->setPosition(pos);
             target.draw(*m_lifeSprite);
+            // the skin rides on every icon (same overlay scale as in the maze)
+            Skins::drawOverlays(target, m_skin, pos, sf::Angle::Zero,
+                                m_scale * 14.f / 13.f, true);
         }
     }
 }
