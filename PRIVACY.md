@@ -1,6 +1,6 @@
 # Privacy Policy — Word-Man
 
-_Last updated: December 13, 2026_
+_Last updated: December 22, 2026_
 
 Word-Man ("the Game") is a free, open-source desktop game. This policy explains
 what the Game does with data on your computer. The short version: **the Game is
@@ -17,6 +17,7 @@ Game from, under `main/Data/User_data/`:
 | --- | --- |
 | `highscore.txt` | Your best score in Classic mode |
 | `highscore_word.txt` | Your best score in Word Finding mode |
+| `highscore_snake.txt` | Your best score in PAC-SNAKE mode |
 | `settings.txt` | Your window choice (fullscreen or windowed) |
 | `sound_settings.txt` | Your sound volume and mute choice |
 
