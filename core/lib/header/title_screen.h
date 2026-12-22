@@ -27,7 +27,7 @@ private:
     enum class Align { Left, Center };
 
     void drawText(sf::RenderTarget& target, const std::string& s, sf::Vector2f mapPos,
-                  sf::Color color, Align align);
+                  sf::Color color, Align align, float size = 8.f);
     void drawLogo(sf::RenderTarget& target);
 
     sf::Font m_font;                    // Press Start 2P
