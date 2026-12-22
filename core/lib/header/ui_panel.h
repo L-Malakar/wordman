@@ -92,7 +92,6 @@ private:
     // carries the highlight rectangle from the old button to the new one.
     float        m_appear    = 1.f;     // 0 just shown, 1 fully in place
     float        m_alphaEff  = 1.f;     // easeOutCubic(m_appear), refreshed at draw time
-    sf::Vector2f m_drawOrigin{0.f, 0.f}; // m_origin + the appear slide (drawing only, never hit tests)
     bool         m_gliding   = false;
     float        m_glideT    = 1.f;     // 0..1 progress of the focus glide
     sf::FloatRect m_glideFrom{sf::Vector2f(0.f, 0.f), sf::Vector2f(0.f, 0.f)};
