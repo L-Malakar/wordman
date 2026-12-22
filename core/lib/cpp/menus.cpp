@@ -54,14 +54,13 @@ void Menus::buildDeath(Panel& p, int score, int highScore, int level) {
     p.addButton(BtnQuit,  "QUIT",  {112.f, 222.f}, kBtn, 8.f, Panel::Icon::Power);
 }
 
-void Menus::buildPass(Panel& p, int level, int score, const char* nextMap) {
+void Menus::buildPass(Panel& p, int level, int score) {
     p.clear();
     p.setDim(215);
     p.addText("LEVEL CLEAR!", {112.f, 60.f}, kYellow, 16.f);
     p.addText("LEVEL " + std::to_string(level), {112.f, 92.f}, kOrange);
     p.addText("SCORE", {112.f, 116.f}, kCyan);
     p.addText(std::to_string(score), {112.f, 128.f}, kWhite);
-    if (nextMap && nextMap[0]) p.addText(std::string("NEXT MAZE: ") + nextMap, {112.f, 148.f}, kCyan, 6.f);
     p.addButton(BtnNext, "NEXT LEVEL", {112.f, 172.f}, kBtn, 8.f, Panel::Icon::Play);
     p.addButton(BtnMenu, "MENU",       {112.f, 196.f}, kBtn, 8.f, Panel::Icon::Home);
     p.addButton(BtnKeyBinds, "KEY BINDS", {112.f, 220.f}, kBtn, 8.f, Panel::Icon::Key);
@@ -88,7 +87,6 @@ void Menus::buildInfo(Panel& p) {
     p.addText("WRONG LETTER = -50 PTS",       {112.f, 170.f}, kCyan, 6.f);
     p.addText("PAC-SNAKE: YOUR TAIL KILLS",   {112.f, 180.f}, kCyan, 6.f);
     p.addText("GHOSTS - DONT CROSS IT",       {112.f, 190.f}, kCyan, 6.f);
-    p.addText("NEW MAZE EVERY LEVEL",         {112.f, 196.f}, kCyan, 6.f);
 
     p.addText(std::string("WORD-MAN  V") + WORDMAN_VERSION, {112.f, 204.f}, kYellow);
     p.addText("FONT: PRESS START 2P",         {112.f, 214.f}, kWhite, 6.f);
@@ -177,8 +175,7 @@ void Menus::buildWordSlot(Panel& p, bool finished, int letters) {
     }
 }
 
-void Menus::buildWordWin(Panel& p, const std::string& word, int level, int score, float seconds, int bonus,
-                         const char* nextMap) {
+void Menus::buildWordWin(Panel& p, const std::string& word, int level, int score, float seconds, int bonus) {
     p.clear();
     p.setDim(215);
 
@@ -193,7 +190,6 @@ void Menus::buildWordWin(Panel& p, const std::string& word, int level, int score
     else           p.addText("NO TIME BONUS",                          {112.f, 134.f}, kWhite);
     p.addText("SCORE", {112.f, 154.f}, kCyan);
     p.addText(std::to_string(score), {112.f, 166.f}, kWhite);
-    if (nextMap && nextMap[0]) p.addText(std::string("NEXT MAZE: ") + nextMap, {112.f, 178.f}, kCyan, 6.f);
     p.addButton(BtnNext, "NEXT WORD", {112.f, 194.f}, kBtn, 8.f, Panel::Icon::Play);
     p.addButton(BtnMenu, "MENU",      {112.f, 216.f}, kBtn, 8.f, Panel::Icon::Home);
 }
