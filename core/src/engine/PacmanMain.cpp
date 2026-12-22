@@ -18,6 +18,7 @@
 #include "ui_panel.h"
 #include "menus.h"
 #include "key_binds.h"
+#include "skins.h"
 #include "slot_machine.h"
 #include <filesystem>
 #include "word_mode.h"
@@ -196,6 +197,7 @@ static int gameMain()
             fs::path newPath = fs::path("main/Data/User_data") / name;
             if (fs::exists(oldPath, ec) && !fs::exists(newPath, ec)) fs::copy_file(oldPath, newPath, ec);
         }
+        Skins::load();                    // which skins are unlocked and which is worn
     }
 
     const std::string windowTitle = std::string("Word-Man v") + WORDMAN_VERSION;
@@ -297,10 +299,22 @@ static int gameMain()
     player.setMapBox(&mapBox);
     if (!hud.loadLifeIcon("main/assets/graphic/game/Pac-man/Pac Man.png"))
         hud.setLifeTexture(player.lifeTexture());   // fallback if the image is missing
+    hud.setSkin(Skins::selected());        // the life icons wear the skin too
     mapBox.setWrapMargin(player.getHalfWidth() / gameMap.getScale());   // jump only when fully hidden
     player.setDirection(Direction::Left);   // already moving left at launch
     player.setScale(gameMap.getScale());   // sprite scaled together with the maze
     player.setSpeed(60.f * gameMap.getScale());   // arcade speed: ~60 map pixels per second
+    player.setSkin(Skins::selected());     // the saved skin walks into every run
+
+    // Static preview pictures for the home menu's skin zone: the mid-chomp
+    // frame as shipped, plus its cookie recolor (the same pixel swap as in-game)
+    sf::Texture previewClassic, previewCookie;
+    if (const sf::Texture* life = player.lifeTexture()) {
+        previewClassic = *life;
+        sf::Image img = life->copyToImage();
+        Skins::recolorImage(img, Skins::Skin::CookieMan);
+        (void)previewCookie.loadFromImage(img);
+    }
 
     Audio& audio = Audio::get();
     audio.load("main/assets/audio/SFX");     // missing files only print a warning
@@ -323,7 +337,9 @@ static int gameMain()
     Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel;
     for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
-    Menus::buildTitle(titlePanel);
+    int  skinPreview = Skins::index(Skins::selected());   // what the home zone shows right now
+    auto refreshTitle = [&]() { Menus::buildTitle(titlePanel, Skins::skinAt(skinPreview)); };
+    refreshTitle();
     Menus::buildHudButtons(hudPanel);
     Menus::buildInfo(infoPanel);
     Menus::buildAbout(aboutPanel);   // v0.1.2 fix: the page was never built — it drew empty
@@ -453,6 +469,8 @@ static int gameMain()
         nextLevelRequested = false;
         levelFlashStarted = false;
         title.reset();
+        skinPreview = Skins::index(Skins::selected());   // the zone starts at what is worn
+        refreshTitle();
         stateTimer = 0.f;
         gameState = GameState::Title;
     };
@@ -498,6 +516,40 @@ static int gameMain()
     const Menus::Id bindRstIds[] = {Menus::BtnBindRUp, Menus::BtnBindRDown, Menus::BtnBindRLeft, Menus::BtnBindRRight,
                                     Menus::BtnBindRAUp, Menus::BtnBindRADown, Menus::BtnBindRALeft, Menus::BtnBindRARight,
                                     Menus::BtnBindRPause, Menus::BtnBindRMute};
+
+    // The skin zone's picture: the pac wearing what the arrows point at
+    auto drawSkinPreview = [&](sf::RenderWindow& target) {
+        const Skins::Skin s = Skins::skinAt(skinPreview);
+        const bool cookie = s == Skins::Skin::CookieMan && previewCookie.getSize().x > 0;
+        const sf::Texture* tex = cookie ? &previewCookie : &previewClassic;
+        if (tex->getSize().x == 0) return;
+        const bool locked = !Skins::isUnlocked(s);
+        const sf::Vector2f center =
+            gameMap.getPosition() + sf::Vector2f(63.f, 222.f) * gameMap.getScale();
+        sf::Sprite sp(*tex);
+        sp.setOrigin({tex->getSize().x / 2.f, tex->getSize().y / 2.f});
+        sp.setScale({gameMap.getScale(), gameMap.getScale()});
+        sp.setPosition(center);
+        if (locked) sp.setColor(sf::Color(105, 105, 105));   // greyed until it is earned
+        target.draw(sp);
+        if (!locked)
+            Skins::drawOverlays(target, s, center, sf::Angle::Zero, gameMap.getScale(), true);
+    };
+
+    auto cycleSkin = [&](int dir) -> Sfx {   // < > in the skin zone: look, then wear
+        skinPreview = (skinPreview + dir + Skins::COUNT) % Skins::COUNT;
+        const Skins::Skin s = Skins::skinAt(skinPreview);
+        Sfx heard = Sfx::Click;
+        if (Skins::isUnlocked(s)) {
+            Skins::select(s);              // equipped + saved for every future run
+            player.setSkin(s);
+            hud.setSkin(s);
+        } else {
+            heard = Sfx::Error;            // locked: the low buzz says "not yet"
+        }
+        refreshTitle();
+        return heard;
+    };
 
     auto onButton = [&](int id) {
         Sfx uiSfx = Sfx::Click;                  // every press answers; most with a click,
@@ -559,6 +611,8 @@ static int gameMain()
             case Menus::BtnSnakeMode:
                 snakeRequested = true;
                 break;
+            case Menus::BtnSkinPrev: uiSfx = cycleSkin(-1); break;
+            case Menus::BtnSkinNext: uiSfx = cycleSkin(+1); break;
             case Menus::BtnRetry:
                 if (paused) {                          // restart loses the running progress: ask first
                     pauseBehindConfirm();
@@ -1297,6 +1351,18 @@ static int gameMain()
             audio.play(Sfx::ExtraLife);
         }
 
+        // Skin unlocks: one run reaching the goal's level AND holding its
+        // score (any mode counts). The unlock is saved and announced once.
+        if (gameState != GameState::Title) {
+            const Skins::Skin won = Skins::checkProgress(level, scoreNow);
+            if (won != Skins::Skin::None) {
+                audio.play(Sfx::ExtraLife);
+                hud.addPopup(std::string(Skins::displayName(won)) + " UNLOCKED!",
+                             {112.f, 120.f}, 3.0f);
+                refreshTitle();            // the home zone stops saying "REACH LEVEL ..."
+            }
+        }
+
         // Siren / power-up / eyes loops (only while the game is running)
         audio.update();
         if (!paused && !confirmPausedGame)
@@ -1384,6 +1450,8 @@ static int gameMain()
                 startLock = 0.5f;
                 if (!fullscreen && autoFullscreen) setFullscreen(true);   // go fullscreen when the intro ends
                 title.reset();
+                skinPreview = Skins::index(Skins::selected());   // fresh boot: the zone at the worn skin
+                refreshTitle();
                 stateTimer = 0.f;
                 gameState = GameState::Title;     // continues to the home page below
             } else {
@@ -1450,7 +1518,7 @@ static int gameMain()
                 else if (showKeyBinds) keyBindsPanel.draw(window);
                 else if (showInfo) infoPanel.draw(window);
                 else if (showAbout) aboutPanel.draw(window);
-                else          titlePanel.draw(window);
+                else          { titlePanel.draw(window); drawSkinPreview(window); }
                 if (volumeToast > 0.f && !showSettings)   // the settings screen shows the volume on its own slider
                     hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f);
                 hud.setLives(0);                      // no life icons on the home page
