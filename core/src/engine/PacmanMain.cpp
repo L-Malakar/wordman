@@ -17,7 +17,6 @@
 #include <string>
 #include "ui_panel.h"
 #include "menus.h"
-#include "map_gen.h"
 #include "key_binds.h"
 #include "slot_machine.h"
 #include <filesystem>
@@ -233,9 +232,6 @@ static int gameMain()
         return 1;
     }
 
-    if (!MapGen::loadClassic("main/assets/graphic/game"))
-        return 1;                             // the house stamp for the generated mazes
-
     Map gameMap;
     if (!gameMap.load("main/assets/graphic/game", &mazeImg))
         return 1;
@@ -270,28 +266,6 @@ static int gameMain()
         return 1;
     pickups.setTransform(gameMap.getPosition(), gameMap.getScale());
     int level = 1;
-
-    // The map a level plays on: level 1 keeps the classic file that is already
-    // loaded, later levels cycle the generated mazes (HEART, TWIN TOWERS,
-    // SPIRAL). Every generated map reuses the same 228x248 canvas, so the
-    // window fit and all transforms come out identical — only the textures,
-    // the collision grid and the dots change.
-    auto applyMapForLevel = [&](int lvl) {
-        const int id = MapGen::layoutForLevel(lvl);
-        if (id < 0) return;                       // classic: the file is already loaded
-        sf::Image mazeImg2, foodImg, powerImg;
-        if (!MapGen::render(id, mazeImg2, foodImg, powerImg)) return;
-        const sf::Color wallCol = MapGen::wallColor(id);   // flash recolors this color
-        if (!gameMap.load("main/assets/graphic/game", &mazeImg2, &foodImg, &powerImg, &wallCol)) return;
-        if (!mapBox.buildFromImage(mazeImg2)) return;
-        if (!eatSystem.loadFromImages(foodImg, powerImg)) return;
-        gameMap.fitWithMargins({800, 600}, 24.f, 16.f);
-        mapBox.setTransform(gameMap.getPosition(), gameMap.getScale());
-        eatSystem.setTransform(gameMap.getPosition(), gameMap.getScale());
-        trail.setTransform(gameMap.getPosition(), gameMap.getScale());
-        enemies.setTransform(gameMap.getPosition(), gameMap.getScale());
-        pickups.setTransform(gameMap.getPosition(), gameMap.getScale());
-    };
 
     Hud hud;
     if (!hud.load("main/assets/TxT/PressStart2P-Regular.ttf"))
@@ -454,7 +428,6 @@ static int gameMain()
         lives = 3;
         level = 1;
         pickups.setLevel(1);
-        applyMapForLevel(level);              // level 1 always plays the classic maze
         enemies.reset();
         player.revive();
         spawnPlayer();
@@ -1266,10 +1239,9 @@ static int gameMain()
                 gameMap.stopFlash();
                 passVisible = true;
                 dip();                               // the celebration settles into LEVEL CLEAR
-                const char* nextMaze = MapGen::nameForLevel(level + 1);
                 if (wordModeActive) Menus::buildWordWin(passPanel, wordMode.word(), level, eatSystem.getScore(),
-                                    wordMode.playTime(), wordBonus, nextMaze);
-                else                Menus::buildPass(passPanel, level, eatSystem.getScore(), nextMaze);
+                                    wordMode.playTime(), wordBonus);
+                else                Menus::buildPass(passPanel, level, eatSystem.getScore());
             }
             if (nextLevelRequested) {                                 // flash finished: restart
                 gameMap.stopFlash();
@@ -1282,7 +1254,6 @@ static int gameMain()
                 wantSpin = wordModeActive;
                 cutscenePending = (level == 3);       // intermission cutscene after clearing level 2
                 pickups.setLevel(level);              // next level, next fruit
-                applyMapForLevel(level);              // next level, next maze of the rotation
 
                 int keepScore = eatSystem.getScore();
                 eatSystem.reset();                                    // every dot comes back
