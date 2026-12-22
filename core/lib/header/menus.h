@@ -10,12 +10,11 @@ void buildTitle(Panel& p);                                   // PLAY / INFO / QU
 void buildHudButtons(Panel& p);                              // the little pause button while playing
 void buildPause(Panel& p, float volume01, bool muted);
 void buildDeath(Panel& p, int score, int highScore, int level);
-void buildPass(Panel& p, int level, int score, const char* nextMap = "");   // nextMap names the next maze
+void buildPass(Panel& p, int level, int score);
 void buildModeSelect(Panel& p, bool comingSoon);             // Classic / Word Finding / Pac-Snake
 void buildWordSlot(Panel& p, bool finished, int letters);
 void buildWordSpin(Panel& p, bool finished, int letters, int level);   // in-game spin: only BACK
-void buildWordWin(Panel& p, const std::string& word, int level, int score, float seconds, int bonus,
-                  const char* nextMap = "");                 // "WORD FOUND!" screen   // text and buttons under the slot machine
+void buildWordWin(Panel& p, const std::string& word, int level, int score, float seconds, int bonus);   // "WORD FOUND!" screen   // text and buttons under the slot machine
 void buildSettings(Panel& p, float volume01, bool muted, bool fullscreen = false, bool scoresCleared = false, bool canUninstall = false);    // sound settings (+ UNINSTALL when installed)
 void buildKeyBinds(Panel& p, const KeyBinds& binds, int rebindSlot, const std::string& note = "");   // rebind the keyboard actions (rebindSlot = waiting for a key; note = red warning line)
 void buildUninstallWarning(Panel& p);                        // shown before the uninstall Yes/No question
