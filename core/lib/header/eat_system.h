@@ -19,10 +19,6 @@ public:
     // Loads "map/food.png" and "map/power_up.png" from `dir` and finds every dot
     bool load(const std::string& dir);
 
-    // Same discovery pipeline, but the overlays come from memory — the
-    // generated mazes (map_gen) paint them at runtime instead of shipping files
-    bool loadFromImages(const sf::Image& food, const sf::Image& power);
-
     // Same position/scale the map is drawn with (Map::getPosition / getScale)
     void setTransform(sf::Vector2f origin, float scale) { m_origin = origin; m_scale = scale; }
 
@@ -61,7 +57,6 @@ private:
         bool eaten  = false;
     };
 
-    bool findDotsInImage(const sf::Image& img, sf::Texture& tex, bool power);
     bool findDots(const std::string& path, sf::Texture& tex, bool power);
 
     sf::Texture m_foodTex, m_powerTex;
