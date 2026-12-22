@@ -88,6 +88,20 @@ builds the exe on every push, resolves **every runtime DLL** the game needs,
 verifies the finished package file by file, and attaches the full zip to the
 release when you push a version tag (for example `0.1.4`).
 
+# Game modes
+
+- **Classic** — the pure arcade maze: dots, fruit, tunnels and four ghosts
+  with their original personalities.
+- **Word Finding** — the slot machine draws a word and hides its letters in
+  the maze instead of some dots; collect them all to win. Its own high score.
+- **PAC-SNAKE** *(new in 0.1.4)* — Pac-Man meets Snake: every tile he leaves
+  becomes part of a tail that follows his exact path. The tail eats ghosts
+  (+200 each, same frightened flow) and kills *you* on touch. It grows
+  3 tiles per dot (cap 60) and melts 1 tile per 1.5 s, turns solid only
+  0.4 s after the head left, forgives all crossing while a power pellet
+  runs, and the tunnel teleports over it. Its own high score, wiped by
+  RESET SCORES together with the others.
+
 ## Ghost AI
 | Ghost  | Chase behavior                                   | Scatter corner |
 |--------|--------------------------------------------------|----------------|
@@ -106,12 +120,18 @@ Wordman/
 ├── .github/
 │   └── workflows/
 │       └── windows-build.yml      # CI: builds the Windows exe and attaches it to releases
+├── installer/
+│   └── wordman.iss                # Inno Setup script (CI builds Wordman_v<version>-setup.exe)
+├── scripts/
+│   ├── nav_check.cpp              # headless proof: arrows reach every button on every menu
+│   └── motion_check.cpp           # headless proof: motion is frame-rate independent
 ├── main/
 │   ├── Data/
-│   │   ├── word.txt                   # 50 words for Word Finding, 5 to 10 letters, sorted by length
+│   │   ├── word.txt                   # 171 words for Word Finding, 5 to 10 letters, sorted by length
 │   │   └── User_data/                 # created by the game on first run (not committed)
 │   │       ├── highscore.txt          # best score (Classic)
 │   │       ├── highscore_word.txt     # best score (Word Finding)
+│   │       ├── highscore_snake.txt    # best score (PAC-SNAKE)
 │   │       ├── settings.txt           # fullscreen choice
 │   │       └── sound_settings.txt     # volume and mute
 │   └── assets/
@@ -181,11 +201,13 @@ Wordman/
     │   │   ├── title_screen.h       # home page: WORD-MAN logo, character list
     │   │   ├── loading_animation.h  # start-up chase scene, loading text and bar, cutscene
     │   │   ├── ui_panel.h           # menu screens: buttons, slider, volume popup, key navigation
-    │   │   ├── menus.h              # title, mode select, slot, word win, pause, death, pass and info screens
+    │   │   ├── menus.h              # title, mode select, slot, word win, pause, settings, key binds, dialogs, death, pass and info screens
     │   │   ├── slot_machine.h       # slot machine that picks the word (Crackman letters)
     │   │   ├── word_mode.h          # Word Finding: letters in the maze, word at the top, win check
+    │   │   ├── snake_mode.h         # PAC-SNAKE: the tail that follows Pac-Man's path, grows on dots, turns solid
     │   │   ├── audio_system.h       # global sound system (Audio::get()), saved sound settings
     │   │   ├── level_config.h       # difficulty per level (speeds, scared time, timing)
+    │   │   ├── motion.h             # UI motion math: easing, approach, frame-rate-independent helpers
     │   │   ├── version.h            # version number for the INFO screen
     │   │   ├── stb_image.h          # GIF decoder (third-party, single header)
     │   │   ├── nanosvg.h            # SVG reader (third-party, single header)
@@ -212,7 +234,9 @@ Wordman/
     │       ├── menus.cpp
     │       ├── slot_machine.cpp
     │       ├── word_mode.cpp
+    │       ├── snake_mode.cpp
     │       ├── audio_system.cpp
+    │       ├── motion.cpp
     │       └── enemy/
     │           ├── gif_animation.cpp
     │           ├── ghost.cpp
@@ -223,7 +247,7 @@ Wordman/
     │           └── enemy_manager.cpp
     └── src/
         └── engine/
-            └── PacmanMain.cpp     # main(): game loop, states (Classic and Word Finding), input, error log, fullscreen
+            └── PacmanMain.cpp     # main(): game loop, states (Classic, Word Finding and PAC-SNAKE), input, error log, fullscreen
 ```
 
 # License
