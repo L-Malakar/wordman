@@ -37,7 +37,8 @@ public:
     int  mousePressed(sf::Vector2f world);              // id of the clicked button, or 0
     void mouseReleased();
 
-    // Keyboard: arrows move the highlight to the neighbour in that direction,
+    // Keyboard: arrows move the highlight to the nearest button inside a 45°
+    // cone around the pressed direction (every button stays reachable),
     // Tab steps through the buttons, Enter uses it
     void keyNavigate(int delta);        // -1 = previous button, +1 = next (wraps around; Tab)
     bool keyDir(int dx, int dy);        // spatial step: (0,-1)=up (1,0)=right ...
