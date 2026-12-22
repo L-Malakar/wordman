@@ -1,8 +1,9 @@
 # Contributing to Word-Man
 
 First of all, thank you for wanting to help! Word-Man is a small, fun project —
-a Pac-Man game mixed with word finding — and every kind of contribution is
-welcome: code, bug reports, ideas, documentation and asset improvements.
+the classic maze game with a word-finding mode and the PAC-SNAKE hybrid
+(Pac-Man whose trail turns solid Snake-style) — and every kind of contribution
+is welcome: code, bug reports, ideas, documentation and asset improvements.
 
 By participating in this project you agree to follow the
 [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -69,8 +70,8 @@ implementation in `core/lib/cpp/`, loaded from `PacmanMain.cpp`.
   (`camelCase` functions and variables, `PascalCase` types), same comment
   density, plain C++17 without extra dependencies.
 - Test your build before pushing: the game must start, run a full round of
-  both modes (Classic and Word Finding) without errors, and `build.bat` must
-  finish with 0 errors.
+  all three modes (Classic, Word Finding and PAC-SNAKE) without errors, and
+  `build.bat` must finish with 0 errors.
 - Do **not** commit build output (`Wordman/`), DLLs, `.exe` files, save files
   or `error.log` — they are already ignored by `.gitignore`.
 - Do **not** re-format or reorganize files unrelated to your change.
