@@ -3,7 +3,8 @@
 #include <algorithm>
 #include <iostream>
 
-bool Map::load(const std::string& dir, const sf::Image* maze) {
+bool Map::load(const std::string& dir, const sf::Image* maze,
+               const sf::Image* food, const sf::Image* power) {
     std::string base = dir;
     if (!base.empty() && base.back() != '/' && base.back() != '\\') base += '/';
 
@@ -54,11 +55,21 @@ bool Map::load(const std::string& dir, const sf::Image* maze) {
         }
     }
 
-    if (!m_foodTex.loadFromFile(base + "map/food.png")) {
+    if (food) {
+        if (!m_foodTex.loadFromImage(*food)) {
+            std::cerr << "[Map] Cannot build the food texture\n";
+            return false;
+        }
+    } else if (!m_foodTex.loadFromFile(base + "map/food.png")) {
         std::cerr << "[Map] Cannot load: " << base << "map/food.png\n";
         return false;
     }
-    if (!m_powerTex.loadFromFile(base + "map/power_up.png")) {
+    if (power) {
+        if (!m_powerTex.loadFromImage(*power)) {
+            std::cerr << "[Map] Cannot build the power texture\n";
+            return false;
+        }
+    } else if (!m_powerTex.loadFromFile(base + "map/power_up.png")) {
         std::cerr << "[Map] Cannot load: " << base << "map/power_up.png\n";
         return false;
     }
