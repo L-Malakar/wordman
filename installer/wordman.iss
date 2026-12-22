@@ -12,7 +12,7 @@
 ; never drift apart again. This fallback is only for a bare ISCC run and
 ; must be kept in sync with version.h (verify_source.py enforces it).
 #ifndef AppVersion
-  #define AppVersion "0.1.4"
+  #define AppVersion "0.1.5"
 #endif
 
 [Setup]
