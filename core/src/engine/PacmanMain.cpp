@@ -281,7 +281,8 @@ static int gameMain()
         if (id < 0) return;                       // classic: the file is already loaded
         sf::Image mazeImg2, foodImg, powerImg;
         if (!MapGen::render(id, mazeImg2, foodImg, powerImg)) return;
-        if (!gameMap.load("main/assets/graphic/game", &mazeImg2, &foodImg, &powerImg)) return;
+        const sf::Color wallCol = MapGen::wallColor(id);   // flash recolors this color
+        if (!gameMap.load("main/assets/graphic/game", &mazeImg2, &foodImg, &powerImg, &wallCol)) return;
         if (!mapBox.buildFromImage(mazeImg2)) return;
         if (!eatSystem.loadFromImages(foodImg, powerImg)) return;
         gameMap.fitWithMargins({800, 600}, 24.f, 16.f);
