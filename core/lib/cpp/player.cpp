@@ -97,7 +97,40 @@ bool Player::load(const std::string& dir) {
 }
 
 Player::Animation& Player::current() {
+    // The cookie skin walks around in its recolored frames once they are built
+    if (m_skin == Skins::Skin::CookieMan && !m_skinMove.frames.empty()) return m_skinMove;
     return m_move;                     // the same frames; facing comes from the rotation
+}
+
+void Player::setSkin(Skins::Skin s) {
+    m_skin = s;
+    // Classic / Ms Pack walk in the plain GIF (the bow is drawn over it)
+    if (s != Skins::Skin::CookieMan) return;
+    if (!m_skinMove.frames.empty()) return;   // the recolor is already built
+    // Cookie-Man: one recolored copy of the movement frames, made once
+    m_skinMove.delays = m_move.delays;
+    for (const sf::Texture& tex : m_move.frames) {
+        sf::Image img = tex.copyToImage();
+        Skins::recolorImage(img, s);
+        sf::Texture recolored;
+        if (!recolored.loadFromImage(img)) {
+            std::cerr << "[Player] Cookie recolor failed\n";
+            m_skinMove.frames.clear();
+            return;
+        }
+        m_skinMove.frames.push_back(recolored);
+    }
+    // the death animation turns blue with him (skipped when the GIF is absent)
+    if (!m_death.frames.empty()) {
+        m_skinDeath.delays = m_death.delays;
+        for (const sf::Texture& tex : m_death.frames) {
+            sf::Image img = tex.copyToImage();
+            Skins::recolorImage(img, s);
+            sf::Texture recolored;
+            if (!recolored.loadFromImage(img)) break;
+            m_skinDeath.frames.push_back(recolored);
+        }
+    }
 }
 
 void Player::setDirection(Direction d) {
@@ -213,7 +246,11 @@ void Player::update(float dt) {
 void Player::draw(sf::RenderTarget& target) {
     if (!m_sprite) return;
     if (m_dying && m_deathDone) return;                  // he has disappeared
-    if (!m_box) { target.draw(*m_sprite); return; }
+    if (!m_box) {
+        target.draw(*m_sprite);
+        Skins::drawOverlays(target, m_skin, m_pos, dirAngle(m_dir), m_scale, !m_dying);
+        return;
+    }
 
     // Clip to the map so Pac-Man disappears into the tunnel
     // instead of showing up in the black margin around the maze
@@ -230,6 +267,7 @@ void Player::draw(sf::RenderTarget& target) {
                                    {(p1.x - p0.x) / ts.x, (p1.y - p0.y) / ts.y}));
     target.setView(clip);
     target.draw(*m_sprite);
+    Skins::drawOverlays(target, m_skin, m_pos, dirAngle(m_dir), m_scale, !m_dying);
     target.setView(old);
 }
 void Player::startDeath() {
@@ -268,7 +306,9 @@ void Player::updateDeath(float dt) {
         }
     }
 
-    const sf::Texture& tex = m_death.frames[m_frame];
+    const sf::Texture& tex =
+        (m_skin == Skins::Skin::CookieMan && m_skinDeath.frames.size() == m_death.frames.size())
+            ? m_skinDeath.frames[m_frame] : m_death.frames[m_frame];
     m_sprite->setTexture(tex, true);
     sf::Vector2u sz = tex.getSize();
     m_sprite->setOrigin({sz.x / 2.f, sz.y / 2.f});                // the death GIF may have another size
