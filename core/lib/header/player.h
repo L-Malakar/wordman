@@ -5,6 +5,7 @@
 #include <vector>
 #include "map_box.h"
 #include "key_binds.h"
+#include "skins.h"
 
 enum class Direction { None, Up, Down, Left, Right };
 
@@ -19,6 +20,11 @@ public:
     void setDirection(Direction d);
     Direction getDirection() const { return m_dir; }
     void setMoving(bool moving) { m_moving = moving; }  // false = freeze animation
+
+    // The selected skin: recolors the body (Cookie-Man) and adds the drawn-on
+    // decorations (the bow, the eyes) on top of the shared movement GIF
+    void setSkin(Skins::Skin s);
+    Skins::Skin skin() const { return m_skin; }
 
     void setPosition(sf::Vector2f p) { m_pos = p; }
     void setScale(float s)           { m_scale = s; }
@@ -56,6 +62,9 @@ private:
     Animation& current();
 
     Animation m_move;                  // one GIF; the sprite is rotated to face the direction
+    Animation m_skinMove;              // the same frames with the cookie recolor, built on demand
+    Animation m_skinDeath;             // the death GIF recolored the same way (optional file)
+    Skins::Skin m_skin = Skins::Skin::Classic;
     Direction m_dir     = Direction::Right;
     Direction m_lastDir = Direction::None;
     Direction m_wanted  = Direction::None;    // direction of the key held right now
