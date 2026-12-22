@@ -12,8 +12,11 @@ public:
     // Loads the maze from "map/map_full_.png" in `dir` — the only maze file on
     // disk. The walls-only texture and the white flash texture are derived from
     // it in code. Pass `maze` (the image MapBox already parsed) to reuse the
-    // same decoded image instead of reading the file twice.
-    bool load(const std::string& dir, const sf::Image* maze = nullptr);
+    // same decoded image instead of reading the file twice; `food` / `power`
+    // likewise replace the overlay files (the generated mazes pass their
+    // runtime-painted overlays here).
+    bool load(const std::string& dir, const sf::Image* maze = nullptr,
+              const sf::Image* food = nullptr, const sf::Image* power = nullptr);
 
     // Scales the map to fill the window height and centers it horizontally
     void fitToWindow(sf::Vector2u windowSize);
