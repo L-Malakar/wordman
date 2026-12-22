@@ -4,7 +4,8 @@
 #include <iostream>
 
 bool Map::load(const std::string& dir, const sf::Image* maze,
-               const sf::Image* food, const sf::Image* power) {
+               const sf::Image* food, const sf::Image* power,
+               const sf::Color* wallColor) {
     std::string base = dir;
     if (!base.empty() && base.back() != '/' && base.back() != '\\') base += '/';
 
@@ -22,13 +23,16 @@ bool Map::load(const std::string& dir, const sf::Image* maze,
         return false;
     }
 
-    // Walls-only variant: the dots (the pink pellets) become transparent
+    // Walls-only variant: only the dot-colored pixels become transparent.
+    // The exact peach match matters now that generated mazes paint their own
+    // wall colors (a loose test would erase e.g. the amber OTTO walls).
     sf::Image walls = img;
     const sf::Vector2u size = walls.getSize();
+    const sf::Color dot(255, 183, 174);            // the peach the overlays use
     for (unsigned y = 0; y < size.y; ++y) {
         for (unsigned x = 0; x < size.x; ++x) {
             sf::Color c = walls.getPixel({x, y});
-            if (c.a > 0 && c.r > 200 && c.b < 200)     // same test MapBox uses
+            if (c.a > 0 && c.r == dot.r && c.g == dot.g && c.b == dot.b)
                 walls.setPixel({x, y}, sf::Color(0, 0, 0, 0));
         }
     }
@@ -39,14 +43,18 @@ bool Map::load(const std::string& dir, const sf::Image* maze,
     m_walls.emplace(m_wallsTex);
     m_full.emplace(m_fullTex);
 
-    // White version of the same maze: only the blue wall pixels change color
+    // White version of the same maze: only the wall pixels change color.
+    // With a wallColor (the generated mazes) the match is exact; without one
+    // the classic image's maze blue is detected by its channel test.
     {
         sf::Image white = img;
         for (unsigned y = 0; y < size.y; ++y) {
             for (unsigned x = 0; x < size.x; ++x) {
                 sf::Color c = white.getPixel({x, y});
-                bool blueWall = c.a > 0 && c.b > 200 && c.r < 80;   // the maze blue (33,33,255)
-                if (blueWall) white.setPixel({x, y}, sf::Color(222, 222, 255));
+                bool isWallPx = wallColor
+                    ? (c.a > 0 && c.r == wallColor->r && c.g == wallColor->g && c.b == wallColor->b)
+                    : (c.a > 0 && c.b > 200 && c.r < 80);   // the maze blue (33,33,255)
+                if (isWallPx) white.setPixel({x, y}, sf::Color(222, 222, 255));
             }
         }
         if (!m_whiteTex.loadFromImage(white)) {
