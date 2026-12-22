@@ -879,8 +879,14 @@ static int gameMain()
                         const bool up    = key->code == NavKey::Up;
                         const bool down  = key->code == NavKey::Down;
 
-                        if ((paused || showSettings) && (left || right))
-                            changeVolume(right ? 5.f : -5.f);          // pause menu: left/right = volume
+                        // Left/Right are volume keys ONLY on the pause and settings
+                        // screens themselves. The screens opened FROM them (the Yes/No
+                        // dialogs, KEY BINDS) keep those flags set behind the overlay:
+                        // testing the flags used to hijack the arrows for volume there
+                        // instead of moving the highlight
+                        const bool volumeArrows = nav == &pausePanel || nav == &settingsPanel;
+                        if (volumeArrows && (left || right))
+                            changeVolume(right ? 5.f : -5.f);          // pause/settings themselves: left/right = volume
                         else if (up)    menuDir(0, -1);
                         else if (down)  menuDir(0, +1);
                         else if (left)  menuDir(-1, 0);
@@ -1001,8 +1007,10 @@ static int gameMain()
                 if (dx != joyX) {
                     joyX = dx;
                     if (dx != 0) {
-                        if (paused || showSettings) changeVolume(dx > 0 ? 5.f : -5.f);   // left/right = volume
-                        else                        menuDir(dx, 0);
+                        const Panel* dxNav = activePanel();          // same rule as the keyboard arrows:
+                        if (dxNav == &pausePanel || dxNav == &settingsPanel)
+                            changeVolume(dx > 0 ? 5.f : -5.f);       // pause/settings themselves: left/right = volume
+                        else                        menuDir(dx, 0);  // overlays (dialogs, binds) navigate
                     }
                 }
                 if (dy != joyY) {
