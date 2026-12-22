@@ -13,10 +13,12 @@ public:
     // disk. The walls-only texture and the white flash texture are derived from
     // it in code. Pass `maze` (the image MapBox already parsed) to reuse the
     // same decoded image instead of reading the file twice; `food` / `power`
-    // likewise replace the overlay files (the generated mazes pass their
-    // runtime-painted overlays here).
+    // likewise replace the overlay files, and `wallColor` tells the flash
+    // derivation which pixels are walls (the generated mazes paint their own
+    // wall colors; the classic image's blue is detected without it).
     bool load(const std::string& dir, const sf::Image* maze = nullptr,
-              const sf::Image* food = nullptr, const sf::Image* power = nullptr);
+              const sf::Image* food = nullptr, const sf::Image* power = nullptr,
+              const sf::Color* wallColor = nullptr);
 
     // Scales the map to fill the window height and centers it horizontally
     void fitToWindow(sf::Vector2u windowSize);
