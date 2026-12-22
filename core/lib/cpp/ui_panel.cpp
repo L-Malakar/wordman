@@ -118,8 +118,13 @@ sf::Color Panel::tint(sf::Color c) const {
 
 sf::Vector2f Panel::originNow() const {
     // the panel rises 10 map pixels into place while fading in; hit tests
-    // keep using the settled m_origin so clicks never miss during the slide
-    return m_drawOrigin;
+    // keep using the settled m_origin so clicks never miss during the slide.
+    // Computed on the fly, NOT cached at draw time: panels that are not on
+    // screen never draw, and anything drawn through them must not use a
+    // stale origin (the volume toast draws through the HUD panel on menu
+    // screens — with a cached origin it sat at the window corner until the
+    // first game had been drawn)
+    return m_origin + sf::Vector2f(0.f, (1.f - Motion::easeOutCubic(m_appear)) * 10.f * m_scale);
 }
 
 // ---------------------------------------------------------------- mouse
@@ -182,10 +187,9 @@ void Panel::drawRect(sf::RenderTarget& t, sf::FloatRect rect, sf::Color fill,
 }
 
 void Panel::draw(sf::RenderTarget& target) {
-    // Refresh the appear animation once per draw: everything below picks up
-    // the same eased alpha and the same slid origin.
+    // Refresh the appear alpha once per draw: everything below picks up the
+    // same eased alpha. The slid draw origin comes straight from originNow().
     m_alphaEff = Motion::easeOutCubic(m_appear);
-    m_drawOrigin = m_origin + sf::Vector2f(0.f, (1.f - m_alphaEff) * 10.f * m_scale);
 
     if (m_dim > 0)                                         // darken the whole game area
         // s_dimW is the real maze width (set from MapBox at startup); the hard
