@@ -1,12 +1,13 @@
 #pragma once
 #include "ui_panel.h"
 #include "key_binds.h"
+#include "skins.h"
 
 // What each screen looks like. The ids are what Panel::mousePressed returns.
 namespace Menus {
-enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall, BtnKeyBinds, BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight, BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight, BtnBindPause, BtnBindMute, BtnBindsReset, BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight, BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight, BtnBindRPause, BtnBindRMute, BtnSnakeMode };
+enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall, BtnKeyBinds, BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight, BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight, BtnBindPause, BtnBindMute, BtnBindsReset, BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight, BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight, BtnBindRPause, BtnBindRMute, BtnSnakeMode, BtnSkinPrev, BtnSkinNext };
 
-void buildTitle(Panel& p);                                   // PLAY / INFO / QUIT + gear & info icons
+void buildTitle(Panel& p, Skins::Skin skin);                // PLAY / INFO / QUIT + the skin zone
 void buildHudButtons(Panel& p);                              // the little pause button while playing
 void buildPause(Panel& p, float volume01, bool muted);
 void buildDeath(Panel& p, int score, int highScore, int level);
