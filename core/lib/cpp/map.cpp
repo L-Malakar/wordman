@@ -16,43 +16,10 @@ bool Map::load(const std::string& dir, const sf::Image* maze) {
         std::cerr << "[Map] Cannot load: " << base << "map/map_full_.png\n";
         return false;
     }
-    if (!m_fullTex.loadFromImage(img)) {
-        std::cerr << "[Map] Cannot build the maze texture\n";
-        return false;
-    }
+    m_mazeImg = img;                                   // kept for setWallColor rebuilds
 
-    // Walls-only variant: the dots (the pink pellets) become transparent
-    sf::Image walls = img;
-    const sf::Vector2u size = walls.getSize();
-    for (unsigned y = 0; y < size.y; ++y) {
-        for (unsigned x = 0; x < size.x; ++x) {
-            sf::Color c = walls.getPixel({x, y});
-            if (c.a > 0 && c.r > 200 && c.b < 200)     // same test MapBox uses
-                walls.setPixel({x, y}, sf::Color(0, 0, 0, 0));
-        }
-    }
-    if (!m_wallsTex.loadFromImage(walls)) {
-        std::cerr << "[Map] Cannot build the walls texture\n";
-        return false;
-    }
-    m_walls.emplace(m_wallsTex);
-    m_full.emplace(m_fullTex);
-
-    // White version of the same maze: only the blue wall pixels change color
-    {
-        sf::Image white = img;
-        for (unsigned y = 0; y < size.y; ++y) {
-            for (unsigned x = 0; x < size.x; ++x) {
-                sf::Color c = white.getPixel({x, y});
-                bool blueWall = c.a > 0 && c.b > 200 && c.r < 80;   // the maze blue (33,33,255)
-                if (blueWall) white.setPixel({x, y}, sf::Color(222, 222, 255));
-            }
-        }
-        if (!m_whiteTex.loadFromImage(white)) {
-            std::cerr << "[Map] Could not build the white maze\n";
-            return false;
-        }
-    }
+    // The shipped wall colors (Classic keeps the map file's blue as-is)
+    if (!setWallColor(sf::Color(33, 33, 255), sf::Color(222, 222, 255))) return false;
 
     if (!m_foodTex.loadFromFile(base + "map/food.png")) {
         std::cerr << "[Map] Cannot load: " << base << "map/food.png\n";
@@ -64,6 +31,42 @@ bool Map::load(const std::string& dir, const sf::Image* maze) {
     }
     m_food.emplace(m_foodTex);
     m_power.emplace(m_powerTex);
+    return true;
+}
+
+bool Map::setWallColor(sf::Color wall, sf::Color flash) {
+    // The walls wear the skin: only the shipped maze blue (33,33,255) is
+    // repainted, the pink pellets (dots and the door) keep their color. The
+    // pellet test reads the SOURCE image so a recolored wall can never match.
+    const sf::Vector2u size = m_mazeImg.getSize();
+    sf::Image full     = m_mazeImg;
+    sf::Image flashImg = m_mazeImg;
+    sf::Image walls    = m_mazeImg;
+    for (unsigned y = 0; y < size.y; ++y) {
+        for (unsigned x = 0; x < size.x; ++x) {
+            sf::Color c = m_mazeImg.getPixel({x, y});
+            if (c.a > 0 && c.b > 200 && c.r < 80) {    // the maze blue (33,33,255)
+                full.setPixel({x, y}, wall);
+                flashImg.setPixel({x, y}, flash);
+            }
+            if (c.a > 0 && c.r > 200 && c.b < 200)     // same test MapBox uses
+                walls.setPixel({x, y}, sf::Color(0, 0, 0, 0));
+        }
+    }
+    if (!m_fullTex.loadFromImage(full)) {
+        std::cerr << "[Map] Cannot build the maze texture\n";
+        return false;
+    }
+    if (!m_wallsTex.loadFromImage(walls)) {
+        std::cerr << "[Map] Cannot build the walls texture\n";
+        return false;
+    }
+    if (!m_whiteTex.loadFromImage(flashImg)) {
+        std::cerr << "[Map] Cannot build the flash texture\n";
+        return false;
+    }
+    m_walls.emplace(m_wallsTex);
+    m_full.emplace(m_fullTex);
     return true;
 }
 
