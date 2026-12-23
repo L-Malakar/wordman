@@ -1,6 +1,7 @@
 #include "skins.h"
 
 #include <array>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 
@@ -42,6 +43,10 @@ std::array<bool, Skins::COUNT> s_unlocked = {true, false, false};
 Skins::Skin s_selected = Skins::Skin::Classic;
 
 void save() {
+    // The folder is made at startup, but make it here too: a save must never
+    // be lost just because the folder was wiped while the game was running
+    std::error_code ec;
+    std::filesystem::create_directories("main/Data/User_data", ec);
     std::ofstream f(kSavePath);
     if (!f) {
         std::cerr << "[Skins] Cannot save: " << kSavePath << "\n";
@@ -63,7 +68,15 @@ void load() {
         const auto eq = line.find('=');
         if (eq == std::string::npos) continue;
         const std::string key = line.substr(0, eq);
-        const int value = line[eq + 1] == '1' ? 1 : 0;
+        // The equipped skin is a full index (0..2), not a 0/1 flag: parse the
+        // whole number. Reading only the first digit made every "selected=2"
+        // (Cookie-Man) load as Classic again after a restart.
+        int value = 0;
+        try {
+            value = std::stoi(line.substr(eq + 1));
+        } catch (const std::exception&) {
+            continue;                      // malformed line: ignore it
+        }
         if      (key == "mspack")   s_unlocked[index(Skin::MsPack)]    = value != 0;
         else if (key == "cookie")   s_unlocked[index(Skin::CookieMan)] = value != 0;
         else if (key == "selected") s_selected = skinAt(value);
