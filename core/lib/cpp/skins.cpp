@@ -155,6 +155,23 @@ void recolorImage(sf::Image& img, Skin s) {
         }
 }
 
+// The maze wears the skin: Classic keeps the blue that ships in the map file.
+sf::Color wallColor(Skin s) {
+    switch (s) {
+    case Skin::MsPack:    return sf::Color(252, 116, 190);   // pink
+    case Skin::CookieMan: return sf::Color(152, 148, 140);   // cookie gray
+    default:              return sf::Color(33, 33, 255);     // the shipped maze blue
+    }
+}
+
+sf::Color wallFlash(Skin s) {                                // the pale flash variant
+    switch (s) {
+    case Skin::MsPack:    return sf::Color(255, 224, 236);   // pale pink
+    case Skin::CookieMan: return sf::Color(228, 226, 222);   // pale cookie gray
+    default:              return sf::Color(222, 222, 255);   // the shipped pale blue
+    }
+}
+
 void drawOverlays(sf::RenderTarget& target, Skin s, sf::Vector2f center,
                   sf::Angle facing, float scale, bool alive, bool mirrored) {
     if (!alive || s == Skin::Classic) return;
