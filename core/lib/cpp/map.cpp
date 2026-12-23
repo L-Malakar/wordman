@@ -65,8 +65,12 @@ bool Map::setWallColor(sf::Color wall, sf::Color flash) {
         std::cerr << "[Map] Cannot build the flash texture\n";
         return false;
     }
-    m_walls.emplace(m_wallsTex);
-    m_full.emplace(m_fullTex);
+    // First build only: the sprites already carry the maze transform from
+    // fitToWindow / fitWithMargins, and re-emplacing them would throw that
+    // away (walls back at 1:1 in the top-left corner). Every later call just
+    // swaps the pixel content of the same textures in place.
+    if (!m_walls) m_walls.emplace(m_wallsTex);
+    if (!m_full)  m_full.emplace(m_fullTex);
     return true;
 }
 
