@@ -150,7 +150,8 @@ void TitleScreen::draw(sf::RenderTarget& target) {
     if (m_time >= 0.5f)
         drawText(target, "CHARACTER / NICKNAME", {112.f, 72.f}, kWhite, Align::Center);
 
-    // One ghost every 1.8 s: picture, then its role, then its nickname
+    // One ghost every 1.8 s: picture, then its role, then its nickname.
+    // (Everything sits in the left half; the skin box took the right side.)
     for (int i = 0; i < 4; ++i) {
         float t0 = 1.0f + 1.8f * static_cast<float>(i);
         float y  = 92.f + 24.f * static_cast<float>(i);
@@ -161,15 +162,15 @@ void TitleScreen::draw(sf::RenderTarget& target) {
             sf::Vector2u sz = tex.getSize();
             s.setOrigin({sz.x / 2.f, sz.y / 2.f});
             s.setScale({m_scale, m_scale});
-            s.setPosition(m_origin + sf::Vector2f(44.f, y) * m_scale);
+            s.setPosition(m_origin + sf::Vector2f(20.f, y) * m_scale);
             target.draw(s);
         }
-        if (m_time >= t0 + 0.6f) drawText(target, kRole[i], {64.f, y},  kGhostColor[i], Align::Left);
-        if (m_time >= t0 + 1.2f) drawText(target, kNick[i], {136.f, y}, kGhostColor[i], Align::Left);
+        if (m_time >= t0 + 0.6f) drawText(target, kRole[i], {40.f, y},  kGhostColor[i], Align::Left, 6.f);
+        if (m_time >= t0 + 1.2f) drawText(target, kNick[i], {100.f, y}, kGhostColor[i], Align::Left, 6.f);
     }
 
-    // Point values (the skin zone lives below, so this block moved one row up
-    // and "1 PLAYER ONLY" sits beside it on the right)
+    // Point values ("1 PLAYER ONLY" sits beside them; the skin box lives
+    // above on the right)
     if (m_time >= 8.2f) {
         sf::RectangleShape dot({2.f * m_scale, 2.f * m_scale});
         dot.setFillColor(kDot);
