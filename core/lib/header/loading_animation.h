@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "enemy/gif_animation.h"
+#include "skins.h"
 
 // The classic chase scene:
 //  1. Pac-Man runs from right to left with Blinky right behind him
@@ -17,6 +18,7 @@ public:
     // gameDir = "main/assets/graphic/game" (needs Pac-man/ and enemy/ inside)
     bool load(const std::string& gameDir);
     void setTransform(sf::Vector2f origin, float scale) { m_origin = origin; m_scale = scale; }
+    void setSkin(Skins::Skin skin);     // the chase pac wears the selected skin
 
     void start();                 // restarts the animation and builds a new fake loading curve
     void update(float dt) { m_time += dt; }
@@ -27,6 +29,8 @@ public:
 
 private:
     GifAnimation m_pacLeft, m_pacRight, m_blinkyLeft, m_blinkyRight;
+    GifAnimation m_pacLeftSkin, m_pacRightSkin;   // the cookie recolors, built on demand
+    Skins::Skin m_skin = Skins::Skin::Classic;
 
     // LOADING text, bar and percentage
     sf::Font m_font;
