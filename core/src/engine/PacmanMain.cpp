@@ -237,6 +237,8 @@ static int gameMain()
     Map gameMap;
     if (!gameMap.load("main/assets/graphic/game", &mazeImg))
         return 1;
+    gameMap.setWallColor(Skins::wallColor(Skins::selected()),   // the maze wears the skin too
+                         Skins::wallFlash(Skins::selected()));
     gameMap.fitWithMargins({800, 600}, 24.f, 16.f);   // 3 HUD rows on top, 2 at the bottom
 
     EatSystem eatSystem;
@@ -448,6 +450,8 @@ static int gameMain()
         audio.stopAll();
         audio.play(Sfx::GameStart);
         loading.setSkin(Skins::selected());   // the level-3 cutscene wears the skin too
+        gameMap.setWallColor(Skins::wallColor(Skins::selected()),   // and the maze wears it
+                             Skins::wallFlash(Skins::selected()));
         eatSystem.reset();                    // dots back, score 0
         lives = 3;
         level = 1;
