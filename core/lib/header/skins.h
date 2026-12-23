@@ -35,8 +35,11 @@ void recolorImage(sf::Image& img, Skin s);    // yellow body -> cookie blue, alp
 
 // Draws the skin decorations of a pac whose sprite center is `center`, facing
 // `facing` (the movement GIF faces right at angle zero), scaled so that one
-// sprite pixel is `scale` window pixels. `alive` = false hides the decorations
-// while the death animation plays (the death GIF has its own art).
+// sprite pixel is `scale` window pixels. `mirrored` flips the decorations
+// horizontally, matching a pac that runs left by mirroring instead of turning
+// upside down - that is what keeps the bow on top of the head and the eyes
+// looking where he goes. `alive` = false hides the decorations while the death
+// animation plays (the death GIF has its own art).
 void drawOverlays(sf::RenderTarget& target, Skin s, sf::Vector2f center,
-                  sf::Angle facing, float scale, bool alive);
+                  sf::Angle facing, float scale, bool alive, bool mirrored = false);
 }
