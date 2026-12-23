@@ -15,6 +15,12 @@ public:
     // same decoded image instead of reading the file twice.
     bool load(const std::string& dir, const sf::Image* maze = nullptr);
 
+    // Repaints the three maze textures for a skin: `wall` replaces the shipped
+    // maze blue, `flash` is the pale color the wall flash switches to. The pink
+    // pellets (dots and the door) keep their color. Call again whenever the
+    // equipped skin changes - the source image is kept for the rebuild.
+    bool setWallColor(sf::Color wall, sf::Color flash);
+
     // Scales the map to fill the window height and centers it horizontally
     void fitToWindow(sf::Vector2u windowSize);
 
@@ -35,6 +41,7 @@ public:
     sf::Vector2u getTextureSize() const { return m_wallsTex.getSize(); }
 
 private:
+    sf::Image   m_mazeImg;               // the decoded source, kept for setWallColor
     sf::Texture m_wallsTex;
     sf::Texture m_fullTex;
     std::optional<sf::Sprite> m_walls;   // SFML 3 sprites need a texture at creation
