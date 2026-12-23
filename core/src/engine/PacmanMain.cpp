@@ -609,6 +609,8 @@ static int gameMain()
             player.setSkin(s);
             hud.setSkin(s);
             loading.setSkin(s);            // the chase scenes wear it immediately
+            gameMap.setWallColor(Skins::wallColor(s),   // and the maze walls repaint at once
+                                 Skins::wallFlash(s));
         } else {
             heard = Sfx::Error;            // locked: the low buzz says "not yet"
         }
