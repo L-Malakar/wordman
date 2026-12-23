@@ -125,12 +125,12 @@ void LoadingAnimation::draw(sf::RenderTarget& target) {
         if (rotDeg != 0.f) s.setRotation(sf::degrees(rotDeg));
         s.setPosition(m_origin + sf::Vector2f(mapX, kY) * m_scale);
         target.draw(s);
-        // the decorations are tuned to the 13-pixel movement sprite, so they
-        // ride only on scene 1's pac; scene 2's intermission pac (a different
-        // frame layout) just takes the recolor
+        // the decorations are tuned to the 13-pixel movement sprite; scaling
+        // them by the frame's size puts the cookie eyes on the big intermission
+        // pac (a 32-pixel circle) at the same proportional spot
         if (skinDressed)
             Skins::drawOverlays(target, m_skin, s.getPosition(), sf::Angle::Zero,
-                                m_scale * size, true, mirrored);
+                                m_scale * size * (sz.x / 13.f), true, mirrored);
     };
 
     float t = m_time - kStartGap;
@@ -150,7 +150,9 @@ void LoadingAnimation::draw(sf::RenderTarget& target) {
         float grow    = 1.f;                                                   // the GIF is already big
 
         drawSprite(frameAt(m_blinkyRight.frightened, m_blinkyRight.delays, m_time), blinkyX, 1.f);
-        drawSprite(frameAt(pacRight.frames, pacRight.delays, m_time), pacX, grow);
+        // the big pac comes in from the left behind the blue Blinky - he wears
+        // the cookie eyes too (the 32-pixel frame scales the 13-pixel tuning)
+        drawSprite(frameAt(pacRight.frames, pacRight.delays, m_time), pacX, grow, 0.f, false, cookie);
     }
 
     drawLoadingUi(target);                 // text, bar and percentage (clipped like the scene)
