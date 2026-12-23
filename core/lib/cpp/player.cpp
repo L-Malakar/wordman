@@ -239,16 +239,20 @@ void Player::update(float dt) {
 
     m_sprite->setTexture(anim.frames[m_frame], true);
     m_sprite->setPosition(m_pos);
-    m_sprite->setRotation(dirAngle(m_dir));
-    m_sprite->setScale({m_scale, m_scale});
+    // Left is a mirror of the right-facing GIF, not a 180-degree turn: turned
+    // upside down, the bow and the eyes would end up below the head
+    const bool left = (m_dir == Direction::Left);
+    m_sprite->setRotation(left ? sf::Angle::Zero : dirAngle(m_dir));
+    m_sprite->setScale({left ? -m_scale : m_scale, m_scale});
 }
 
 void Player::draw(sf::RenderTarget& target) {
     if (!m_sprite) return;
     if (m_dying && m_deathDone) return;                  // he has disappeared
+    const bool mirrored = (m_dir == Direction::Left) && !m_dying;
     if (!m_box) {
         target.draw(*m_sprite);
-        Skins::drawOverlays(target, m_skin, m_pos, dirAngle(m_dir), m_scale, !m_dying);
+        Skins::drawOverlays(target, m_skin, m_pos, dirAngle(m_dir), m_scale, !m_dying, mirrored);
         return;
     }
 
@@ -267,7 +271,7 @@ void Player::draw(sf::RenderTarget& target) {
                                    {(p1.x - p0.x) / ts.x, (p1.y - p0.y) / ts.y}));
     target.setView(clip);
     target.draw(*m_sprite);
-    Skins::drawOverlays(target, m_skin, m_pos, dirAngle(m_dir), m_scale, !m_dying);
+    Skins::drawOverlays(target, m_skin, m_pos, dirAngle(m_dir), m_scale, !m_dying, mirrored);
     target.setView(old);
 }
 void Player::startDeath() {
