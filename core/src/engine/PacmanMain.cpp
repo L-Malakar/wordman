@@ -285,6 +285,7 @@ static int gameMain()
     if (!loading.load("main/assets/graphic/game"))
         return 1;
     loading.setTransform(gameMap.getPosition(), gameMap.getScale());
+    loading.setSkin(Skins::selected());    // the chase pac wears the saved skin
     loading.start();
     bool  skipLoading = false;
     float startLock = 0.f;      // blocks the start button for a moment after the intro is skipped
@@ -306,14 +307,15 @@ static int gameMain()
     player.setSpeed(60.f * gameMap.getScale());   // arcade speed: ~60 map pixels per second
     player.setSkin(Skins::selected());     // the saved skin walks into every run
 
-    // Static preview pictures for the home menu's skin zone: the mid-chomp
-    // frame as shipped, plus its cookie recolor (the same pixel swap as in-game)
-    sf::Texture previewClassic, previewCookie;
-    if (const sf::Texture* life = player.lifeTexture()) {
-        previewClassic = *life;
-        sf::Image img = life->copyToImage();
+    // The home menu's skin box plays the real movement GIF wearing the skin.
+    // Only the cookie body needs prepared frames (the same pixel swap as
+    // in-game); the bow and the eyes of the other skins are drawn live.
+    std::vector<sf::Texture> previewCookieFrames;
+    for (size_t i = 0; i < player.moveFrameCount(); ++i) {
+        sf::Image img = player.moveFrame(i).copyToImage();
         Skins::recolorImage(img, Skins::Skin::CookieMan);
-        (void)previewCookie.loadFromImage(img);
+        sf::Texture recolored;
+        if (recolored.loadFromImage(img)) previewCookieFrames.push_back(std::move(recolored));
     }
 
     Audio& audio = Audio::get();
@@ -338,6 +340,11 @@ static int gameMain()
     for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
     int  skinPreview = Skins::index(Skins::selected());   // what the home zone shows right now
+    float  previewClock = 0.f;            // the zone's GIF clock (it keeps chomping)
+    size_t previewFrame = 0;
+    float  slideT = 1.f;                  // 1 = settled; below = sliding to the shown skin
+    int    slideDir = 1;                  // which way the slide runs
+    int    slideFrom = skinPreview;       // the skin that slides out
     auto refreshTitle = [&]() { Menus::buildTitle(titlePanel, Skins::skinAt(skinPreview)); };
     refreshTitle();
     Menus::buildHudButtons(hudPanel);
@@ -440,6 +447,7 @@ static int gameMain()
         dip();                                // the menu dissolves into the new run
         audio.stopAll();
         audio.play(Sfx::GameStart);
+        loading.setSkin(Skins::selected());   // the level-3 cutscene wears the skin too
         eatSystem.reset();                    // dots back, score 0
         lives = 3;
         level = 1;
@@ -517,26 +525,78 @@ static int gameMain()
                                     Menus::BtnBindRAUp, Menus::BtnBindRADown, Menus::BtnBindRALeft, Menus::BtnBindRARight,
                                     Menus::BtnBindRPause, Menus::BtnBindRMute};
 
-    // The skin zone's picture: the pac wearing what the arrows point at
-    auto drawSkinPreview = [&](sf::RenderWindow& target) {
-        const Skins::Skin s = Skins::skinAt(skinPreview);
-        const bool cookie = s == Skins::Skin::CookieMan && previewCookie.getSize().x > 0;
-        const sf::Texture* tex = cookie ? &previewCookie : &previewClassic;
-        if (tex->getSize().x == 0) return;
-        const bool locked = !Skins::isUnlocked(s);
-        const sf::Vector2f center =
-            gameMap.getPosition() + sf::Vector2f(63.f, 222.f) * gameMap.getScale();
-        sf::Sprite sp(*tex);
-        sp.setOrigin({tex->getSize().x / 2.f, tex->getSize().y / 2.f});
-        sp.setScale({gameMap.getScale(), gameMap.getScale()});
-        sp.setPosition(center);
-        if (locked) sp.setColor(sf::Color(105, 105, 105));   // greyed until it is earned
-        target.draw(sp);
-        if (!locked)
-            Skins::drawOverlays(target, s, center, sf::Angle::Zero, gameMap.getScale(), true);
+    // ---- the SKIN box on the right of the home page ----
+    auto drawSkinZoneBack = [&](sf::RenderWindow& target) {
+        sf::RectangleShape fill(sf::Vector2f(64.f, 92.f) * gameMap.getScale());
+        fill.setPosition(gameMap.getPosition() + sf::Vector2f(158.f, 80.f) * gameMap.getScale());
+        fill.setFillColor(sf::Color(4, 8, 36, 214));
+        target.draw(fill);
+        sf::RectangleShape border(sf::Vector2f(64.f, 92.f) * gameMap.getScale());
+        border.setPosition(fill.getPosition());
+        border.setFillColor(sf::Color::Transparent);
+        border.setOutlineColor(sf::Color(0, 160, 230));
+        border.setOutlineThickness(gameMap.getScale());
+        target.draw(border);
     };
 
-    auto cycleSkin = [&](int dir) -> Sfx {   // < > in the skin zone: look, then wear
+    // the frame the box shows for a skin: the real movement GIF, mid-chomp;
+    // the cookie skin uses its recolored copy
+    auto zoneTexture = [&](int skinIdx) -> const sf::Texture* {
+        const size_t fc = player.moveFrameCount();
+        if (fc == 0) return nullptr;
+        const size_t f = previewFrame % fc;
+        if (Skins::skinAt(skinIdx) == Skins::Skin::CookieMan)
+            return previewCookieFrames.empty() ? nullptr
+                 : &previewCookieFrames[f % previewCookieFrames.size()];
+        return &player.moveFrame(f);
+    };
+
+    auto drawPacPreview = [&](sf::RenderWindow& target, int skinIdx, sf::Vector2f center) {
+        const sf::Texture* tex = zoneTexture(skinIdx);
+        if (!tex) return;
+        const bool locked = !Skins::isUnlocked(Skins::skinAt(skinIdx));
+        sf::Sprite s(*tex);
+        s.setOrigin({tex->getSize().x / 2.f, tex->getSize().y / 2.f});
+        s.setScale({2.6f * gameMap.getScale(), 2.6f * gameMap.getScale()});
+        s.setPosition(center);
+        if (locked) s.setColor(sf::Color(105, 105, 105));   // greyed until it is earned
+        target.draw(s);
+        if (!locked)
+            Skins::drawOverlays(target, Skins::skinAt(skinIdx), center, sf::Angle::Zero,
+                                2.6f * gameMap.getScale(), true);
+    };
+
+    // The animated preview, clipped to the box while the skins slide over
+    auto drawSkinZonePreview = [&](sf::RenderWindow& target) {
+        sf::View old = target.getView();
+        const sf::Vector2f ts(target.getSize());
+        const sf::FloatRect area(gameMap.getPosition() + sf::Vector2f(157.f, 84.f) * gameMap.getScale(),
+                                 sf::Vector2f(66.f, 56.f) * gameMap.getScale());
+        sf::Vector2f p0(target.mapCoordsToPixel(area.position, old));
+        sf::Vector2f p1(target.mapCoordsToPixel(area.position + area.size, old));
+        sf::View clip(area);
+        clip.setViewport(sf::FloatRect({p0.x / ts.x, p0.y / ts.y},
+                                       {(p1.x - p0.x) / ts.x, (p1.y - p0.y) / ts.y}));
+        target.setView(clip);
+
+        const sf::Vector2f base =
+            gameMap.getPosition() + sf::Vector2f(190.f, 112.f) * gameMap.getScale();
+        const float slideDist = 60.f * gameMap.getScale();
+        if (slideT < 1.f) {                    // the change: one skin out, the next in
+            drawPacPreview(target, slideFrom,
+                           base + sf::Vector2f(-slideDir * slideDist * slideT, 0.f));
+            drawPacPreview(target, skinPreview,
+                           base + sf::Vector2f(slideDir * slideDist * (1.f - slideT), 0.f));
+        } else {
+            drawPacPreview(target, skinPreview, base);
+        }
+        target.setView(old);
+    };
+
+    auto cycleSkin = [&](int dir) -> Sfx {   // < > in the skin box: look, then wear
+        slideFrom = skinPreview;
+        slideDir  = dir;
+        slideT    = 0.f;                     // the preview slides to the next skin
         skinPreview = (skinPreview + dir + Skins::COUNT) % Skins::COUNT;
         const Skins::Skin s = Skins::skinAt(skinPreview);
         Sfx heard = Sfx::Click;
@@ -1463,6 +1523,16 @@ static int gameMain()
         }
         if (gameState == GameState::Title) {
             title.update(dt);
+            // the skin box's GIF keeps chomping and a running slide advances
+            const size_t fc = player.moveFrameCount();
+            if (fc > 0) {
+                previewClock += dt;
+                while (previewClock >= player.moveFrameDelay(previewFrame)) {
+                    previewClock -= player.moveFrameDelay(previewFrame);
+                    previewFrame = (previewFrame + 1) % fc;
+                }
+            }
+            if (slideT < 1.f) slideT = std::min(1.f, slideT + dt / 0.22f);
             if (showWordSlot) {
                 int stoppedBefore = slot.stoppedReels();
                 bool wasFinished = slot.finished();
@@ -1518,7 +1588,7 @@ static int gameMain()
                 else if (showKeyBinds) keyBindsPanel.draw(window);
                 else if (showInfo) infoPanel.draw(window);
                 else if (showAbout) aboutPanel.draw(window);
-                else          { titlePanel.draw(window); drawSkinPreview(window); }
+                else          { drawSkinZoneBack(window); titlePanel.draw(window); drawSkinZonePreview(window); }
                 if (volumeToast > 0.f && !showSettings)   // the settings screen shows the volume on its own slider
                     hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f);
                 hud.setLives(0);                      // no life icons on the home page
