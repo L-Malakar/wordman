@@ -143,13 +143,15 @@ void recolorImage(sf::Image& img, Skin s) {
 }
 
 void drawOverlays(sf::RenderTarget& target, Skin s, sf::Vector2f center,
-                  sf::Angle facing, float scale, bool alive) {
+                  sf::Angle facing, float scale, bool alive, bool mirrored) {
     if (!alive || s == Skin::Classic) return;
 
-    // One transform for everything: sprite pixels -> window pixels, turning
-    // with the pac so the bow stays on top of the head and the eyes face ahead
-    const sf::Transform toWorld = sf::Transform().translate(center)
-                                  .rotate(facing).scale({scale, scale});
+    // One transform for everything: sprite pixels -> window pixels. A mirrored
+    // pac (running left) flips the decorations with him, so they never drift
+    // off the head.
+    const sf::Transform toWorld = mirrored
+        ? sf::Transform().translate(center).scale({-scale, scale})
+        : sf::Transform().translate(center).rotate(facing).scale({scale, scale});
 
     if (s == Skin::MsPack) {
         const Bow bow;
