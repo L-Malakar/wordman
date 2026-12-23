@@ -49,6 +49,11 @@ public:
         return m_move.frames.empty() ? 0.f : m_move.frames[0].getSize().x * m_scale / 2.f;
     }
 
+    // The plain movement GIF, for the menu's animated skin preview
+    size_t moveFrameCount() const { return m_move.frames.size(); }
+    const sf::Texture& moveFrame(size_t i) const { return m_move.frames[i]; }
+    float moveFrameDelay(size_t i) const { return m_move.delays[i]; }
+
     void update(float dt);
     void draw(sf::RenderTarget& target);
 
