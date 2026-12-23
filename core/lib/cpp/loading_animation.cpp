@@ -67,6 +67,28 @@ bool LoadingAnimation::load(const std::string& gameDir) {
     return true;
 }
 
+void LoadingAnimation::setSkin(Skins::Skin skin) {
+    m_skin = skin;
+    // Cookie-Man: one recolored copy of both pac GIFs, made once (the bow and
+    // the eyes of the other skins are drawn live, nothing to prepare here)
+    if (skin != Skins::Skin::CookieMan) return;
+    if (!m_pacLeftSkin.frames.empty() || m_pacLeft.frames.empty()) return;
+
+    auto recolorInto = [](const GifAnimation& src, GifAnimation& dst) {
+        dst.delays = src.delays;
+        for (const sf::Texture& t : src.frames) {
+            sf::Image img = t.copyToImage();
+            Skins::recolorImage(img, Skins::Skin::CookieMan);
+            sf::Texture recolored;
+            if (!recolored.loadFromImage(img)) return false;
+            dst.frames.push_back(std::move(recolored));
+        }
+        return dst.frames.size() == src.frames.size();
+    };
+    if (!recolorInto(m_pacLeft, m_pacLeftSkin))     m_pacLeftSkin.frames.clear();
+    if (!recolorInto(m_pacRight, m_pacRightSkin))   m_pacRightSkin.frames.clear();
+}
+
 bool LoadingAnimation::finished() const {
     return m_time >= kStartGap + kChase1 + kMidGap + kChase2 + kEndGap;
 }
@@ -84,23 +106,40 @@ void LoadingAnimation::draw(sf::RenderTarget& target) {
                                    {(p1.x - p0.x) / ts.x, (p1.y - p0.y) / ts.y}));
     target.setView(clip);
 
-    auto drawSprite = [&](const sf::Texture* tex, float mapX, float size, float rotDeg = 0.f) {
+    // The pac wears the selected skin: the cookie body comes from the
+    // recolored frames, the bow / eyes are drawn on top of the sprite
+    const bool cookie = m_skin == Skins::Skin::CookieMan;
+    const GifAnimation& pacLeft =
+        (cookie && m_pacLeftSkin.frames.size() == m_pacLeft.frames.size()) ? m_pacLeftSkin : m_pacLeft;
+    const GifAnimation& pacRight =
+        (cookie && m_pacRightSkin.frames.size() == m_pacRight.frames.size()) ? m_pacRightSkin : m_pacRight;
+    const bool dress = m_skin != Skins::Skin::Classic;   // he wears the bow / eyes in scene 1
+
+    auto drawSprite = [&](const sf::Texture* tex, float mapX, float size,
+                          float rotDeg = 0.f, bool mirrored = false, bool skinDressed = false) {
         if (!tex) return;
         sf::Sprite s(*tex);
         sf::Vector2u sz = tex->getSize();
         s.setOrigin({sz.x / 2.f, sz.y / 2.f});
-        s.setScale({m_scale * size, m_scale * size});
+        s.setScale({mirrored ? -m_scale * size : m_scale * size, m_scale * size});
         if (rotDeg != 0.f) s.setRotation(sf::degrees(rotDeg));
         s.setPosition(m_origin + sf::Vector2f(mapX, kY) * m_scale);
         target.draw(s);
+        // the decorations are tuned to the 13-pixel movement sprite, so they
+        // ride only on scene 1's pac; scene 2's intermission pac (a different
+        // frame layout) just takes the recolor
+        if (skinDressed)
+            Skins::drawOverlays(target, m_skin, s.getPosition(), sf::Angle::Zero,
+                                m_scale * size, true, mirrored);
     };
 
     float t = m_time - kStartGap;
 
     if (t >= 0.f && t < kChase1) {
-        // 1. Pac-Man runs left, Blinky chases him
+        // 1. Pac-Man runs left, Blinky chases him - mirrored like in the game,
+        //    so the bow stays on top of his head instead of hanging below
         float pacX = 252.f - kSpeed * t;
-        drawSprite(frameAt(m_pacLeft.frames,    m_pacLeft.delays,    m_time), pacX, 1.f, 180.f);
+        drawSprite(frameAt(pacLeft.frames, pacLeft.delays, m_time), pacX, 1.f, 0.f, true, dress);
         drawSprite(frameAt(m_blinkyLeft.frames, m_blinkyLeft.delays, m_time), pacX + kBlinkyBehind, 1.f);
     }
     else if (t >= kChase1 + kMidGap && t < kChase1 + kMidGap + kChase2) {
@@ -111,7 +150,7 @@ void LoadingAnimation::draw(sf::RenderTarget& target) {
         float grow    = 1.f;                                                   // the GIF is already big
 
         drawSprite(frameAt(m_blinkyRight.frightened, m_blinkyRight.delays, m_time), blinkyX, 1.f);
-        drawSprite(frameAt(m_pacRight.frames, m_pacRight.delays, m_time), pacX, grow);
+        drawSprite(frameAt(pacRight.frames, pacRight.delays, m_time), pacX, grow);
     }
 
     drawLoadingUi(target);                 // text, bar and percentage (clipped like the scene)
