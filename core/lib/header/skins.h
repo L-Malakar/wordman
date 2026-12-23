@@ -29,6 +29,12 @@ const char* displayName(Skin s);
 // goal is met, returns it (Skin::None when nothing new was earned)
 Skin        checkProgress(int level, int score);
 
+// ---- the maze wears the skin too ----
+// Wall colors, per skin: Classic keeps the blue that ships in the map file;
+// Ms Pack paints the walls pink, Cookie-Man a cookie gray.
+sf::Color   wallColor(Skin s);                 // the maze walls
+sf::Color   wallFlash(Skin s);                 // the pale color the wall flash switches to
+
 // ---- rendering helpers (shared by the player, the HUD life icons and the
 //      menu preview) ----
 void recolorImage(sf::Image& img, Skin s);    // yellow body -> cookie blue, alpha kept
