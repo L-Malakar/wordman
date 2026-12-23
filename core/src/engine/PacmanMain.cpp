@@ -604,6 +604,7 @@ static int gameMain()
             Skins::select(s);              // equipped + saved for every future run
             player.setSkin(s);
             hud.setSkin(s);
+            loading.setSkin(s);            // the chase scenes wear it immediately
         } else {
             heard = Sfx::Error;            // locked: the low buzz says "not yet"
         }
