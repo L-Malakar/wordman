@@ -21,20 +21,20 @@ void Menus::buildTitle(Panel& p, Skins::Skin skin) {
     p.addIconButton(BtnSettings, Panel::Icon::Gear, {204.f, -16.f}, {24.f, 12.f});   // where the pause button is in the game
     p.addIconButton(BtnAbout,    Panel::Icon::Info, {176.f, -16.f}, {24.f, 12.f});   // the ABOUT page, beside the gear
 
-    // The SKIN zone: arrows look through the skins, the picture between them
-    // shows what you get. An unlocked skin is equipped the moment it shows;
-    // a locked one stays greyed and points at its goal instead.
+    // The SKIN box on the right: the engine plays the movement GIF between the
+    // arrows wearing the skin shown. An unlocked skin is equipped the moment
+    // it shows; a locked one stays greyed and points at its goal instead.
     const bool unlocked = Skins::isUnlocked(skin);
-    p.addText("SKIN", {27.f, 222.f}, kCyan, 6.f, Panel::Align::Right);
-    p.addButton(BtnSkinPrev, "<", {38.f, 222.f}, {16.f, 14.f}, 8.f);
-    p.addButton(BtnSkinNext, ">", {88.f, 222.f}, {16.f, 14.f}, 8.f);
-    p.addText(Skins::displayName(skin), {148.f, 222.f}, unlocked ? kYellow : kLocked, 8.f);
+    p.addText("SKIN", {190.f, 88.f}, kCyan, 6.f);
+    p.addText(Skins::displayName(skin), {190.f, 136.f}, unlocked ? kYellow : kLocked, 6.f);
+    p.addButton(BtnSkinPrev, "<", {172.f, 148.f}, {14.f, 12.f}, 8.f);
+    p.addButton(BtnSkinNext, ">", {208.f, 148.f}, {14.f, 12.f}, 8.f);
     if (unlocked)
-        p.addText("EQUIPPED", {148.f, 236.f}, kCyan, 6.f);
-    else
-        p.addText("REACH LEVEL " + std::to_string(Skins::needLevel(skin))
-                  + " + " + std::to_string(Skins::needScore(skin)) + " PTS",
-                  {148.f, 236.f}, kRed, 6.f);
+        p.addText("EQUIPPED", {190.f, 163.f}, kCyan, 6.f);
+    else {
+        p.addText("LEVEL " + std::to_string(Skins::needLevel(skin)), {190.f, 159.f}, kRed, 6.f);
+        p.addText("+ " + std::to_string(Skins::needScore(skin)) + " PTS", {190.f, 167.f}, kRed, 6.f);
+    }
 }
 
 void Menus::buildHudButtons(Panel& p) {
