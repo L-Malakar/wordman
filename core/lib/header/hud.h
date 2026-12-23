@@ -60,5 +60,7 @@ private:
     std::vector<Popup> m_popups;
     sf::Texture m_lifeTex;
     std::optional<sf::Sprite> m_lifeSprite;
+    sf::Image m_lifeBase;                     // the icon as shipped, before any recolor
+    bool m_hasLifeBase = false;
     Skins::Skin m_skin = Skins::Skin::Classic;
 };
