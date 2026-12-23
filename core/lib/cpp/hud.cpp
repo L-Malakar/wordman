@@ -51,9 +51,14 @@ bool Hud::loadLifeIcon(const std::string& path) {
 void Hud::setSkin(Skins::Skin skin) {
     m_skin = skin;
     if (!m_lifeSprite) return;
-    // The icons come from the shipped yellow image: the cookie skin gets its
-    // own recolored copy (works for the file icon and the GIF-frame fallback)
-    sf::Image img = m_lifeSprite->getTexture().copyToImage();
+    // Every recolor starts from the PRISTINE icon. Working on the current
+    // texture instead would stack the changes: switch to Cookie-Man and back
+    // to Ms. Pack and the icons would stay blue.
+    if (!m_hasLifeBase) {
+        m_lifeBase = m_lifeSprite->getTexture().copyToImage();
+        m_hasLifeBase = true;
+    }
+    sf::Image img = m_lifeBase;
     Skins::recolorImage(img, skin);
     if (m_lifeTex.loadFromImage(img)) m_lifeSprite.emplace(m_lifeTex);
 }
