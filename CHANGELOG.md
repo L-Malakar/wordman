@@ -42,6 +42,9 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   live percentage), starts the installer and closes the game so the files
   can be replaced; LATER stays quiet for this launch. A failed download
   offers TRY AGAIN; a failed check (an offline PC) stays silent. The
+  About page also carries a CHECK FOR UPDATES button: one click re-runs
+  the check on demand and prints the verdict right on the page (latest,
+  new version, or failed). The
   version compare is numeric ("0.1.10" beats "0.1.9"). One new module
   (`update_checker`), one new system link (`winhttp`, ships with Windows —
   still no new DLL in the package).
