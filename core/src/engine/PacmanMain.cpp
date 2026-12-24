@@ -378,7 +378,8 @@ static int gameMain()
     refreshTitle();
     Menus::buildHudButtons(hudPanel);
     Menus::buildInfo(infoPanel);
-    Menus::buildAbout(aboutPanel);   // v0.1.2 fix: the page was never built — it drew empty
+    Menus::buildAbout(aboutPanel, "", UpdateChecker::Idle);   // v0.1.2 fix: the page was never built — it drew empty
+                                                               // (rebuilt with the live updater state whenever it is shown)
 
     SlotMachine slot;
     if (!slot.load("main/assets", "main/Data/word.txt"))
@@ -390,6 +391,7 @@ static int gameMain()
     UpdateChecker& updater = UpdateChecker::get();   // v0.1.5: the game keeps itself current
     bool updateVisible = false;       // the one-click update dialog is on screen
     int  updatePanelState = -1;       // the dialog is rebuilt whenever the state moves
+    int  aboutPanelState = -1;        // the About page is rebuilt when the state moves (its updater line)
     bool quitForUpdate = false;       // the new installer is running: the game exits
 
     auto refreshUpdatePanel = [&]() {          // the dialog's look follows the updater state
@@ -727,6 +729,9 @@ static int gameMain()
                 updater.dismiss();                 // not now - this launch stops asking
                 updateVisible = false;
                 break;
+            case Menus::BtnCheckUpdate:            // the About page: check right now
+                updater.recheck();                 // the page's own line shows the verdict
+                break;
             case Menus::BtnSkinPrev: uiSfx = cycleSkin(-1); break;
             case Menus::BtnSkinNext: uiSfx = cycleSkin(+1); break;
             case Menus::BtnRetry:
@@ -970,6 +975,14 @@ static int gameMain()
             if (updateVisible && key != updatePanelState) {
                 updatePanelState = key;
                 refreshUpdatePanel();          // the texts follow the download progress
+            }
+            {   // the About page's updater line follows the state live (v0.1.5:
+                // its CHECK FOR UPDATES button re-runs the check on demand)
+                const int auKey = showAbout ? int(us) : -1;
+                if (auKey != aboutPanelState) {
+                    aboutPanelState = auKey;
+                    if (showAbout) Menus::buildAbout(aboutPanel, updater.latestVersion(), us);
+                }
             }
         }
 
