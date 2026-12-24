@@ -1,6 +1,7 @@
 #include "update_checker.h"
 #include "version.h"
 
+#include <chrono>
 #include <cstdio>
 #include <vector>
 
@@ -178,8 +179,25 @@ bool UpdateChecker::recheck() {
         if (m_state.compare_exchange_strong(expected, Checking)) break;
     }
     m_dismissed.store(false);             // a manual check always asks again
+    m_checkStart.store(std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count());
     std::thread([this] { checkWorker(); }).detach();
     return true;
+}
+
+// v0.1.5 fix: called every frame by the game. A check that outlives its
+// deadline is declared dead, so the About page can never sit on "CHECKING
+// GITHUB..." forever — some offline machines hang past WinHTTP's own
+// timeouts (proxy auto-detection, DNS quirks), and that read like a frozen
+// screen. The page then shows CHECK FAILED - OFFLINE?; the stuck worker,
+// if it ever does finish, simply overwrites this verdict with the real one.
+void UpdateChecker::expireStaleCheck() {
+    if (m_state.load() != Checking) return;
+    const long long started = m_checkStart.load();
+    if (started == 0) return;
+    const long long now = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    if (now - started > 15000) m_state.store(Failed);
 }
 
 bool UpdateChecker::startDownload() {
