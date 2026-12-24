@@ -22,7 +22,10 @@ void Menus::buildTitle(Panel& p, Skins::Skin skin) {
     p.addIconButton(BtnAbout,    Panel::Icon::Info, {176.f, -16.f}, {24.f, 12.f});   // the ABOUT page, beside the gear
     // The top bar's HIGH SCORE is clickable: it opens every map's best run.
     // The HUD draws after the panels, so its text sits on the button's frame.
-    p.addIconButton(BtnScores, Panel::Icon::None, {105.f, -14.f}, {76.f, 20.f});
+    // The text block spans x 72..152 ("HIGH SCORE" is 10 chars) and y -20..-4
+    // (label row + number row): the frame centers on that block with an even
+    // 4px side and 3px top/bottom padding, so no border ever crosses a letter.
+    p.addIconButton(BtnScores, Panel::Icon::None, {112.f, -12.f}, {88.f, 22.f});
 
     // The SKIN box on the right: the engine plays the movement GIF between the
     // arrows wearing the skin shown. An unlocked skin is equipped the moment
@@ -327,13 +330,16 @@ void Menus::buildScores(Panel& p, int classic, int word, int snake) {
     p.addText("HIGH SCORES", {112.f, 26.f}, kYellow, 16.f);
     p.addText("THE BEST RUN ON EACH MAP", {112.f, 50.f}, kWhite, 6.f);
 
-    p.addText("CLASSIC",      {76.f, 86.f},  kCyan);
-    p.addText(std::to_string(classic), {148.f, 86.f},  kWhite);
-    p.addText("WORD FINDING", {76.f, 116.f}, kCyan);
-    p.addText(std::to_string(word),    {148.f, 116.f}, kWhite);
-    p.addText("PAC-SNAKE",    {76.f, 146.f}, kCyan);
-    p.addText(std::to_string(snake),   {148.f, 146.f}, kWhite);
+    p.addText("CLASSIC",      {64.f, 86.f},  kCyan);
+    p.addText(std::to_string(classic), {138.f, 86.f},  kWhite);
+    p.addIconButton(BtnResetClassic, Panel::Icon::Trash, {186.f, 86.f}, {18.f, 14.f});
+    p.addText("WORD FINDING", {64.f, 116.f}, kCyan);
+    p.addText(std::to_string(word),    {138.f, 116.f}, kWhite);
+    p.addIconButton(BtnResetWord, Panel::Icon::Trash, {186.f, 116.f}, {18.f, 14.f});
+    p.addText("PAC-SNAKE",    {64.f, 146.f}, kCyan);
+    p.addText(std::to_string(snake),   {138.f, 146.f}, kWhite);
+    p.addIconButton(BtnResetSnake, Panel::Icon::Trash, {186.f, 146.f}, {18.f, 14.f});
 
-    p.addText("RESET THEM IN THE SETTINGS", {112.f, 172.f}, kWhite, 6.f);
-    p.addButton(BtnScoresBack, "BACK", {112.f, 210.f}, kBtn, 8.f, Panel::Icon::Back);
+    p.addButton(BtnResetAllScores, "RESET ALL", {64.f, 186.f},  {76.f, 16.f}, 8.f, Panel::Icon::Restart);
+    p.addButton(BtnScoresBack,     "BACK",      {160.f, 186.f}, {76.f, 16.f}, 8.f, Panel::Icon::Back);
 }
