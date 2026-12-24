@@ -20,6 +20,9 @@ void Menus::buildTitle(Panel& p, Skins::Skin skin) {
     p.addButton(BtnQuit,  "QUIT",  {196.f, 256.f}, {52.f, 14.f}, 8.f, Panel::Icon::Power);
     p.addIconButton(BtnSettings, Panel::Icon::Gear, {204.f, -16.f}, {24.f, 12.f});   // where the pause button is in the game
     p.addIconButton(BtnAbout,    Panel::Icon::Info, {176.f, -16.f}, {24.f, 12.f});   // the ABOUT page, beside the gear
+    // The top bar's HIGH SCORE is clickable: it opens every map's best run.
+    // The HUD draws after the panels, so its text sits on the button's frame.
+    p.addIconButton(BtnScores, Panel::Icon::None, {105.f, -14.f}, {76.f, 20.f});
 
     // The SKIN box on the right: the engine plays the movement GIF between the
     // arrows wearing the skin shown. An unlocked skin is equipped the moment
@@ -284,7 +287,7 @@ void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st
     p.addText("DEV: L-MALAKAR",        {112.f, 86.f}, kOrange);
 
     // The updater's verdict, rebuilt live whenever its state moves: the
-    // CHECK FOR UPDATES button answers right here, and a newer release
+    // CHECK UPDATE button answers right here, and a newer release
     // additionally pops the one-click dialog over this page.
     const char* note = "LINKS OPEN IN YOUR BROWSER";   // Idle: nothing checked yet
     sf::Color noteColor = kWhite;
@@ -313,6 +316,24 @@ void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st
     p.addButton(BtnAboutBug,    "REPORT A BUG",      {112.f, 154.f}, kBtn, 8.f, Panel::Icon::Bug);
     p.addButton(BtnAboutFeat,   "NEW FEATURE",       {112.f, 174.f}, kBtn, 8.f, Panel::Icon::Plus);
     p.addButton(BtnAboutDev,    "DEV PROFILE",       {112.f, 194.f}, kBtn, 8.f, Panel::Icon::Person);
-    p.addButton(BtnCheckUpdate, "CHECK FOR UPDATES", {112.f, 214.f}, kBtn, 8.f, Panel::Icon::Download);
+    p.addButton(BtnCheckUpdate, "CHECK UPDATE",    {112.f, 214.f}, kBtn, 8.f, Panel::Icon::Download);
     p.addButton(BtnAboutBack,   "BACK",              {112.f, 234.f}, kBtn, 8.f, Panel::Icon::Back);
+}
+
+void Menus::buildScores(Panel& p, int classic, int word, int snake) {
+    p.clear();
+    p.setDim(235);
+
+    p.addText("HIGH SCORES", {112.f, 26.f}, kYellow, 16.f);
+    p.addText("THE BEST RUN ON EACH MAP", {112.f, 50.f}, kWhite, 6.f);
+
+    p.addText("CLASSIC",      {76.f, 86.f},  kCyan);
+    p.addText(std::to_string(classic), {148.f, 86.f},  kWhite);
+    p.addText("WORD FINDING", {76.f, 116.f}, kCyan);
+    p.addText(std::to_string(word),    {148.f, 116.f}, kWhite);
+    p.addText("PAC-SNAKE",    {76.f, 146.f}, kCyan);
+    p.addText(std::to_string(snake),   {148.f, 146.f}, kWhite);
+
+    p.addText("RESET THEM IN THE SETTINGS", {112.f, 172.f}, kWhite, 6.f);
+    p.addButton(BtnScoresBack, "BACK", {112.f, 210.f}, kBtn, 8.f, Panel::Icon::Back);
 }
