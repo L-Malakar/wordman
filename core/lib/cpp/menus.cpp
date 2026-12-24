@@ -229,6 +229,29 @@ void Menus::buildConfirm(Panel& p, const char* line1, const char* line2) {
     p.addButton(BtnQuitYes,    "YES",    {72.f, 150.f},  {72.f, 18.f}, 8.f, Panel::Icon::Check);
 }
 
+void Menus::buildUpdate(Panel& p, const std::string& ver, UpdateChecker::State st, int progress) {
+    p.clear();
+    p.setDim(240);
+    if (st == UpdateChecker::Downloading) {
+        p.addText("DOWNLOADING", {112.f, 84.f}, kYellow, 16.f);
+        if (progress > 0) p.addText(std::to_string(progress) + "%", {112.f, 104.f}, kCyan, 16.f);
+        else              p.addText("THE NEW INSTALLER", {112.f, 104.f}, kWhite, 8.f);
+        return;                        // nothing clickable: the download is already running
+    }
+    p.addText("UPDATE", {112.f, 64.f}, kYellow, 16.f);
+    if (st == UpdateChecker::Failed) {
+        p.addText("FAILED", {112.f, 84.f}, kYellow, 16.f);
+        p.addText("CHECK YOUR INTERNET", {112.f, 104.f}, kWhite, 8.f);
+        p.addButton(BtnUpdateNow, "TRY AGAIN", {64.f, 150.f}, {84.f, 18.f}, 8.f, Panel::Icon::Download);
+    } else {
+        p.addText("AVAILABLE!", {112.f, 84.f}, kYellow, 16.f);
+        p.addText("VERSION " + ver + " IS OUT", {112.f, 104.f}, kWhite, 8.f);
+        p.addButton(BtnUpdateNow, "UPDATE NOW", {64.f, 150.f}, {84.f, 18.f}, 8.f, Panel::Icon::Download);
+    }
+    // LATER is added first, so the arrow keys land on it first (the safe choice)
+    p.addButton(BtnUpdateLater, "LATER", {160.f, 150.f}, {84.f, 18.f}, 8.f, Panel::Icon::Cross);
+}
+
 void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen, bool scoresCleared, bool canUninstall) {
     p.clear();
     p.setDim(235);
