@@ -357,6 +357,7 @@ static int gameMain()
     float volumeToast = 0.f;          // time left for the little volume box
     bool  showInfo = false;           // the INFO screen is showing
     bool  showAbout = false;          // the ABOUT screen (links) is showing
+    bool  showScores = false;         // the HIGH SCORES page (opened from the top bar)
     bool  showModeSelect = false;     // the SELECT MODE screen is showing
     bool  modeComingSoon = false;     // "COMING SOON!" is showing
     bool  classicRequested = false;   // CLASSIC was chosen
@@ -365,8 +366,8 @@ static int gameMain()
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
         return 1;
-    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel, updatePanel;
-    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel, &updatePanel})
+    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel;
+    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
     int  skinPreview = Skins::index(Skins::selected());   // what the home zone shows right now
     float  previewClock = 0.f;            // the zone's GIF clock (it keeps chomping)
@@ -439,6 +440,12 @@ static int gameMain()
         return wordModeActive ? "main/Data/User_data/highscore_word.txt"
              : snakeModeActive ? "main/Data/User_data/highscore_snake.txt"
                                : "main/Data/User_data/highscore.txt";
+    };
+    auto peekScore = [&](const char* path) {                       // one mode's best, read without
+        hud.loadHighScore(path);                                   // disturbing the HUD's own value
+        const int v = hud.highScore();
+        hud.loadHighScore(highScorePath());
+        return v;
     };
     bool        wantSpin = false;             // show the spin before the next word
     bool        skipSpin = false;             // BACK / Enter / Space / Esc skips the spin
@@ -840,6 +847,13 @@ static int gameMain()
             case Menus::BtnInfo:   showInfo = true;  break;
             case Menus::BtnAbout:  showAbout = true; break;
             case Menus::BtnAboutBack: uiSfx = Sfx::Back; showAbout = false; break;
+            case Menus::BtnScores:                 // the top-bar HIGH SCORE: every map's best run
+                showScores = true;
+                Menus::buildScores(scoresPanel, peekScore("main/Data/User_data/highscore.txt"),
+                                   peekScore("main/Data/User_data/highscore_word.txt"),
+                                   peekScore("main/Data/User_data/highscore_snake.txt"));
+                break;
+            case Menus::BtnScoresBack: uiSfx = Sfx::Back; showScores = false; break;
             case Menus::BtnKeyBinds:
                 showKeyBinds = true;                   // the rebind screen — from settings or mid-game
                 showSettings = false;
@@ -895,6 +909,7 @@ static int gameMain()
         if (showKeyBinds) return &keyBindsPanel;
         if (showSettings) return &settingsPanel;
         if (showAbout) return &aboutPanel;
+        if (showScores) return &scoresPanel;       // the HIGH SCORES page (title only)
         if (paused) return &pausePanel;
         switch (gameState) {
             case GameState::Title:       return showWordSlot ? &slotPanel : (showModeSelect ? &modePanel : (showInfo ? &infoPanel : &titlePanel));
@@ -934,13 +949,13 @@ static int gameMain()
         else if (gameState == GameState::Title && startLock <= 0.f) {
             if (showWordSlot) { if (slot.finished()) onButton(Menus::BtnPlayWord); }
             else if (showModeSelect) classicRequested = true;
-            else if (!showInfo && !showSettings && !showAbout) onButton(Menus::BtnPlay);
+            else if (!showInfo && !showSettings && !showAbout && !showScores) onButton(Menus::BtnPlay);
         }
     };
 
     auto menuBack = [&]() {                  // B: one step back
         const bool menuScreen = showQuitConfirm || showKeyBinds || showSettings ||
-                                showModeSelect || showInfo || showAbout;
+                                showModeSelect || showInfo || showAbout || showScores;
         if (menuScreen) audio.play(Sfx::Back);   // a screen closes: falling tone
         if (showQuitConfirm)      { showQuitConfirm = false; resumeBehindConfirm(); }
         else if (showKeyBinds)    { const bool backToPass = bindsFromPass;
@@ -952,6 +967,7 @@ static int gameMain()
         else if (showModeSelect)  { showModeSelect = false; modeComingSoon = false; }
         else if (showInfo)        showInfo = false;
         else if (showAbout)       showAbout = false;
+        else if (showScores)      showScores = false;
         else if (paused)          setPausedState(false);
         else if (gameState == GameState::WordSpin) skipSpin = true;
         else if (gameState == GameState::Loading || gameState == GameState::Cutscene) skipLoading = true;
@@ -1170,6 +1186,10 @@ static int gameMain()
                     }
                     if (key->code == sf::Keyboard::Key::Escape && showAbout) {
                         showAbout = false;
+                        audio.play(Sfx::Back);
+                    }
+                    if (key->code == sf::Keyboard::Key::Escape && showScores) {
+                        showScores = false;            // Esc leaves the scores page too
                         audio.play(Sfx::Back);
                     }
                     if (key->code == sf::Keyboard::Key::Escape && !escConsumed) {
@@ -1629,7 +1649,7 @@ static int gameMain()
                     Menus::buildWordSlot(slotPanel, true, static_cast<int>(slot.word().size()));
                 }
             }
-            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showWordSlot && !showQuitConfirm && !showSettings && !showKeyBinds && !updateVisible &&
+            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showScores && !showWordSlot && !showQuitConfirm && !showSettings && !showKeyBinds && !updateVisible &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LAlt) &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RAlt)) {
                 showModeSelect = true;                         // choose a mode first
@@ -1675,6 +1695,7 @@ static int gameMain()
                 else if (showKeyBinds) keyBindsPanel.draw(window);
                 else if (showInfo) infoPanel.draw(window);
                 else if (showAbout) aboutPanel.draw(window);
+                else if (showScores) scoresPanel.draw(window);
                 else          { drawSkinZoneBack(window); titlePanel.draw(window); drawSkinZonePreview(window); }
                 if (volumeToast > 0.f && !showSettings)   // the settings screen shows the volume on its own slider
                     hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f);
