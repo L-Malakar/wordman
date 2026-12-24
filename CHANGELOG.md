@@ -77,6 +77,28 @@ audio, and the download grows by roughly the size of the code alone.
   menu from that edge, a direction with no neighbour keeps the highlight
   where it is, and a step that moves the highlight ticks (a no-op stays
   silent). Pause and settings keep Left/Right as the volume keys.
+- **The skin system: three Pac-Man looks, earned and worn.** A skin zone
+  on the title screen cycles Classic, **Ms Pack** and **Cookie-Man** with
+  < > — the preview slides, and an unlocked skin is worn the moment you
+  land on it: the maze runner, the HUD life icons, the menu preview, the
+  loading chase and the maze walls all switch at once. Ms Pack wears a
+  red bow and Cookie-Man googly eyes that look where he faces; both are
+  drawn as shapes over the shipped frames, and the cookie body is the
+  shipped texture recolored pixel by pixel (a plain sprite tint would
+  turn the yellow body green, not blue). Skins are earned in any mode
+  when ONE run reaches the goal line shown under the locked skins:
+  level 3 with 1,500 points for Ms Pack, level 5 with 3,000 for
+  Cookie-Man. The equipped choice and the unlock flags live in
+  `main/Data/User_data/skins.txt` and survive restarts.
+- **The maze dresses with the skin.** The wall color follows the equipped
+  skin — Classic keeps the shipped maze blue (33,33,255), Ms Pack paints
+  the walls pink (252,116,190), Cookie-Man a cookie gray (152,148,140) —
+  and the power-pellet wall flash switches to a pale variant of each.
+  Only the shipped wall-blue pixels are repainted (the pink dots and the
+  ghost-house door keep their color) and collision is untouched (the
+  hitbox reads the original image). The repaint runs at boot, at every
+  run start, and instantly on every skin change in the menu, rebuilding
+  the three maze textures from the stored source image.
 - Gameplay is unchanged for the other two modes: Classic and Word
   Finding play exactly as before (the tail exists only while PAC-SNAKE
   runs).
@@ -117,6 +139,22 @@ same release, before the mode shipped:
   by arrows. Left/Right are now volume keys only when the pause or
   settings panel is the active screen; the dialogs and the KEY BINDS
   screen navigate instead (the gamepad stick follows the same rule).
+- **The equipped skin reset to Classic on every restart.** The
+  `skins.txt` loader read only the first digit of every value as a 0/1
+  flag, so the saved `selected=2` (Cookie-Man) loaded as 0 — Classic —
+  at each boot; Ms Pack (`selected=1`) survived by coincidence, which
+  made the reset look random. Values are now parsed as full integers
+  (malformed lines are skipped), and the save also re-creates the user
+  folder if it was deleted mid-session. Verified by a two-process
+  roundtrip test (`scripts/test_skins_roundtrip.cpp`): pick a skin,
+  restart, the skin comes back.
+- **The maze shrank into the top-left corner.** The wall-color repaint
+  re-created the maze sprites, and a fresh sprite starts at scale 1 and
+  position (0,0) — wiping the fitted scale and position, so after the
+  first repaint the walls were drawn 1:1 in the corner while dots,
+  ghosts and the HUD stayed put. The sprites are now created only on
+  the first build; every later repaint swaps the texture pixels in
+  place and keeps the fitted transform.
 - Small comment cleanups where earlier edits had left two comments on
   one line (no behavior change).
 
