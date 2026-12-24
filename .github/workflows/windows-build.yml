@@ -145,7 +145,7 @@ jobs:
             core/lib/cpp/enemy/*.cpp \
             Wordman/app_res.o \
             -L /ucrt64/lib \
-            -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system -lshell32 \
+            -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system -lshell32 -lwinhttp \
             -o Wordman/Wordman.exe
 
       - name: Bundle assets, Data and ALL runtime DLLs
