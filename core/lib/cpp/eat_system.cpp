@@ -79,6 +79,10 @@ void EatSystem::reset() {
     m_reserved = 0;
     for (Dot& d : m_dots) {
         d.eaten = false;
+        if (d.power && !m_powerOn) {         // Word Finding: the four power pellets
+            d.eaten = true;                  // are gone for good - never drawn, never
+            continue;                        // eaten, never counted, and no frightened
+        }                                    // phase can ever start
         (d.power ? m_powerLeft : m_foodLeft)++;
     }
     m_score = 0;
