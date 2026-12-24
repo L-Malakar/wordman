@@ -5,6 +5,27 @@ All notable changes to Word-Man are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5] — 2026-12-24
+
+One behavior fix: **only one Word-Man window can run at a time.**
+
+### Added
+
+- **Single-instance launch guard.** Launching Word-Man while the game is
+  already open no longer starts a second copy on top of the first — two
+  windows meant two games writing the same save folder, and high scores
+  and settings could be lost. The first launch claims a named Windows mutex;
+  any later launch sees it, shows a friendly note ("Word-Man is
+  already running — check the taskbar for the Word-Man that is already
+  open") and exits before a single asset is loaded. The OS releases the
+  mutex when the game process ends — clean quit, crash or kill — so a
+  game closed from the Task Manager never locks you out of the next
+  launch. The mutex name is deliberately not versioned: two different
+  Word-Man builds cannot run side by side either. No new assets, no new
+  DLLs — one small Windows-only block at the top of `main()` (with the
+  mutex released on every exit path by a tiny RAII holder), compiled out
+  entirely on other platforms.
+
 ## [0.1.4] — 2026-12-21
 
 New game mode: **PAC-SNAKE** — Word-Man and Snake merged into one maze,
