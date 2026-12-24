@@ -388,7 +388,7 @@ static int gameMain()
     slot.setTransform(gameMap.getPosition(), gameMap.getScale());
     bool showWordSlot = false;        // the slot machine screen is showing
     bool showQuitConfirm = false;     // the "Do you want to exit?" screen is showing
-    int  confirmWhat = 0;             // what YES means on the confirm screen: 0 exit, 1 restart, 2 menu, 3 reset scores, 4 uninstall
+    int  confirmWhat = 0;             // what YES means on the confirm screen: 0 exit, 1 restart, 2 menu, 3 reset scores, 4 uninstall, 5 binds, 6-9 score wipes
     UpdateChecker& updater = UpdateChecker::get();   // v0.1.5: the game keeps itself current
     bool updateVisible = false;       // the one-click update dialog is on screen
     int  updatePanelState = -1;       // the dialog is rebuilt whenever the state moves
@@ -446,6 +446,11 @@ static int gameMain()
         const int v = hud.highScore();
         hud.loadHighScore(highScorePath());
         return v;
+    };
+    auto refreshScoresPage = [&]() {         // the HIGH SCORES page: fresh peeks of all three files
+        Menus::buildScores(scoresPanel, peekScore("main/Data/User_data/highscore.txt"),
+                           peekScore("main/Data/User_data/highscore_word.txt"),
+                           peekScore("main/Data/User_data/highscore_snake.txt"));
     };
     bool        wantSpin = false;             // show the spin before the next word
     bool        skipSpin = false;             // BACK / Enter / Space / Esc skips the spin
@@ -835,6 +840,24 @@ static int gameMain()
                     rebindSlot = -1;
                     bindNote.clear();
                     rebuildBinds();                    // showKeyBinds is still on — the binds screen returns
+                } else if (confirmWhat >= 6 && confirmWhat <= 9) {   // confirmed: wipe the chosen map's best (9 = every map)
+                    {
+                        const char* file =
+                            confirmWhat == 6 ? "main/Data/User_data/highscore.txt"
+                          : confirmWhat == 7 ? "main/Data/User_data/highscore_word.txt"
+                          : confirmWhat == 8 ? "main/Data/User_data/highscore_snake.txt" : nullptr;
+                        std::error_code ec;
+                        if (file) std::filesystem::remove(file, ec);
+                        else {
+                            std::filesystem::remove("main/Data/User_data/highscore.txt", ec);
+                            std::filesystem::remove("main/Data/User_data/highscore_word.txt", ec);
+                            std::filesystem::remove("main/Data/User_data/highscore_snake.txt", ec);
+                        }
+                    }
+                    eatSystem.clearScore();            // the last run's points cannot raise it right back
+                    hud.setScore(0);
+                    hud.loadHighScore(highScorePath()); // wiped current map: 00; another map: its own value
+                    refreshScoresPage();               // the open page shows 00 right away
                 } else {
                     window.close();
                 }
@@ -849,11 +872,29 @@ static int gameMain()
             case Menus::BtnAboutBack: uiSfx = Sfx::Back; showAbout = false; break;
             case Menus::BtnScores:                 // the top-bar HIGH SCORE: every map's best run
                 showScores = true;
-                Menus::buildScores(scoresPanel, peekScore("main/Data/User_data/highscore.txt"),
-                                   peekScore("main/Data/User_data/highscore_word.txt"),
-                                   peekScore("main/Data/User_data/highscore_snake.txt"));
+                refreshScoresPage();
                 break;
             case Menus::BtnScoresBack: uiSfx = Sfx::Back; showScores = false; break;
+            case Menus::BtnResetClassic:           // one map's best: ask first, scores never come back
+                showQuitConfirm = true;
+                confirmWhat = 6;
+                Menus::buildConfirm(quitPanel, "RESET CLASSIC", "SCORE?");
+                break;
+            case Menus::BtnResetWord:
+                showQuitConfirm = true;
+                confirmWhat = 7;
+                Menus::buildConfirm(quitPanel, "RESET WORD FINDING", "SCORE?");
+                break;
+            case Menus::BtnResetSnake:
+                showQuitConfirm = true;
+                confirmWhat = 8;
+                Menus::buildConfirm(quitPanel, "RESET PAC-SNAKE", "SCORE?");
+                break;
+            case Menus::BtnResetAllScores:         // the same wipe the Settings screen offers
+                showQuitConfirm = true;
+                confirmWhat = 9;
+                Menus::buildConfirm(quitPanel, "RESET ALL", "SCORES?");
+                break;
             case Menus::BtnKeyBinds:
                 showKeyBinds = true;                   // the rebind screen — from settings or mid-game
                 showSettings = false;
