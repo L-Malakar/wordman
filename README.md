@@ -86,14 +86,18 @@ CI does the same thing in the cloud: the
 [Windows Build workflow](https://github.com/L-Malakar/Wordman/blob/main/.github/workflows/windows-build.yml)
 builds the exe on every push, resolves **every runtime DLL** the game needs,
 verifies the finished package file by file, and attaches the full zip to the
-release when you push a version tag (for example `0.1.5`).
+release when you push a version tag (for example `0.1.5`). The game itself
+checks the same releases on every launch and offers a one-click update
+(v0.1.5): it downloads the new installer, runs it and exits, so the next
+launch is the new version.
 
 # Game modes
 
 - **Classic** — the pure arcade maze: dots, fruit, tunnels and four ghosts
   with their original personalities.
 - **Word Finding** — the slot machine draws a word and hides its letters in
-  the maze instead of some dots; collect them all to win. Its own high score.
+  the maze instead of some dots; collect them all to win, with NO power
+  pellets in the maze — the hard mode. Its own high score.
 - **PAC-SNAKE** *(new in 0.1.4)* — Pac-Man meets Snake: every tile he leaves
   becomes part of a tail that follows his exact path. The tail eats ghosts
   (+200 each, same frightened flow) and kills *you* on touch. It grows
