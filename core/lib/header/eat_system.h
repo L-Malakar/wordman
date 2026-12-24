@@ -33,6 +33,10 @@ public:
 
     void reset();                                      // put every dot back (new level)
 
+    // Word Finding drops the four power pellets entirely: the hard mode has
+    // no frightened escape hatch. Classic and Pac-Snake keep them.
+    void setPowerPellets(bool on) { m_powerOn = on; }
+
     int  getScore()  const { return m_score; }
     void addScore(int points) { m_score += points; }   // e.g. points for eating ghosts
     void clearScore() { m_score = 0; }                 // RESET SCORES: zero the run score too,
@@ -69,6 +73,7 @@ private:
 
     int m_score = 0, m_foodLeft = 0, m_powerLeft = 0;
     int m_reserved = 0;
+    bool m_powerOn = true;             // false: Word Finding, no power pellets
 
     float m_blinkTimer   = 0.f;
     bool  m_powerVisible = true;
