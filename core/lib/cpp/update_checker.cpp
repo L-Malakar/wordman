@@ -34,6 +34,12 @@ bool openGet(HINTERNET& session, HINTERNET& connect, HINTERNET& request,
     session = WinHttpOpen(L"Word-Man-Update-Check", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                           WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!session) return false;
+    // v0.1.5 fix: give up quickly on a dead connection. Without these
+    // timeouts an offline machine held the check open for minutes and the
+    // About page seemed frozen on "CHECKING GITHUB..." — and the manual
+    // button refused to re-run while the stuck check held its state
+    // (resolve, connect, send, receive, in milliseconds).
+    WinHttpSetTimeouts(session, 4000, 4000, 4000, 8000);
     connect = WinHttpConnect(session, host, INTERNET_DEFAULT_HTTPS_PORT, 0);
     if (!connect) return false;
     request = WinHttpOpenRequest(connect, L"GET", path, nullptr,
