@@ -1,5 +1,5 @@
 # Builds Word-Man for Windows (same flags as build.bat) and attaches the exe
-# to a GitHub Release when you push a version tag (for example: 0.1.4 —
+# to a GitHub Release when you push a version tag (for example: 0.1.5 —
 # the tag does not need a "v" prefix, but one is accepted too).
 # Every push to main also produces the zip and the Windows installer
 # as downloadable workflow artifacts.
