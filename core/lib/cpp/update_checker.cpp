@@ -161,9 +161,19 @@ bool UpdateChecker::isNewer(const std::string& remote, const std::string& local)
 }
 
 void UpdateChecker::startCheck() {
-    int expected = Idle;
-    if (!m_state.compare_exchange_strong(expected, Checking)) return;
+    recheck();                            // the launch check and the About page's
+}                                         // manual button share one code path
+
+bool UpdateChecker::recheck() {
+    for (;;) {                            // only from a settled state - never while
+        const int st = m_state.load();    // a check or a download is still running
+        if (st != Idle && st != UpToDate && st != Available && st != Failed) return false;
+        int expected = st;
+        if (m_state.compare_exchange_strong(expected, Checking)) break;
+    }
+    m_dismissed.store(false);             // a manual check always asks again
     std::thread([this] { checkWorker(); }).detach();
+    return true;
 }
 
 bool UpdateChecker::startDownload() {
