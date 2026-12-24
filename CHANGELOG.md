@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.5] — 2026-12-24
 
-One behavior fix: **only one Word-Man window can run at a time.**
+Three changes: **only one Word-Man window at a time**, **Word Finding loses
+its power pellets** (the easy mode becomes the hard mode), and the game now
+**keeps itself current with a one-click updater**.
 
 ### Added
 
@@ -25,6 +27,24 @@ One behavior fix: **only one Word-Man window can run at a time.**
   DLLs — one small Windows-only block at the top of `main()` (with the
   mutex released on every exit path by a tiny RAII holder), compiled out
   entirely on other platforms.
+- **No power pellets in Word Finding.** The four power pellets
+  were what made Word Finding the easy mode: every ghost chase could be
+  ended with one bite. The hard mode has none — the ghosts stay dangerous
+  from the first dot to the last, no frightened phase can ever start, and
+  the level clears on the food dots and word letters alone. Classic and
+  PAC-SNAKE keep their pellets; nothing else in the mode changes — same
+  words, same slot machine, same scoring. (`EatSystem::setPowerPellets`,
+  wired from the mode pick and applied at every maze reset.)
+- **Auto-update with one click.** On every launch a background thread
+  (WinHTTP, never blocking a frame) asks GitHub whether a release newer
+  than this build exists. If it does, a dialog offers the update: UPDATE
+  NOW downloads the new `Wordman_v<version>-setup.exe` to %TEMP% (with a
+  live percentage), starts the installer and closes the game so the files
+  can be replaced; LATER stays quiet for this launch. A failed download
+  offers TRY AGAIN; a failed check (an offline PC) stays silent. The
+  version compare is numeric ("0.1.10" beats "0.1.9"). One new module
+  (`update_checker`), one new system link (`winhttp`, ships with Windows —
+  still no new DLL in the package).
 
 ## [0.1.4] — 2026-12-21
 
