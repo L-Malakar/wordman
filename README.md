@@ -89,7 +89,7 @@ verifies the finished package file by file, and attaches the full zip to the
 release when you push a version tag (for example `0.1.5`). The game itself
 checks the same releases on every launch and offers a one-click update
 (v0.1.5): it downloads the new installer, runs it and exits, so the next
-launch is the new version. A CHECK FOR UPDATES button on the About page
+launch is the new version. A CHECK UPDATE button on the About page
 re-runs the check on demand and shows the verdict right there.
 
 # Game modes
