@@ -45,7 +45,9 @@ bool openGet(HINTERNET& session, HINTERNET& connect, HINTERNET& request,
                 SECURITY_FLAG_IGNORE_CERT_WRONG_USAGE;
     WinHttpSetOption(request, WINHTTP_OPTION_SECURITY_FLAGS, &sec, sizeof(sec));
     const wchar_t* headers = L"User-Agent: Word-Man-Update-Check\r\nAccept: */*\r\n";
-    return WinHttpSendRequest(request, headers, DWORD(-1), WINHTTP_NO_REQUEST_DATA, 0, 0, nullptr) &&
+    // The last argument is a DWORD_PTR context, not a pointer: MinGW's
+    // winhttp.h rejects nullptr there (real CI failure), so it stays 0.
+    return WinHttpSendRequest(request, headers, DWORD(-1), WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
            WinHttpReceiveResponse(request, nullptr);
 }
 
