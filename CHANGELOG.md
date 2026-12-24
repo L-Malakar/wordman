@@ -35,6 +35,13 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   PAC-SNAKE keep their pellets; nothing else in the mode changes — same
   words, same slot machine, same scoring. (`EatSystem::setPowerPellets`,
   wired from the mode pick and applied at every maze reset.)
+- **High scores page with per-map resets.** The HIGH SCORE in the top
+  bar of the title screen is a button now: clicking it opens a page
+  showing the best run on each of the three maps side by side (Classic,
+  Word Finding, PAC-SNAKE). Every row carries a small trash icon that
+  wipes that map's best — a confirm asks first, scores never come back —
+  and a RESET ALL button clears all three at once, the same wipe the
+  Settings screen has always offered.
 - **Auto-update with one click.** On every launch a background thread
   (WinHTTP, never blocking a frame) asks GitHub whether a release newer
   than this build exists. If it does, a dialog offers the update: UPDATE
