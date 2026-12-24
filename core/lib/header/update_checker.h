@@ -17,8 +17,11 @@ public:
     static UpdateChecker& get();          // one shared instance for the process
 
     void startCheck();                    // once per launch, right after the window opens
-    bool recheck();                       // the About page's CHECK FOR UPDATES button:
+    bool recheck();                       // the About page's CHECK UPDATE button:
                                           // false when a check/download is already running
+    void expireStaleCheck();              // every frame: a check that outlives its deadline is
+                                          // declared dead, so the page can never sit on
+                                          // "CHECKING GITHUB..." forever on an offline PC
     bool startDownload();                 // the UPDATE NOW button: download, run, quit
     void dismiss();                       // LATER: this launch stops asking
     bool dismissed() const;
@@ -38,6 +41,7 @@ private:
     std::atomic<int>  m_state{Idle};
     std::atomic<int>  m_progress{0};
     std::atomic<bool> m_dismissed{false};
+    std::atomic<long long> m_checkStart{0};   // when the running check began (steady ms)
     mutable std::mutex m_mtx;             // guards the three strings below
     std::string m_latest;                 // the remote version tag
     std::string m_url;                    // the installer's download URL
