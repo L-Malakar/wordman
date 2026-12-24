@@ -39,7 +39,7 @@ set "INCLUDES=-I core/lib/header -I core/src -I core/src/engine -I %MSYS2_ROOT%/
 set "SOURCES=core/lib/cpp/*.cpp','core/lib/cpp/enemy/*.cpp"
 
 :: D) Libraries (-L / -l)
-set "LIBS=-L %MSYS2_ROOT%/ucrt64/lib -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system -lopengl32 -lwinmm -lgdi32 -lfreetype -lshell32"
+set "LIBS=-L %MSYS2_ROOT%/ucrt64/lib -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system -lopengl32 -lwinmm -lgdi32 -lfreetype -lshell32 -lwinhttp"
 
 :: Hide the console window (the game is built as a Windows GUI program).
 :: Set SHOW_CONSOLE=1 to see the game's error messages while debugging.
