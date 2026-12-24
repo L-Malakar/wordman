@@ -2,10 +2,11 @@
 #include "ui_panel.h"
 #include "key_binds.h"
 #include "skins.h"
+#include "update_checker.h"
 
 // What each screen looks like. The ids are what Panel::mousePressed returns.
 namespace Menus {
-enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall, BtnKeyBinds, BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight, BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight, BtnBindPause, BtnBindMute, BtnBindsReset, BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight, BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight, BtnBindRPause, BtnBindRMute, BtnSnakeMode, BtnSkinPrev, BtnSkinNext };
+enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall, BtnKeyBinds, BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight, BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight, BtnBindPause, BtnBindMute, BtnBindsReset, BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight, BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight, BtnBindRPause, BtnBindRMute, BtnSnakeMode, BtnSkinPrev, BtnSkinNext, BtnUpdateNow, BtnUpdateLater };
 
 void buildTitle(Panel& p, Skins::Skin skin);                // PLAY / INFO / QUIT + the skin zone
 void buildHudButtons(Panel& p);                              // the little pause button while playing
@@ -20,6 +21,7 @@ void buildSettings(Panel& p, float volume01, bool muted, bool fullscreen = false
 void buildKeyBinds(Panel& p, const KeyBinds& binds, int rebindSlot, const std::string& note = "");   // rebind the keyboard actions (rebindSlot = waiting for a key; note = red warning line)
 void buildUninstallWarning(Panel& p);                        // shown before the uninstall Yes/No question
 void buildConfirm(Panel& p, const char* line1, const char* line2);   // Yes/No screen (exit, restart, menu, reset scores, uninstall)
+void buildUpdate(Panel& p, const std::string& ver, UpdateChecker::State st, int progress);   // update dialog: one click to the new release
 void buildInfo(Panel& p);                                    // controls and credits
 void buildAbout(Panel& p);                                   // links: source code, bugs, features, dev profile
 }
