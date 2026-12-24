@@ -273,7 +273,7 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
     p.addButton(BtnBack, "BACK", {112.f, 220.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
-void Menus::buildAbout(Panel& p) {
+void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st) {
     p.clear();
     p.setDim(235);
 
@@ -282,12 +282,37 @@ void Menus::buildAbout(Panel& p) {
     p.addText("FAN-MADE PAC-MAN STYLE", {112.f, 56.f}, kWhite);
     p.addText("WORD FINDING GAME",     {112.f, 68.f}, kWhite);
     p.addText("DEV: L-MALAKAR",        {112.f, 86.f}, kOrange);
-    p.addText("A LINK OPENS IN YOUR BROWSER", {112.f, 100.f}, kWhite, 6.f);
 
-    p.addButton(BtnAboutSrc,  "SOURCE CODE",  {112.f, 116.f}, kBtn, 8.f, Panel::Icon::Code);
-    p.addButton(BtnAboutZip,  "SOURCE ZIP",   {112.f, 138.f}, kBtn, 8.f, Panel::Icon::Download);
-    p.addButton(BtnAboutBug,  "REPORT A BUG", {112.f, 160.f}, kBtn, 8.f, Panel::Icon::Bug);
-    p.addButton(BtnAboutFeat, "NEW FEATURE",  {112.f, 182.f}, kBtn, 8.f, Panel::Icon::Plus);
-    p.addButton(BtnAboutDev,  "DEV PROFILE",  {112.f, 204.f}, kBtn, 8.f, Panel::Icon::Person);
-    p.addButton(BtnAboutBack, "BACK",         {112.f, 226.f}, kBtn, 8.f, Panel::Icon::Back);
+    // The updater's verdict, rebuilt live whenever its state moves: the
+    // CHECK FOR UPDATES button answers right here, and a newer release
+    // additionally pops the one-click dialog over this page.
+    const char* note = "LINKS OPEN IN YOUR BROWSER";   // Idle: nothing checked yet
+    sf::Color noteColor = kWhite;
+    std::string versioned;
+    switch (st) {
+        case UpdateChecker::Checking:
+            note = "CHECKING GITHUB..."; noteColor = kWhite; break;
+        case UpdateChecker::UpToDate:
+            versioned = std::string("V") + WORDMAN_VERSION + " IS THE LATEST";
+            note = versioned.c_str(); noteColor = kCyan; break;
+        case UpdateChecker::Available:
+            versioned = "V" + ver + " IS OUT!";
+            note = versioned.c_str(); noteColor = kYellow; break;
+        case UpdateChecker::Downloading:
+            note = "DOWNLOADING UPDATE..."; noteColor = kYellow; break;
+        case UpdateChecker::Ready:
+            note = "INSTALLING THE UPDATE..."; noteColor = kYellow; break;
+        case UpdateChecker::Failed:
+            note = "CHECK FAILED - OFFLINE?"; noteColor = kRed; break;
+        default: break;
+    }
+    p.addText(note, {112.f, 100.f}, noteColor, 8.f);
+
+    p.addButton(BtnAboutSrc,    "SOURCE CODE",       {112.f, 114.f}, kBtn, 8.f, Panel::Icon::Code);
+    p.addButton(BtnAboutZip,    "SOURCE ZIP",        {112.f, 134.f}, kBtn, 8.f, Panel::Icon::Download);
+    p.addButton(BtnAboutBug,    "REPORT A BUG",      {112.f, 154.f}, kBtn, 8.f, Panel::Icon::Bug);
+    p.addButton(BtnAboutFeat,   "NEW FEATURE",       {112.f, 174.f}, kBtn, 8.f, Panel::Icon::Plus);
+    p.addButton(BtnAboutDev,    "DEV PROFILE",       {112.f, 194.f}, kBtn, 8.f, Panel::Icon::Person);
+    p.addButton(BtnCheckUpdate, "CHECK FOR UPDATES", {112.f, 214.f}, kBtn, 8.f, Panel::Icon::Download);
+    p.addButton(BtnAboutBack,   "BACK",              {112.f, 234.f}, kBtn, 8.f, Panel::Icon::Back);
 }
