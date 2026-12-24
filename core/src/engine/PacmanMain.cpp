@@ -985,7 +985,9 @@ static int gameMain()
         if (gameState == GameState::Loading || gameState == GameState::Cutscene) skipLoading = true;
         else if (gameState == GameState::WordSpin) skipSpin = true;
         else if (paused) setPausedState(false);
-        else if (gameState == GameState::DeathScreen) startNewGame();
+        else if (gameState == GameState::DeathScreen) {   // v0.1.5 fix: ENTER retry rolls the word slot, like RETRY
+            wantSpin = wordModeActive; wordRoundNeeded = true; startNewGame();
+        }
         else if (gameState == GameState::LevelClear && passVisible) nextLevelRequested = true;
         else if (gameState == GameState::Title && startLock <= 0.f) {
             if (showWordSlot) { if (slot.finished()) onButton(Menus::BtnPlayWord); }
@@ -1241,7 +1243,9 @@ static int gameMain()
                 if (key->code == sf::Keyboard::Key::Enter && !key->alt && !enterConsumed &&
                     !showQuitConfirm && !showKeyBinds) {     // Enter = the main button (never behind the binds screen)
                     if (paused) setPausedState(false);
-                    else if (gameState == GameState::DeathScreen) startNewGame();
+                    else if (gameState == GameState::DeathScreen) {   // ENTER / gamepad A retry: roll the word slot too
+                        wantSpin = wordModeActive; wordRoundNeeded = true; startNewGame();
+                    }
                     else if (gameState == GameState::LevelClear && passVisible) nextLevelRequested = true;
                 }
             }
