@@ -96,11 +96,36 @@ static std::wstring exeFolder()
 }
 #endif
 
+#ifdef _WIN32
+// One game at a time. The first launch creates a named mutex; any later
+// launch sees ERROR_ALREADY_EXISTS, tells the player and exits before a
+// single asset is loaded. The OS releases the mutex when this process
+// ends - clean quit, crash or kill - so the next launch always works.
+// The name is deliberately not versioned: two different Word-Man builds
+// must not run side by side either (one game, one save folder).
+struct SingleInstance {
+    HANDLE mutex = nullptr;
+    bool acquire() {
+        mutex = CreateMutexW(nullptr, TRUE, L"WordMan_OnlyOneGame_Mutex");
+        return mutex != nullptr && GetLastError() != ERROR_ALREADY_EXISTS;
+    }
+    ~SingleInstance() { if (mutex) CloseHandle(mutex); }
+};
+#endif
+
 static int gameMain();
 
 int main()
 {
 #ifdef _WIN32
+    SingleInstance instance;                 // released when main exits, by any path
+    if (!instance.acquire()) {               // a second launch: one game at a time
+        MessageBoxW(nullptr,
+                    L"Word-Man is already running.\n\nOnly one game window can play at "
+                    L"a time - check the taskbar for the Word-Man that is already open.",
+                    L"Word-Man", MB_OK | MB_ICONINFORMATION);
+        return 0;
+    }
     {   // Work from THIS exe's folder, no matter how the game was started:
         // double click, a shortcut with a different "Start in", a terminal.
         // Without this, an exe launched from elsewhere sees no assets at all.
