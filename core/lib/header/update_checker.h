@@ -17,6 +17,8 @@ public:
     static UpdateChecker& get();          // one shared instance for the process
 
     void startCheck();                    // once per launch, right after the window opens
+    bool recheck();                       // the About page's CHECK FOR UPDATES button:
+                                          // false when a check/download is already running
     bool startDownload();                 // the UPDATE NOW button: download, run, quit
     void dismiss();                       // LATER: this launch stops asking
     bool dismissed() const;
