@@ -340,6 +340,9 @@ void Menus::buildScores(Panel& p, int classic, int word, int snake) {
     p.addText(std::to_string(snake),   {138.f, 146.f}, kWhite);
     p.addIconButton(BtnResetSnake, Panel::Icon::Trash, {186.f, 146.f}, {18.f, 14.f});
 
-    p.addButton(BtnResetAllScores, "RESET ALL", {64.f, 186.f},  {76.f, 16.f}, 8.f, Panel::Icon::Restart);
-    p.addButton(BtnScoresBack,     "BACK",      {160.f, 186.f}, {76.f, 16.f}, 8.f, Panel::Icon::Back);
+    // Full-width stack: "RESET ALL" is 9 chars + icon — too wide for the
+    // half-width pair, its centered label ran into the glyph. The About
+    // page's full-width rows fit icon and text side by side.
+    p.addButton(BtnResetAllScores, "RESET ALL", {112.f, 180.f}, kBtn, 8.f, Panel::Icon::Restart);
+    p.addButton(BtnScoresBack,     "BACK",      {112.f, 208.f}, kBtn, 8.f, Panel::Icon::Back);
 }
