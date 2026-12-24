@@ -1022,6 +1022,7 @@ static int gameMain()
         float realDt = dt;
 
         {   // v0.1.5: the background update check reports in (never blocks a frame)
+            updater.expireStaleCheck();            // an offline check cannot hang on CHECKING forever
             const UpdateChecker::State us = updater.state();
             if (us == UpdateChecker::Ready && !quitForUpdate) {
                 quitForUpdate = true;          // the new installer is on screen: leave the game
