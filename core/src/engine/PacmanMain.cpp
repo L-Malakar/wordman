@@ -24,6 +24,7 @@
 #include "word_mode.h"
 #include "snake_mode.h"
 #include "motion.h"
+#include "update_checker.h"
 #include <iostream>
 #include <sstream>
 #include <cstdlib>
@@ -228,6 +229,7 @@ static int gameMain()
     const std::string windowTitle = std::string("Word-Man v") + WORDMAN_VERSION;
     sf::RenderWindow window(sf::VideoMode({800, 600}), windowTitle);
     window.setFramerateLimit(60);
+    UpdateChecker::get().startCheck();    // v0.1.5: is a newer release out? (background, never blocks)
 
     sf::Image icon;
     if (icon.loadFromFile("main/assets/graphic/game/logo.png"))
@@ -363,8 +365,8 @@ static int gameMain()
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
         return 1;
-    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel;
-    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel})
+    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel, updatePanel;
+    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel, &updatePanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
     int  skinPreview = Skins::index(Skins::selected());   // what the home zone shows right now
     float  previewClock = 0.f;            // the zone's GIF clock (it keeps chomping)
@@ -385,6 +387,15 @@ static int gameMain()
     bool showWordSlot = false;        // the slot machine screen is showing
     bool showQuitConfirm = false;     // the "Do you want to exit?" screen is showing
     int  confirmWhat = 0;             // what YES means on the confirm screen: 0 exit, 1 restart, 2 menu, 3 reset scores, 4 uninstall
+    UpdateChecker& updater = UpdateChecker::get();   // v0.1.5: the game keeps itself current
+    bool updateVisible = false;       // the one-click update dialog is on screen
+    int  updatePanelState = -1;       // the dialog is rebuilt whenever the state moves
+    bool quitForUpdate = false;       // the new installer is running: the game exits
+
+    auto refreshUpdatePanel = [&]() {          // the dialog's look follows the updater state
+        Menus::buildUpdate(updatePanel, updater.latestVersion(),
+                           updater.state(), updater.progress());
+    };
     bool confirmPausedGame = false;   // the confirm froze a RUNNING game: CANCEL resumes it, the YES paths un-freeze too
     bool showSettings = false;        // the settings screen (home page) is showing
     bool scoresCleared = false;       // "SCORES RESET" is showing on the settings screen
@@ -477,6 +488,7 @@ static int gameMain()
         loading.setSkin(Skins::selected());   // the level-3 cutscene wears the skin too
         gameMap.setWallColor(Skins::wallColor(Skins::selected()),   // and the maze wears it
                              Skins::wallFlash(Skins::selected()));
+        eatSystem.setPowerPellets(!wordModeActive);   // Word Finding: no power-ups, the hard mode
         eatSystem.reset();                    // dots back, score 0
         lives = 3;
         level = 1;
@@ -703,6 +715,18 @@ static int gameMain()
             case Menus::BtnSnakeMode:
                 snakeRequested = true;
                 break;
+            case Menus::BtnUpdateNow: {            // one click: download, run the installer, quit
+                const UpdateChecker::State us = updater.state();
+                if (us == UpdateChecker::Available || us == UpdateChecker::Failed) {
+                    updater.startDownload();
+                    updatePanelState = -1;         // the dialog follows into DOWNLOADING
+                }
+                break;
+            }
+            case Menus::BtnUpdateLater:
+                updater.dismiss();                 // not now - this launch stops asking
+                updateVisible = false;
+                break;
             case Menus::BtnSkinPrev: uiSfx = cycleSkin(-1); break;
             case Menus::BtnSkinNext: uiSfx = cycleSkin(+1); break;
             case Menus::BtnRetry:
@@ -861,6 +885,7 @@ static int gameMain()
 
     // The screen that receives mouse clicks right now
     auto activePanel = [&]() -> Panel* {
+        if (updateVisible) return &updatePanel;    // the update dialog is modal
         if (showQuitConfirm) return &quitPanel;
         if (showKeyBinds) return &keyBindsPanel;
         if (showSettings) return &settingsPanel;
@@ -931,6 +956,22 @@ static int gameMain()
     {
         float dt = std::min(clock.restart().asSeconds(), 0.05f);
         float realDt = dt;
+
+        {   // v0.1.5: the background update check reports in (never blocks a frame)
+            const UpdateChecker::State us = updater.state();
+            if (us == UpdateChecker::Ready && !quitForUpdate) {
+                quitForUpdate = true;          // the new installer is on screen: leave the game
+                window.close();
+            }
+            updateVisible = !updater.dismissed() &&
+                            (us == UpdateChecker::Available || us == UpdateChecker::Downloading ||
+                             us == UpdateChecker::Failed);
+            const int key = int(us) * 1000 + updater.progress();
+            if (updateVisible && key != updatePanelState) {
+                updatePanelState = key;
+                refreshUpdatePanel();          // the texts follow the download progress
+            }
+        }
 
         // When the screen on display changes, start with no button highlighted
         {
@@ -1189,7 +1230,7 @@ static int gameMain()
                     audio.saveSettings();                 // save once, when the slider is let go
                 settingsPanel.mouseReleased();
                 titlePanel.mouseReleased(); hudPanel.mouseReleased(); pausePanel.mouseReleased();
-                deathPanel.mouseReleased(); passPanel.mouseReleased();
+                deathPanel.mouseReleased(); passPanel.mouseReleased(); updatePanel.mouseReleased();
             }
 
             if (const auto* resized = event->getIf<sf::Event::Resized>())
@@ -1575,7 +1616,7 @@ static int gameMain()
                     Menus::buildWordSlot(slotPanel, true, static_cast<int>(slot.word().size()));
                 }
             }
-            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showWordSlot && !showQuitConfirm && !showSettings && !showKeyBinds &&
+            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showWordSlot && !showQuitConfirm && !showSettings && !showKeyBinds && !updateVisible &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LAlt) &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RAlt)) {
                 showModeSelect = true;                         // choose a mode first
@@ -1586,6 +1627,7 @@ static int gameMain()
             if (classicRequested || wordModeRequested || snakeRequested) {
                 wordModeActive = wordModeRequested;     // pick the mode
                 snakeModeActive = snakeRequested;
+                eatSystem.setPowerPellets(!wordModeActive);   // Word Finding plays without power-ups
                 hud.setHighScore(0); hud.loadHighScore(highScorePath());
             }
             if ((classicRequested || wordModeRequested || snakeRequested) &&
@@ -1650,6 +1692,7 @@ static int gameMain()
         else if (gameState == GameState::LevelClear && passVisible) passPanel.draw(window);
         if (showKeyBinds) keyBindsPanel.draw(window);          // opened from the pass menu, over the level screen
         if (showQuitConfirm) quitPanel.draw(window);
+        if (updateVisible) updatePanel.draw(window);           // the update dialog sits on top of everything
         if (wordModeActive) wordMode.drawWordBar(window);
         if (volumeToast > 0.f && !paused && !showSettings && !showKeyBinds)
             hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f);
