@@ -44,9 +44,12 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   Settings screen has always offered.
 - **Round of small fixes.** An offline machine settles the update check
   in seconds now (WinHTTP timeouts instead of hanging on "CHECKING
-  GITHUB..."); dying in Word Finding and restarting with the ENTER key
-  rolls the word slot again, like the RETRY button does; and the
-  high-scores page's RESET ALL label no longer runs into its icon.
+  GITHUB..."), and if the network stack still stalls the game itself
+  declares the check dead after 15 seconds — the About page always lands
+  on "CHECK FAILED - OFFLINE?" instead of what looks like a frozen
+  screen. Dying in Word Finding and restarting with the ENTER key rolls
+  the word slot again, like the RETRY button does; and the high-scores
+  page's RESET ALL label no longer runs into its icon.
 - **Auto-update with one click.** On every launch a background thread
   (WinHTTP, never blocking a frame) asks GitHub whether a release newer
   than this build exists. If it does, a dialog offers the update: UPDATE
