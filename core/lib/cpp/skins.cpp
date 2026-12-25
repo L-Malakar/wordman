@@ -1,5 +1,6 @@
 #include "skins.h"
 
+#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <fstream>
@@ -7,11 +8,6 @@
 
 namespace {
 const char* kSavePath = "main/Data/User_data/skins.txt";
-
-// Unlock goals: the level AND the score, reached in the same run.
-// Classic needs no goal; the numbers here feed the zone's "REACH ..." line.
-constexpr int kMsPackLevel = 3,   kMsPackScore = 1500;
-constexpr int kCookieLevel = 5,   kCookieScore = 3000;
 
 // The shipped Pac-Man body is exactly this yellow (the GIF and the life icon);
 // anything close to it becomes the cookie body color. A sprite tint cannot do
@@ -39,8 +35,10 @@ struct Eyes {  // Cookie-Man's googly eyes, looking the way he faces
     float pupilRadius = 0.75f;
 };
 
-std::array<bool, Skins::COUNT> s_unlocked = {true, false, false};
+std::array<bool, Skins::COUNT> s_unlocked = {true, false, false, false};
 Skins::Skin s_selected = Skins::Skin::Classic;
+int s_msClean = 0;                     // best levels cleared in one run, no death (0..3)
+int s_ghosts  = 0;                     // ghosts eaten in total, over every run
 
 void save() {
     // The folder is made at startup, but make it here too: a save must never
@@ -54,7 +52,28 @@ void save() {
     }
     f << "selected=" << Skins::index(s_selected) << "\n"
       << "mspack="   << (s_unlocked[Skins::index(Skins::Skin::MsPack)]    ? 1 : 0) << "\n"
-      << "cookie="   << (s_unlocked[Skins::index(Skins::Skin::CookieMan)] ? 1 : 0) << "\n";
+      << "cookie="   << (s_unlocked[Skins::index(Skins::Skin::CookieMan)] ? 1 : 0) << "\n"
+      << "msclean="  << s_msClean << "\n"
+      << "ghosts="   << s_ghosts  << "\n";
+}
+
+// Grants a skin the moment its mission is met (and saves). Returns the skin
+// that was unlocked, or Skin::None. ComingSoon is never granted: its slot is
+// a tease, not a mission.
+Skins::Skin checkUnlocks() {
+    if (!s_unlocked[Skins::index(Skins::Skin::MsPack)] &&
+        s_msClean >= Skins::MS_CLEAN_TARGET) {
+        s_unlocked[Skins::index(Skins::Skin::MsPack)] = true;
+        save();
+        return Skins::Skin::MsPack;
+    }
+    if (!s_unlocked[Skins::index(Skins::Skin::CookieMan)] &&
+        s_ghosts >= Skins::GHOSTS_TARGET) {
+        s_unlocked[Skins::index(Skins::Skin::CookieMan)] = true;
+        save();
+        return Skins::Skin::CookieMan;
+    }
+    return Skins::Skin::None;
 }
 }
 
@@ -80,13 +99,16 @@ void load() {
         if      (key == "mspack")   s_unlocked[index(Skin::MsPack)]    = value != 0;
         else if (key == "cookie")   s_unlocked[index(Skin::CookieMan)] = value != 0;
         else if (key == "selected") s_selected = skinAt(value);
+        else if (key == "msclean")  s_msClean = std::clamp(value, 0, MS_CLEAN_TARGET);
+        else if (key == "ghosts")   s_ghosts  = std::max(value, 0);
     }
     if (!s_unlocked[index(s_selected)]) s_selected = Skin::Classic;   // never wear a locked skin
-}
+    checkUnlocks();                        // progress is the truth: a save that met a
+}                                          // mission always re-earns its skin here
 
 bool isUnlocked(Skin s) {
     const int i = index(s);
-    return i >= 0 && s_unlocked[i];
+    return i >= 0 && i < COUNT && s_unlocked[i];
 }
 
 Skin selected() { return s_selected; }
@@ -106,40 +128,35 @@ Skin skinAt(int i) {
 
 int index(Skin s) { return static_cast<int>(s); }
 
-int needLevel(Skin s) {
-    switch (s) {
-        case Skin::MsPack:    return kMsPackLevel;
-        case Skin::CookieMan: return kCookieLevel;
-        default:              return 0;
-    }
-}
-
-int needScore(Skin s) {
-    switch (s) {
-        case Skin::MsPack:    return kMsPackScore;
-        case Skin::CookieMan: return kCookieScore;
-        default:              return 0;
-    }
-}
-
 const char* displayName(Skin s) {
     switch (s) {
         case Skin::MsPack:    return "MS. PACK";
         case Skin::CookieMan: return "COOKIE-MAN";
+        case Skin::ComingSoon: return "COMING SOON";
         default:              return "PAC-MAN";
     }
 }
 
-Skin checkProgress(int level, int score) {
-    const Skin order[2] = {Skin::MsPack, Skin::CookieMan};   // cheaper goal first
-    for (const Skin s : order) {
-        if (!s_unlocked[index(s)] && level >= needLevel(s) && score >= needScore(s)) {
-            s_unlocked[index(s)] = true;
-            save();
-            return s;
-        }
+int msCleanBest() { return s_msClean; }
+int ghostsTotal() { return s_ghosts; }
+
+Skin noteLevelCleared(int levelJustCleared, int deathsThisRun) {
+    // The MS. PACK mission: levels 1-3 of one run, not a single death. Any
+    // death resets the attempt; the best attempt is what the info page shows.
+    const int streak = (deathsThisRun <= 0)
+        ? std::min(std::max(levelJustCleared, 0), MS_CLEAN_TARGET) : 0;
+    if (streak > s_msClean) {
+        s_msClean = streak;
+        save();
     }
-    return Skin::None;
+    return checkUnlocks();
+}
+
+Skin noteGhostsEaten(int n) {
+    if (n <= 0) return Skin::None;
+    s_ghosts += n;                         // the COOKIE-MAN mission: a lifetime total
+    save();
+    return checkUnlocks();
 }
 
 void recolorImage(sf::Image& img, Skin s) {
