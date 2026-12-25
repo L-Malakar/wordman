@@ -50,6 +50,14 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   screen. Dying in Word Finding and restarting with the ENTER key rolls
   the word slot again, like the RETRY button does; and the high-scores
   page's RESET ALL label no longer runs into its icon.
+- **Skin missions.** The skins are earned by missions now instead of the
+  easy level+score goals: MS. PACK wants levels 1-3 of one run without a
+  single death (best attempt kept, shown as N/3), and COOKIE-MAN wants 20
+  ghosts eaten in total across all modes (N/20). A locked skin's box
+  carries a small (i) in its corner that opens the mission page with the
+  live progress, and a fourth slot teases a COMING SOON skin. The About
+  page's browser links go dull and unclickable when the update check
+  reports the machine offline.
 - **Auto-update with one click.** On every launch a background thread
   (WinHTTP, never blocking a frame) asks GitHub whether a release newer
   than this build exists. If it does, a dialog offers the update: UPDATE
