@@ -297,6 +297,7 @@ static int gameMain()
         return 1;
     pickups.setTransform(gameMap.getPosition(), gameMap.getScale());
     int level = 1;
+    int runDeaths = 0;                     // deaths in the current run (the skin missions watch it)
 
     Hud hud;
     if (!hud.load("main/assets/TxT/PressStart2P-Regular.ttf"))
@@ -358,6 +359,7 @@ static int gameMain()
     bool  showInfo = false;           // the INFO screen is showing
     bool  showAbout = false;          // the ABOUT screen (links) is showing
     bool  showScores = false;         // the HIGH SCORES page (opened from the top bar)
+    bool  showSkinInfo = false;       // a locked skin's mission page (the (i) in the skin box)
     bool  showModeSelect = false;     // the SELECT MODE screen is showing
     bool  modeComingSoon = false;     // "COMING SOON!" is showing
     bool  classicRequested = false;   // CLASSIC was chosen
@@ -366,8 +368,8 @@ static int gameMain()
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
         return 1;
-    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel;
-    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel})
+    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel, skinInfoPanel;
+    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel, &skinInfoPanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
     int  skinPreview = Skins::index(Skins::selected());   // what the home zone shows right now
     float  previewClock = 0.f;            // the zone's GIF clock (it keeps chomping)
@@ -506,6 +508,7 @@ static int gameMain()
         eatSystem.reset();                    // dots back, score 0
         lives = 3;
         level = 1;
+        runDeaths = 0;                        // a fresh run: the no-death mission starts over
         pickups.setLevel(1);
         enemies.reset();
         player.revive();
@@ -667,6 +670,13 @@ static int gameMain()
         }
         refreshTitle();
         return heard;
+    };
+
+    auto announceSkin = [&](Skins::Skin won) { // a mission just completed: celebrate once
+        audio.play(Sfx::ExtraLife);
+        hud.addPopup(std::string(Skins::displayName(won)) + " UNLOCKED!",
+                     {112.f, 120.f}, 3.0f);
+        refreshTitle();                // the skin box stops showing the mission
     };
 
     auto onButton = [&](int id) {
@@ -895,6 +905,11 @@ static int gameMain()
                 confirmWhat = 9;
                 Menus::buildConfirm(quitPanel, "RESET ALL", "SCORES?");
                 break;
+            case Menus::BtnSkinInfo:               // the (i) on a locked skin: its mission page
+                Menus::buildSkinInfo(skinInfoPanel, Skins::skinAt(skinPreview));
+                showSkinInfo = true;
+                break;
+            case Menus::BtnSkinInfoBack: uiSfx = Sfx::Back; showSkinInfo = false; break;
             case Menus::BtnKeyBinds:
                 showKeyBinds = true;                   // the rebind screen — from settings or mid-game
                 showSettings = false;
@@ -951,6 +966,7 @@ static int gameMain()
         if (showSettings) return &settingsPanel;
         if (showAbout) return &aboutPanel;
         if (showScores) return &scoresPanel;       // the HIGH SCORES page (title only)
+        if (showSkinInfo) return &skinInfoPanel;   // a locked skin's mission page (title only)
         if (paused) return &pausePanel;
         switch (gameState) {
             case GameState::Title:       return showWordSlot ? &slotPanel : (showModeSelect ? &modePanel : (showInfo ? &infoPanel : &titlePanel));
@@ -1011,6 +1027,7 @@ static int gameMain()
         else if (showInfo)        showInfo = false;
         else if (showAbout)       showAbout = false;
         else if (showScores)      showScores = false;
+        else if (showSkinInfo)    showSkinInfo = false;
         else if (paused)          setPausedState(false);
         else if (gameState == GameState::WordSpin) skipSpin = true;
         else if (gameState == GameState::Loading || gameState == GameState::Cutscene) skipLoading = true;
@@ -1041,7 +1058,9 @@ static int gameMain()
                 const int auKey = showAbout ? int(us) : -1;
                 if (auKey != aboutPanelState) {
                     aboutPanelState = auKey;
-                    if (showAbout) Menus::buildAbout(aboutPanel, updater.latestVersion(), us);
+                    if (showAbout) Menus::buildAbout(aboutPanel, updater.latestVersion(), us,
+                                                 us == UpdateChecker::Failed &&
+                                                 updater.latestVersion().empty());
                 }
             }
         }
@@ -1418,6 +1437,11 @@ static int gameMain()
             stateTimer = 0.f;
         }
 
+        // COOKIE-MAN's mission: every ghost eaten (frightened or tail-killed)
+        // counts toward the lifetime total; unlocking announces itself once.
+        const Skins::Skin ghostWon = Skins::noteGhostsEaten(hit.ghostsEaten + tailKills);
+        if (ghostWon != Skins::Skin::None) announceSkin(ghostWon);
+
         // Pac-Snake: entering one of your own solid tail tiles costs a life.
         // Fresh tiles under the head are never solid, and the pellet phase
         // forgives crossing completely (checked inside the trail).
@@ -1431,6 +1455,10 @@ static int gameMain()
         // All dots and power-ups eaten: freeze, flash the maze, then start over
         if (gameState == GameState::Playing && (wordModeActive ? wordMode.complete() : eatSystem.allEaten())) {
             gameState = GameState::LevelClear;
+            // MS. PACK's mission: a level finished with no death this run keeps
+            // the clean streak alive (any death resets it; best attempt is kept).
+            const Skins::Skin levelWon = Skins::noteLevelCleared(level, runDeaths);
+            if (levelWon != Skins::Skin::None) announceSkin(levelWon);
             if (wordModeActive) {                              // faster word = bigger bonus
                 wordBonus = wordMode.timeBonus();
                 eatSystem.addScore(wordBonus);
@@ -1542,6 +1570,7 @@ static int gameMain()
             pickups.clearFruit();
             // (no maze flash on death)
         } else if (gameState == GameState::Dying && player.deathFinished()) {
+            ++runDeaths;                           // one death on the board (missions watch it)
             if (--lives <= 0) gameState = GameState::GameOver;     // out of lives
             else              { gameState = GameState::Respawn; enemies.markDeath(dotsEaten); }           // short pause on the empty maze
             stateTimer = 0.f;
@@ -1563,17 +1592,8 @@ static int gameMain()
             audio.play(Sfx::ExtraLife);
         }
 
-        // Skin unlocks: one run reaching the goal's level AND holding its
-        // score (any mode counts). The unlock is saved and announced once.
-        if (gameState != GameState::Title) {
-            const Skins::Skin won = Skins::checkProgress(level, scoreNow);
-            if (won != Skins::Skin::None) {
-                audio.play(Sfx::ExtraLife);
-                hud.addPopup(std::string(Skins::displayName(won)) + " UNLOCKED!",
-                             {112.f, 120.f}, 3.0f);
-                refreshTitle();            // the home zone stops saying "REACH LEVEL ..."
-            }
-        }
+        // (Skin missions are noted at their events: every ghost eaten, every
+        // level clear and every death update the progress and save it.)
 
         // Siren / power-up / eyes loops (only while the game is running)
         audio.update();
