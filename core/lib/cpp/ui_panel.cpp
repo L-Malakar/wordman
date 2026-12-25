@@ -44,12 +44,13 @@ void Panel::addText(const std::string& text, sf::Vector2f mapPos, sf::Color colo
 }
 
 void Panel::addButton(int id, const std::string& label, sf::Vector2f center, sf::Vector2f size,
-                      float textSize, Icon icon) {
+                      float textSize, Icon icon, bool enabled) {
     ButtonItem b;
     b.id = id;
     b.textSize = textSize;
     b.label = label;
     b.icon = icon;
+    b.enabled = enabled;
     b.rect = sf::FloatRect({center.x - size.x / 2.f, center.y - size.y / 2.f}, size);
     m_buttons.push_back(b);
 }
@@ -76,6 +77,10 @@ const Panel::ButtonItem* Panel::findButton(int id) const {
 }
 
 void Panel::setFocusId(int id) {
+    if (id != 0) {
+        const ButtonItem* b = findButton(id);
+        if (b && !b->enabled) return;          // never focus a dull button
+    }
     if (id == m_focusId) return;
     const ButtonItem* from = findButton(m_focusId);
     const ButtonItem* to = findButton(id);
@@ -133,7 +138,7 @@ void Panel::mouseMoved(sf::Vector2f world) {
     sf::Vector2f m = toMap(world);
     int hoveredId = 0;
     for (ButtonItem& b : m_buttons) {
-        b.hover = b.rect.contains(m);
+        b.hover = b.enabled && b.rect.contains(m);   // dull buttons never light up
         if (b.hover) hoveredId = b.id;
     }
     if (hoveredId > 0)         { setFocusId(hoveredId); m_focusFromMouse = true; }
@@ -154,7 +159,7 @@ int Panel::mousePressed(sf::Vector2f world) {
         }
     }
     for (const ButtonItem& b : m_buttons)
-        if (b.rect.contains(m)) return b.id;
+        if (b.enabled && b.rect.contains(m)) return b.id;   // dull buttons do not click
     return 0;
 }
 
@@ -222,12 +227,16 @@ void Panel::draw(sf::RenderTarget& target) {
     };
 
     for (const ButtonItem& b : m_buttons) {
-        const bool focused = (b.id == m_focusId);
+        const bool focused = b.enabled && (b.id == m_focusId);
         const float grow = 0.06f * Motion::easeOutCubic(b.anim);   // hovered/focused: up to +6%
         const sf::FloatRect r = grownRect((focused && haveGlide) ? glideRect : b.rect, grow);
-        drawRect(target, r, focused ? kBlue : sf::Color::Black,
-                 focused ? kYellow : kLavender, 1.f);
-        const sf::Color ink = focused ? kYellow : sf::Color::White;
+        // A dull button keeps its place in the layout but greys out: dark
+        // frame, grey ink, no hover swell, no click (see mousePressed/focus).
+        const sf::Color line = b.enabled ? (focused ? kYellow : kLavender)
+                                         : sf::Color(88, 88, 112);
+        const sf::Color ink  = b.enabled ? (focused ? kYellow : sf::Color::White)
+                                         : sf::Color(104, 104, 128);
+        drawRect(target, r, focused ? kBlue : sf::Color::Black, line, 1.f);
         if (b.icon != Icon::None) {                       // small pixel glyph on the button
             const bool iconOnly = b.label.empty();        // icon-only buttons keep it centered
             const sf::Vector2f c = iconOnly
@@ -286,10 +295,11 @@ void Panel::keyNavigate(int delta) {
     for (int i = 0; i < n; ++i)
         if (m_buttons[static_cast<size_t>(i)].id == m_focusId) cur = i;
 
-    int next;
-    if (cur < 0) next = (delta > 0) ? 0 : n - 1;       // first press: start at the first (or last) button
-    else         next = (cur + delta + n) % n;          // wraps around
-
+    int next = (cur < 0) ? ((delta > 0) ? 0 : n - 1) : cur;
+    for (int seen = 0; seen < n; ++seen) {           // step over dull buttons
+        next = (next + delta + n) % n;
+        if (m_buttons[static_cast<size_t>(next)].enabled) break;
+    }
     setFocusId(m_buttons[static_cast<size_t>(next)].id);
     m_focusFromMouse = false;
 }
@@ -307,17 +317,18 @@ bool Panel::keyDir(int dx, int dy) {
     if (m_buttons.empty() || (dx == 0 && dy == 0)) return false;
 
     if (!findButton(m_focusId)) {                      // nothing focused: enter from the edge
-        const ButtonItem* best = &m_buttons.front();
-        float bx = best->rect.position.x + best->rect.size.x / 2.f;
-        float by = best->rect.position.y + best->rect.size.y / 2.f;
+        const ButtonItem* best = nullptr;
+        float bx = 0.f, by = 0.f;
         for (const ButtonItem& b : m_buttons) {
+            if (!b.enabled) continue;                  // dull buttons stay out of the path
             const float x = b.rect.position.x + b.rect.size.x / 2.f;
             const float y = b.rect.position.y + b.rect.size.y / 2.f;
-            const bool better = (dy > 0 && y < by) || (dy < 0 && y > by) ||
+            const bool better = !best || (dy > 0 && y < by) || (dy < 0 && y > by) ||
                                 (dy == 0 && dx > 0 && x < bx) ||
                                 (dy == 0 && dx < 0 && x > bx);
             if (better) { best = &b; bx = x; by = y; }
         }
+        if (!best) return false;                       // every button on screen is dull
         setFocusId(best->id);
         m_focusFromMouse = false;
         return true;
@@ -329,6 +340,7 @@ bool Panel::keyDir(int dx, int dy) {
     float bestDist = 0.f;
     for (const ButtonItem& b : m_buttons) {
         if (b.id == m_focusId) continue;
+        if (!b.enabled) continue;                      // dull buttons are not on the path
         const sf::Vector2f d = (b.rect.position + b.rect.size / 2.f) - c;
         const float along = d.x * dx + d.y * dy;       // distance along the direction
         if (along <= 1.f) continue;                    // must actually lie that way
@@ -345,7 +357,7 @@ bool Panel::keyDir(int dx, int dy) {
 
 int Panel::focusedId() const {
     for (const ButtonItem& b : m_buttons)
-        if (b.id == m_focusId) return m_focusId;
+        if (b.id == m_focusId) return b.enabled ? m_focusId : 0;   // dull: nothing to confirm
     return 0;
 }
 
