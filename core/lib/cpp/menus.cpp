@@ -11,6 +11,19 @@ const sf::Color kOrange(255, 184, 81);
 const sf::Color kWhite(222, 222, 255);
 const sf::Color kLocked(120, 120, 120);        // greyed skin names / previews
 const sf::Vector2f kBtn(116.f, 16.f);
+
+// One-line mission hints for the locked skins in the box; the full mission and
+// its N/M progress live on the info page (the (i) in the box's top-right).
+const char* missionShort(Skins::Skin s) {
+    return s == Skins::Skin::CookieMan ? "EAT GHOSTS" : "CLEAN 1-3";
+}
+std::string progressLine(Skins::Skin s) {
+    if (s == Skins::Skin::CookieMan)
+        return "(" + std::to_string(Skins::ghostsTotal()) + "/" +
+               std::to_string(Skins::GHOSTS_TARGET) + ")";
+    return "(" + std::to_string(Skins::msCleanBest()) + "/" +
+           std::to_string(Skins::MS_CLEAN_TARGET) + ")";
+}
 }
 
 void Menus::buildTitle(Panel& p, Skins::Skin skin) {
@@ -35,11 +48,16 @@ void Menus::buildTitle(Panel& p, Skins::Skin skin) {
     p.addText(Skins::displayName(skin), {190.f, 136.f}, unlocked ? kYellow : kLocked, 6.f);
     p.addButton(BtnSkinPrev, "<", {172.f, 148.f}, {14.f, 12.f}, 8.f);
     p.addButton(BtnSkinNext, ">", {208.f, 148.f}, {14.f, 12.f}, 8.f);
-    if (unlocked)
+    if (unlocked) {
         p.addText("EQUIPPED", {190.f, 163.f}, kCyan, 6.f);
-    else {
-        p.addText("LEVEL " + std::to_string(Skins::needLevel(skin)), {190.f, 159.f}, kRed, 6.f);
-        p.addText("+ " + std::to_string(Skins::needScore(skin)) + " PTS", {190.f, 167.f}, kRed, 6.f);
+    } else {
+        if (skin != Skins::Skin::ComingSoon) {         // the mission in short + how far it is
+            p.addText(missionShort(skin), {190.f, 159.f}, kRed, 6.f);
+            p.addText(progressLine(skin), {190.f, 167.f}, kRed, 6.f);
+        }
+        // The (i) sits in the skin box's top-right corner while the skin shown
+        // is locked: it opens the mission page with the full goal + progress.
+        p.addIconButton(BtnSkinInfo, Panel::Icon::Info, {214.f, 88.f}, {14.f, 12.f});
     }
 }
 
@@ -279,7 +297,7 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
     p.addButton(BtnBack, "BACK", {112.f, 220.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
-void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st) {
+void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st, bool offline) {
     p.clear();
     p.setDim(235);
 
@@ -314,11 +332,14 @@ void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st
     }
     p.addText(note, {112.f, 100.f}, noteColor, 8.f);
 
-    p.addButton(BtnAboutSrc,    "SOURCE CODE",       {112.f, 114.f}, kBtn, 8.f, Panel::Icon::Code);
-    p.addButton(BtnAboutZip,    "SOURCE ZIP",        {112.f, 134.f}, kBtn, 8.f, Panel::Icon::Download);
-    p.addButton(BtnAboutBug,    "REPORT A BUG",      {112.f, 154.f}, kBtn, 8.f, Panel::Icon::Bug);
-    p.addButton(BtnAboutFeat,   "NEW FEATURE",       {112.f, 174.f}, kBtn, 8.f, Panel::Icon::Plus);
-    p.addButton(BtnAboutDev,    "DEV PROFILE",       {112.f, 194.f}, kBtn, 8.f, Panel::Icon::Person);
+    // The browser links need an internet connection: when the update check
+    // says this machine is offline they go dull and unclickable (the CHECK
+    // UPDATE button stays alive — offline it is exactly what explains why).
+    p.addButton(BtnAboutSrc,    "SOURCE CODE",       {112.f, 114.f}, kBtn, 8.f, Panel::Icon::Code,     !offline);
+    p.addButton(BtnAboutZip,    "SOURCE ZIP",        {112.f, 134.f}, kBtn, 8.f, Panel::Icon::Download, !offline);
+    p.addButton(BtnAboutBug,    "REPORT A BUG",      {112.f, 154.f}, kBtn, 8.f, Panel::Icon::Bug,      !offline);
+    p.addButton(BtnAboutFeat,   "NEW FEATURE",       {112.f, 174.f}, kBtn, 8.f, Panel::Icon::Plus,     !offline);
+    p.addButton(BtnAboutDev,    "DEV PROFILE",       {112.f, 194.f}, kBtn, 8.f, Panel::Icon::Person,   !offline);
     p.addButton(BtnCheckUpdate, "CHECK UPDATE",    {112.f, 214.f}, kBtn, 8.f, Panel::Icon::Download);
     p.addButton(BtnAboutBack,   "BACK",              {112.f, 234.f}, kBtn, 8.f, Panel::Icon::Back);
 }
@@ -345,4 +366,34 @@ void Menus::buildScores(Panel& p, int classic, int word, int snake) {
     // page's full-width rows fit icon and text side by side.
     p.addButton(BtnResetAllScores, "RESET ALL", {112.f, 180.f}, kBtn, 8.f, Panel::Icon::Restart);
     p.addButton(BtnScoresBack,     "BACK",      {112.f, 208.f}, kBtn, 8.f, Panel::Icon::Back);
+}
+
+// The locked skin's mission page (opened by the (i) in the skin box's corner):
+// the goal in plain words and the persisted N/M progress underneath.
+void Menus::buildSkinInfo(Panel& p, Skins::Skin s) {
+    p.clear();
+    p.setDim(235);
+
+    const bool unlocked = Skins::isUnlocked(s);
+    p.addText(Skins::displayName(s), {112.f, 26.f}, kYellow, 16.f);
+
+    if (s == Skins::Skin::ComingSoon) {
+        p.addText("A NEW SKIN IS",  {112.f, 78.f}, kWhite);
+        p.addText("ON ITS WAY",     {112.f, 92.f}, kWhite);
+    } else if (unlocked) {
+        p.addText("UNLOCKED!",               {112.f, 78.f}, kCyan);
+        p.addText("EQUIP IT IN THE SKIN BOX", {112.f, 92.f}, kWhite);
+    } else if (s == Skins::Skin::MsPack) {
+        p.addText("THE MISSION",        {112.f, 50.f}, kWhite, 6.f);
+        p.addText("CLEAR LEVELS 1-3",   {112.f, 78.f}, kCyan);
+        p.addText("WITHOUT DYING ONCE", {112.f, 92.f}, kCyan);
+        p.addText("PROGRESS: " + progressLine(s), {112.f, 116.f}, kYellow);
+    } else {
+        p.addText("THE MISSION", {112.f, 50.f}, kWhite, 6.f);
+        p.addText("EAT " + std::to_string(Skins::GHOSTS_TARGET) + " GHOSTS", {112.f, 78.f}, kCyan);
+        p.addText("IN TOTAL, ANY MODE", {112.f, 92.f}, kCyan);
+        p.addText("PROGRESS: " + progressLine(s), {112.f, 116.f}, kYellow);
+    }
+
+    p.addButton(BtnSkinInfoBack, "BACK", {112.f, 210.f}, kBtn, 8.f, Panel::Icon::Back);
 }
