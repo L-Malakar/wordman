@@ -24,8 +24,10 @@ public:
 
     void addText(const std::string& text, sf::Vector2f mapPos, sf::Color color,
                  float size = 8.f, Align align = Align::Center);
+    // `enabled = false` renders the button dull (grey frame and ink) and makes
+    // it unclickable: the mouse ignores it and keyboard focus skips over it.
     void addButton(int id, const std::string& label, sf::Vector2f center, sf::Vector2f size,
-                   float textSize = 8.f, Icon icon = Icon::None);
+                   float textSize = 8.f, Icon icon = Icon::None, bool enabled = true);
     void setSlider(sf::Vector2f center, float width, float value01);
     void addIconButton(int id, Icon icon, sf::Vector2f center, sf::Vector2f size);
 
@@ -63,7 +65,8 @@ public:
 private:
     struct TextItem   { std::string text; sf::Vector2f pos; sf::Color color; float size; Align align; };
     struct ButtonItem { int id; std::string label; sf::FloatRect rect; bool hover = false;
-                        float anim = 0.f; float textSize = 8.f; Icon icon = Icon::None; };   // anim: 0..1 hover/focus easing
+                        float anim = 0.f; float textSize = 8.f; Icon icon = Icon::None;
+                        bool enabled = true; };   // anim: 0..1 hover/focus easing
     struct SliderItem { bool active = false; sf::Vector2f center; float width = 0.f;
                         float value = 0.f; bool dragging = false; };
 
