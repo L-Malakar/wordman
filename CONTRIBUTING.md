@@ -1,9 +1,10 @@
 # Contributing to Word-Man
 
 First of all, thank you for wanting to help! Word-Man is a small, fun project —
-the classic maze game with a word-finding mode and the PAC-SNAKE hybrid
-(Pac-Man whose trail turns solid Snake-style) — and every kind of contribution
-is welcome: code, bug reports, ideas, documentation and asset improvements.
+the classic maze game with a word-finding mode, the PAC-SNAKE hybrid
+(Pac-Man whose trail turns solid Snake-style), unlockable skins and a
+built-in GitHub update checker — and every kind of contribution is welcome:
+code, bug reports, ideas, documentation and asset improvements.
 
 By participating in this project you agree to follow the
 [Code of Conduct](CODE_OF_CONDUCT.md).
