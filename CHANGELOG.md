@@ -66,6 +66,13 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   and a locked skin's mission stays secret behind a goal: the box shows
   LEVEL + PTS, the info page says LOCKED until one run reaches that goal,
   then the real mission with its N/M progress appears.
+- **REVERSE teases on the mode select.** A fourth slot — REVERSE — sits
+  under PAC-SNAKE, dull and unclickable, described as COMING SOON until
+  the mode itself arrives (BACK moved down to make room).
+- **The skin info page is a Minecraft-style text box now.** The (i)
+  page's content sits in a dark slab with the classic purple rim, and
+  the box fades in and out smoothly on click instead of vanishing the
+  moment it closes.
 - **Removed-version guard.** Every update check now also asks GitHub
   whether the running build's own release still exists. If that version
   was removed on purpose, the game locks behind an UPDATE REQUIRED
