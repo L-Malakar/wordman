@@ -66,6 +66,13 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   and a locked skin's mission stays secret behind a goal: the box shows
   LEVEL + PTS, the info page says LOCKED until one run reaches that goal,
   then the real mission with its N/M progress appears.
+- **Removed-version guard.** Every update check now also asks GitHub
+  whether the running build's own release still exists. If that version
+  was removed on purpose, the game locks behind an UPDATE REQUIRED
+  dialog — UPDATE NOW (fetches the release that remains) or EXIT GAME,
+  no LATER this time. An uncertain network answer (timeout, rate limit)
+  never locks the game out, and an offline machine keeps playing until
+  the check can actually prove the removal.
 - **Another round of follow-ups.** The volume toast fades in once per
   appearance — spinning the mouse wheel to change the volume no longer
   makes it flicker out and back on every step. The locked skin's (i)
