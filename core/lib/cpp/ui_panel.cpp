@@ -191,10 +191,27 @@ void Panel::drawRect(sf::RenderTarget& t, sf::FloatRect rect, sf::Color fill,
     t.draw(r);
 }
 
+void Panel::setMcBox(sf::FloatRect box) { m_mcBox = box; }
+
+// The Minecraft tooltip look: a near-black slab with a dark purple rim and
+// a brighter purple edge drawn just inside it.
+void Panel::drawMcFrame(sf::RenderTarget& t, sf::FloatRect box) {
+    drawRect(t, box, sf::Color(14, 2, 20, 244), sf::Color(52, 16, 92), 1.f);
+    const sf::FloatRect rim({box.position.x + 1.f, box.position.y + 1.f},
+                            {box.size.x - 2.f, box.size.y - 2.f});
+    drawRect(t, rim, sf::Color::Transparent, sf::Color(150, 56, 238), 1.f);
+}
+
 void Panel::draw(sf::RenderTarget& target) {
+    draw(target, 1.f);
+}
+
+void Panel::draw(sf::RenderTarget& target, float alphaMult) {
     // Refresh the appear alpha once per draw: everything below picks up the
     // same eased alpha. The slid draw origin comes straight from originNow().
-    m_alphaEff = Motion::easeOutCubic(m_appear);
+    // alphaMult lets the caller fade the whole page smoothly (the skin info
+    // box) without touching the slide-in itself.
+    m_alphaEff = Motion::easeOutCubic(m_appear) * alphaMult;
 
     if (m_dim > 0)                                         // darken the whole game area
         // s_dimW is the real maze width (set from MapBox at startup); the hard
@@ -202,6 +219,9 @@ void Panel::draw(sf::RenderTarget& target) {
         // wall, so that blue line stayed bright under every dimmed menu
         drawRect(target, sf::FloatRect({0.f, -24.f}, {s_dimW, 288.f}),
                  sf::Color(0, 0, 0, static_cast<std::uint8_t>(m_dim)), sf::Color::Transparent, 0.f);
+
+    if (m_mcBox.size.x > 0.f)                              // the Minecraft-style text box
+        drawMcFrame(target, m_mcBox);
 
     for (const TextItem& t : m_texts)
         drawText(target, t.text, t.pos, t.color, t.size, t.align);
