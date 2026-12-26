@@ -7,12 +7,16 @@
 // Keeps Word-Man current: on every launch a background thread asks GitHub
 // whether a release newer than this build exists; if it does, the title
 // shows an update dialog and ONE CLICK downloads the new installer, starts
-// it and closes the game. All network work lives on worker threads - the
-// game never blocks or stutters because of a check. Windows-only: on other
-// platforms the check answers "up to date" and no UI ever appears.
+// it and closes the game. The same check also asks whether THIS build's own
+// release still exists — a version removed from GitHub on purpose puts the
+// game into a forced-update dialog it cannot dismiss (update or leave).
+// All network work lives on worker threads - the game never blocks or
+// stutters because of a check. Windows-only: on other platforms the check
+// answers "up to date" and no UI ever appears.
 class UpdateChecker {
 public:
-    enum State { Idle = 0, Checking, UpToDate, Available, Downloading, Ready, Failed };
+    enum State { Idle = 0, Checking, UpToDate, Available, Downloading, Ready, Failed,
+                 Revoked };            // this build's release was removed from GitHub
 
     static UpdateChecker& get();          // one shared instance for the process
 
