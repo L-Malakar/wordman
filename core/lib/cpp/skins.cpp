@@ -9,6 +9,12 @@
 namespace {
 const char* kSavePath = "main/Data/User_data/skins.txt";
 
+// The reveal gates: how good a run must be before a locked skin's real
+// mission is shown (the box says LEVEL + SCORE, the info page says LOCKED
+// until then). Any player meets these after a few normal runs.
+constexpr int kMsGateLevel = 3,     kMsGateScore = 1500;
+constexpr int kCookieGateLevel = 5, kCookieGateScore = 3000;
+
 // The shipped Pac-Man body is exactly this yellow (the GIF and the life icon);
 // anything close to it becomes the cookie body color. A sprite tint cannot do
 // this job: yellow multiplied by blue would come out green.
@@ -39,6 +45,8 @@ std::array<bool, Skins::COUNT> s_unlocked = {true, false, false, false};
 Skins::Skin s_selected = Skins::Skin::Classic;
 int s_msClean = 0;                     // best levels cleared in one run, no death (0..3)
 int s_ghosts  = 0;                     // ghosts eaten in total, over every run
+bool s_msGate = false;                 // the reveal gates: the run goal (level + score)
+bool s_cookieGate = false;             // was reached at least once -> the mission shows
 
 void save() {
     // The folder is made at startup, but make it here too: a save must never
@@ -54,7 +62,9 @@ void save() {
       << "mspack="   << (s_unlocked[Skins::index(Skins::Skin::MsPack)]    ? 1 : 0) << "\n"
       << "cookie="   << (s_unlocked[Skins::index(Skins::Skin::CookieMan)] ? 1 : 0) << "\n"
       << "msclean="  << s_msClean << "\n"
-      << "ghosts="   << s_ghosts  << "\n";
+      << "ghosts="   << s_ghosts  << "\n"
+      << "msgate="   << (s_msGate      ? 1 : 0) << "\n"
+      << "cookiegate=" << (s_cookieGate ? 1 : 0) << "\n";
 }
 
 // Grants a skin the moment its mission is met (and saves). Returns the skin
@@ -101,6 +111,8 @@ void load() {
         else if (key == "selected") s_selected = skinAt(value);
         else if (key == "msclean")  s_msClean = std::clamp(value, 0, MS_CLEAN_TARGET);
         else if (key == "ghosts")   s_ghosts  = std::max(value, 0);
+        else if (key == "msgate")   s_msGate      = value != 0;
+        else if (key == "cookiegate") s_cookieGate = value != 0;
     }
     if (!s_unlocked[index(s_selected)]) s_selected = Skin::Classic;   // never wear a locked skin
     checkUnlocks();                        // progress is the truth: a save that met a
@@ -157,6 +169,45 @@ Skin noteGhostsEaten(int n) {
     s_ghosts += n;                         // the COOKIE-MAN mission: a lifetime total
     save();
     return checkUnlocks();
+}
+
+int gateLevel(Skin s) {
+    switch (s) {
+        case Skin::MsPack:    return kMsGateLevel;
+        case Skin::CookieMan: return kCookieGateLevel;
+        default:              return 0;
+    }
+}
+
+int gateScore(Skin s) {
+    switch (s) {
+        case Skin::MsPack:    return kMsGateScore;
+        case Skin::CookieMan: return kCookieGateScore;
+        default:              return 0;
+    }
+}
+
+bool gateCrossed(Skin s) {
+    if (s == Skin::MsPack)    return s_msGate;
+    if (s == Skin::CookieMan) return s_cookieGate;
+    return false;
+}
+
+bool noteRunGate(int level, int score) {
+    // Checked every frame of a run (the caller skips the title). Crossing a
+    // gate is permanent: from then on the skin's info page shows its mission.
+    bool changed = false;
+    const auto cross = [&](const Skin s, bool& flag) {
+        if (!flag && !s_unlocked[index(s)] &&
+            level >= gateLevel(s) && score >= gateScore(s)) {
+            flag = true;
+            changed = true;
+        }
+    };
+    cross(Skin::MsPack, s_msGate);
+    cross(Skin::CookieMan, s_cookieGate);
+    if (changed) save();
+    return changed;
 }
 
 void recolorImage(sf::Image& img, Skin s) {
