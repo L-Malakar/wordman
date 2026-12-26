@@ -37,6 +37,14 @@ Skin noteLevelCleared(int levelJustCleared, int deathsThisRun);   // mission boo
 Skin noteGhostsEaten(int n);                                      // both return the skin they
                                                                    // unlock, or Skin::None
 
+// ---- the reveal gate: a locked skin's MISSION stays secret until one run
+//      reaches its level AND score; until then the info page says LOCKED ----
+int  gateLevel(Skin s);                        // 0 = no gate (the classic skin, the tease)
+int  gateScore(Skin s);
+bool gateCrossed(Skin s);                      // the goal was reached once (persisted)
+bool noteRunGate(int level, int score);        // per-frame book-keeping; true when a gate is
+                                               // newly crossed (the caller refreshes the title)
+
 // ---- the maze wears the skin too ----
 // Wall colors, per skin: Classic keeps the blue that ships in the map file;
 // Ms Pack paints the walls pink, Cookie-Man a cookie gray.
