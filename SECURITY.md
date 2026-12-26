@@ -29,8 +29,10 @@ the release notes (unless you prefer to stay anonymous).
 
 ## What is in scope
 
-Word-Man is an **offline, single-player game** with no network features, so
-the realistic attack surface is small. Things worth reporting:
+Word-Man is a **single-player game** whose gameplay is fully offline; its one
+network feature is the update check, which makes plain HTTPS GET requests to
+GitHub's public API (`api.github.com`) and only downloads an installer when
+the player personally clicks UPDATE NOW. Things worth reporting:
 
 - The game reading or writing files outside its own folder
   (e.g. a crafted `word.txt`, save file or asset that causes buffer overruns,
@@ -38,6 +40,12 @@ the realistic attack surface is small. Things worth reporting:
 - Crashes or memory corruption triggered by malformed data files
   (`.gif`, `.svg`, `.ttf`, `.mp3`, save files).
 - Anything that lets a malicious asset execute code.
+- The update check acting on a **modified response** — for example one that
+  points UPDATE NOW at something other than this project's official GitHub
+  releases, or one that crashes the game. (Note: the check deliberately
+  tolerates certificate warnings so MinGW-built exes can still reach GitHub;
+  the check itself is advisory-only and the installer never runs without the
+  player's click, but a hardening fix here is always welcome.)
 
 ## What is not in scope
 
