@@ -89,8 +89,13 @@ verifies the finished package file by file, and attaches the full zip to the
 release when you push a version tag (for example `0.1.5`). The game itself
 checks the same releases on every launch and offers a one-click update
 (v0.1.5): it downloads the new installer, runs it and exits, so the next
-launch is the new version. A CHECK UPDATE button on the About page
-re-runs the check on demand and shows the verdict right there.
+launch is the new version. The same check also asks GitHub whether the
+running version's own release still exists — if that release was removed on
+purpose, the game locks behind an UPDATE REQUIRED dialog (UPDATE NOW or EXIT
+GAME) until it moves to the release that remains. A CHECK UPDATE button on
+the About page re-runs the check on demand and shows the verdict right
+there. The release build is size-packed (`-Os`, stripped symbols,
+gc-sections) and the CI UPX-packs the binaries, so the download stays small.
 
 # Game modes
 
@@ -106,6 +111,9 @@ re-runs the check on demand and shows the verdict right there.
   0.4 s after the head left, forgives all crossing while a power pellet
   runs, and the tunnel teleports over it. Its own high score, wiped by
   RESET SCORES together with the others.
+- **REVERSE** *(coming soon)* — the fourth slot on the mode select screen:
+  shown dull and unclickable and described as COMING SOON until the mode
+  itself arrives.
 
 ## Ghost AI
 | Ghost  | Chase behavior                                   | Scatter corner |
@@ -114,6 +122,19 @@ re-runs the check on demand and shows the verdict right there.
 | Pinky  | Targets 4 tiles ahead of Pac-Man                 | Top left       |
 | Inky   | Mirrors Blinky around a point 2 tiles ahead      | Bottom right   |
 | Clyde  | Chases when 8+ tiles away, otherwise retreats    | Bottom left    |
+
+# Skins, keys and settings
+
+- **Skins** — the home page's skin box holds unlockable Pac-Man skins. A
+  locked skin shows its goal right in the box (LEVEL + PTS); one run that
+  reaches it swaps that for TASK OPEN. The (i) button opens the mission
+  page, drawn as a Minecraft-style text box that fades in and out smoothly
+  on click. The fourth slot teases a skin that is still on its way.
+- **Key bindings** — every action can be bound to two keys (settings →
+  KEY BINDS), saved to `keys.txt` so they survive a restart.
+- **Settings** — a volume slider with a volume toast when you scroll the
+  wheel, mute, fullscreen, RESET SCORES per mode and a real uninstaller in
+  "Apps & features" (installed copy only).
 
 # File structure-
 ```
@@ -137,8 +158,10 @@ Wordman/
 │   │       ├── highscore.txt          # best score (Classic)
 │   │       ├── highscore_word.txt     # best score (Word Finding)
 │   │       ├── highscore_snake.txt    # best score (PAC-SNAKE)
-│   │       ├── settings.txt           # fullscreen choice
-│   │       └── sound_settings.txt     # volume and mute
+    │   │       ├── settings.txt           # fullscreen choice
+    │   │       ├── sound_settings.txt     # volume and mute
+    │   │       ├── skins.txt              # unlocked/equipped skins and mission progress
+    │   │       └── keys.txt               # custom key bindings
 │   └── assets/
 │       ├── audio/
 │       │   ├── Music/                    # CC0 loops, stereo Vorbis q3 (see CREDITS.txt)
@@ -212,6 +235,9 @@ Wordman/
     │   │   ├── snake_mode.h         # PAC-SNAKE: the tail that follows Pac-Man's path, grows on dots, turns solid
     │   │   ├── audio_system.h       # global sound system (Audio::get()), saved sound settings
     │   │   ├── level_config.h       # difficulty per level (speeds, scared time, timing)
+    │   │   ├── skins.h              # unlockable skins, unlock missions and progress (skins.txt)
+    │   │   ├── key_binds.h          # two rebindable keys per action (keys.txt)
+    │   │   ├── update_checker.h     # GitHub release check: one-click update, removed-version guard
     │   │   ├── motion.h             # UI motion math: easing, approach, frame-rate-independent helpers
     │   │   ├── version.h            # version number for the INFO screen
     │   │   ├── stb_image.h          # GIF decoder (third-party, single header)
@@ -241,6 +267,9 @@ Wordman/
     │       ├── word_mode.cpp
     │       ├── snake_mode.cpp
     │       ├── audio_system.cpp
+    │       ├── skins.cpp
+    │       ├── key_binds.cpp
+    │       ├── update_checker.cpp
     │       ├── motion.cpp
     │       └── enemy/
     │           ├── gif_animation.cpp
