@@ -23,15 +23,21 @@ The game with mixer of word finding genre!
   <a href="https://github.com/L-Malakar">
     <img src="https://img.shields.io/badge/Dev-LMalakar-00aa00?style=flat-square" alt="Dev L-Malakar">
   </a>
-  <br><br>
-  <img src="https://yt3.ggpht.com/BLmMBYURFwjGhRRAIw5KT_aVGrt1YZEwQI-TMpdGmMbiuOucv5SCumKGoY1mko14K_aAV9LzdyE9GA=s240-c-fcrop64=1,20000000dfffffff-nd-v1-rwa" alt="Word-Man logo" width="255">
 </div>
 
 ---
+# Screenshots
+
 <table>
   <tr>
-    <td><img src="https://yt3.ggpht.com/elyjG7UpLsRxA5GgqiF8P4ytdXqlqWW1G2a6p-oq9edKyjKZoZkMRD0X-2tPxPafGPLlJWigpY3PfYc=s640-c-fcrop64=1,38130000c7ecffff-rw-nd-v1" alt="Word-Man logo 2" width="100%"></td>
-    <td><img src="https://yt3.ggpht.com/ax9sEo_AWQJbs5oThPINdXzaEwX5y5hzCxGS_8TEh_ixWsa77pCGm6b8YnrI_N0TPcZFrmGUCn-k=s640-c-fcrop64=1,38130000c7ecffff-rw-nd-v1" alt="Word-Man logo 1" width="100%"></td>
+    <td align="center"><img src=".github/ss1.png" alt="Title screen" width="100%"><br><sub><b>1 · Title screen & skin box</b></sub></td>
+    <td align="center"><img src=".github/ss2.png" alt="Mode select" width="100%"><br><sub><b>2 · SELECT MODE</b></sub></td>
+    <td align="center"><img src=".github/ss3.png" alt="Classic mode" width="100%"><br><sub><b>3 · Classic mode</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src=".github/ss4.png" alt="Word Finding" width="100%"><br><sub><b>4 · Word Finding</b></sub></td>
+    <td align="center"><img src=".github/ss5.png" alt="PAC-SNAKE" width="100%"><br><sub><b>5 · PAC-SNAKE</b></sub></td>
+    <td align="center"><img src=".github/ss6.png" alt="Settings" width="100%"><br><sub><b>6 · Settings & key binds</b></sub></td>
   </tr>
 </table>
 
@@ -158,10 +164,10 @@ Wordman/
 │   │       ├── highscore.txt          # best score (Classic)
 │   │       ├── highscore_word.txt     # best score (Word Finding)
 │   │       ├── highscore_snake.txt    # best score (PAC-SNAKE)
-    │   │       ├── settings.txt           # fullscreen choice
-    │   │       ├── sound_settings.txt     # volume and mute
-    │   │       ├── skins.txt              # unlocked/equipped skins and mission progress
-    │   │       └── keys.txt               # custom key bindings
+│   │       ├── settings.txt           # fullscreen choice
+│   │       ├── sound_settings.txt     # volume and mute
+│   │       ├── skins.txt              # unlocked/equipped skins and mission progress
+│   │       └── keys.txt               # custom key bindings
 │   └── assets/
 │       ├── audio/
 │       │   ├── Music/                    # CC0 loops, stereo Vorbis q3 (see CREDITS.txt)
