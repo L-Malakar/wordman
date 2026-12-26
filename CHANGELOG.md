@@ -73,6 +73,13 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   page's content sits in a dark slab with the classic purple rim, and
   the box fades in and out smoothly on click instead of vanishing the
   moment it closes.
+- **Optimizer pass.** The text renderer built a fresh sf::Text object for
+  every string it drew — dozens of small allocations per frame, on every
+  screen, for the whole life of the game. One scratch object is now reused
+  in place (drawing is single-threaded and the font never changes), so all
+  menus render with no per-frame allocation churn. Shipped size stays
+  packed: the release build compiles -Os with stripped symbols and
+  gc-sections, and CI UPX-packs the binaries.
 - **Removed-version guard.** Every update check now also asks GitHub
   whether the running build's own release still exists. If that version
   was removed on purpose, the game locks behind an UPDATE REQUIRED
