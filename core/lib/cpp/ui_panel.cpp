@@ -267,8 +267,12 @@ void Panel::draw(sf::RenderTarget& target) {
 // Small box in the middle of the maze that shows the volume for a moment.
 // Fades in quickly at the start of its life and out over the last third.
 void Panel::drawVolumeToast(sf::RenderTarget& target, float volume01, bool muted,
-                            float secondsLeft, float secondsTotal) {
-    const float in = (secondsTotal - secondsLeft) / 0.10f;      // first 100 ms: fade in
+                            float secondsLeft, float secondsTotal, float sinceAppear) {
+    // The fade-in runs once per APPEARANCE (the caller counts the age of the
+    // toast itself): a volume change while the toast is already on screen
+    // only refreshes its numbers, it never replays the appear/disappear
+    // animation — spinning the mouse wheel used to make it flicker.
+    const float in = sinceAppear / 0.10f;                       // first 100 ms: fade in
     const float out = secondsLeft / (0.35f * secondsTotal);     // last 35%: fade out
     const float fade = std::clamp(std::min(in, out), 0.f, 1.f);
     const float saved = m_alphaEff;
