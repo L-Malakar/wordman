@@ -54,10 +54,15 @@ void Menus::buildTitle(Panel& p, Skins::Skin skin) {
         p.addText("EQUIPPED", {190.f, 163.f}, kCyan, 6.f);
     } else {
         // A locked skin's box shows the goal a run must reach before its
-        // mission is revealed (the info page then stops saying LOCKED).
+        // mission is revealed (the info page then stops saying LOCKED);
+        // once the goal has been met the box swaps it for TASK OPEN.
         if (skin == Skins::Skin::MsPack || skin == Skins::Skin::CookieMan) {
-            p.addText("LEVEL " + std::to_string(Skins::gateLevel(skin)), {190.f, 159.f}, kRed, 6.f);
-            p.addText("+ " + std::to_string(Skins::gateScore(skin)) + " PTS", {190.f, 167.f}, kRed, 6.f);
+            if (Skins::gateCrossed(skin))
+                p.addText("TASK OPEN", {190.f, 159.f}, kCyan, 6.f);
+            else {
+                p.addText("LEVEL " + std::to_string(Skins::gateLevel(skin)), {190.f, 159.f}, kRed, 6.f);
+                p.addText("+ " + std::to_string(Skins::gateScore(skin)) + " PTS", {190.f, 167.f}, kRed, 6.f);
+            }
         }
         // The (i) sits in the skin box's top-right corner while the skin shown
         // is locked: it opens the info page (LOCKED, then the mission).
