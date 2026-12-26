@@ -362,6 +362,7 @@ static int gameMain()
     bool  showAbout = false;          // the ABOUT screen (links) is showing
     bool  showScores = false;         // the HIGH SCORES page (opened from the top bar)
     bool  showSkinInfo = false;       // a locked skin's mission page (the (i) in the skin box)
+    float skinInfoFade = 0.f;         // its Minecraft-style text box fades in and out smoothly
     bool  showModeSelect = false;     // the SELECT MODE screen is showing
     bool  modeComingSoon = false;     // "COMING SOON!" is showing
     bool  classicRequested = false;   // CLASSIC was chosen
@@ -1099,6 +1100,7 @@ static int gameMain()
             if (volumeToast <= 0.f) volumeToastAge = 0.f;   // volume changes never replay it
         }
         mouseIdle += realDt;
+        skinInfoFade = Motion::approach(skinInfoFade, showSkinInfo ? 1.f : 0.f, 9.f, realDt);   // the (i) box: smooth appear AND disappear
         if (showSettings) { volumeToast = 0.f; volumeToastAge = 0.f; }   // the settings screen shows the volume itself
         if (startLock > 0.f) startLock -= dt;
         gameMap.update(dt);   // runs the maze flash
@@ -1783,7 +1785,7 @@ static int gameMain()
                 else if (showInfo) infoPanel.draw(window);
                 else if (showAbout) aboutPanel.draw(window);
                 else if (showScores) scoresPanel.draw(window);
-                else if (showSkinInfo) skinInfoPanel.draw(window);
+                else if (showSkinInfo || skinInfoFade > 0.01f) skinInfoPanel.draw(window, skinInfoFade);
                 else          { drawSkinZoneBack(window); titlePanel.draw(window); drawSkinZonePreview(window); }
                 if (volumeToast > 0.f && !showSettings)   // the settings screen shows the volume on its own slider
                     hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f, volumeToastAge);
