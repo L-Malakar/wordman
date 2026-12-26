@@ -22,6 +22,9 @@
 // that installer is what the one-click update downloads and runs.
 static const wchar_t* kApiHost = L"api.github.com";
 static const wchar_t* kApiPath = L"/repos/L-Malakar/Wordman/releases/latest";
+// The tag of the build that is running: a 404 here (while the request above
+// succeeds) proves the version was removed from GitHub on purpose.
+static const wchar_t* kOwnTagPath = L"/repos/L-Malakar/Wordman/releases/tags/";
 
 #ifdef _WIN32
 namespace {
@@ -174,7 +177,9 @@ void UpdateChecker::startCheck() {
 bool UpdateChecker::recheck() {
     for (;;) {                            // only from a settled state - never while
         const int st = m_state.load();    // a check or a download is still running
-        if (st != Idle && st != UpToDate && st != Available && st != Failed) return false;
+        if (st != Idle && st != UpToDate && st != Available && st != Failed &&
+            st != Revoked) return false;  // a revoked build may re-check (the release
+                                          // may have been restored)
         int expected = st;
         if (m_state.compare_exchange_strong(expected, Checking)) break;
     }
@@ -202,7 +207,7 @@ void UpdateChecker::expireStaleCheck() {
 
 bool UpdateChecker::startDownload() {
     const State st = state();
-    if (st != Available && st != Failed) return false;    // nothing to download (yet)
+    if (st != Available && st != Failed && st != Revoked) return false;   // nothing to download (yet)
     m_state.store(Downloading);
     m_progress.store(0);
     std::thread([this] { downloadWorker(); }).detach();
@@ -222,7 +227,34 @@ void UpdateChecker::checkWorker() {
     if (!ok) { m_state.store(Failed); return; }   // quietly: no nagging on a dead connection
     const std::string tag = jsonFind(body, "tag_name");
     const std::string url = findSetupUrl(body);
-    if (tag.empty() || url.empty() || !isNewer(tag, WORDMAN_VERSION)) {
+    if (tag.empty() || url.empty()) { m_state.store(UpToDate); return; }
+
+    if (tag != WORDMAN_VERSION) {
+        // A DIFFERENT release is the latest. Before anything else, ask
+        // GitHub whether THIS build's own release still exists. Connectivity
+        // is already proven by the request above, so a clean 404 here means
+        // the version was removed on purpose: the game goes into a forced
+        // update (the dialog has no LATER) pointing at the release that
+        // remains. Any other answer (timeout, 5xx, rate limit) stays
+        // advisory — an uncertain verdict never locks a player out.
+        bool ownGone = false;
+        {
+            HINTERNET s2 = nullptr, c2 = nullptr, r2 = nullptr;
+            const std::string ownTag = WORDMAN_VERSION;
+            const std::wstring ownPath = std::wstring(kOwnTagPath) +
+                                         std::wstring(ownTag.begin(), ownTag.end());
+            if (openGet(s2, c2, r2, kApiHost, ownPath.c_str()))
+                ownGone = responseStatus(r2) == 404;
+            closeHandles(r2, c2, s2);
+        }
+        if (ownGone) {
+            { std::lock_guard<std::mutex> lk(m_mtx); m_latest = tag; m_url = url; }
+            m_state.store(Revoked);       // this build was taken down: update or leave
+            return;
+        }
+    }
+
+    if (!isNewer(tag, WORDMAN_VERSION)) {
         m_state.store(UpToDate);                  // this build is the current release
         return;
     }
