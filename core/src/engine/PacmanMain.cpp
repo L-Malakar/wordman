@@ -356,6 +356,8 @@ static int gameMain()
     bool  passVisible = false;            // the LEVEL CLEAR screen is showing
     bool  nextLevelRequested = false;     // NEXT LEVEL was chosen
     float volumeToast = 0.f;          // time left for the little volume box
+    float volumeToastAge = 0.f;       // how long the CURRENT toast has been up (the fade-in
+                                      // runs once per appearance, never again per tick)
     bool  showInfo = false;           // the INFO screen is showing
     bool  showAbout = false;          // the ABOUT screen (links) is showing
     bool  showScores = false;         // the HIGH SCORES page (opened from the top bar)
@@ -1087,9 +1089,13 @@ static int gameMain()
         }                      // keeps running while the game is paused
         if (dipBlack > 0.f) dipBlack = std::max(0.f, dipBlack - realDt / 0.22f);   // the scene dip releases
         if (paused || confirmPausedGame) dt = 0.f;   // the confirm dialog freezes the game too
-        if (volumeToast > 0.f) volumeToast -= realDt;
+        if (volumeToast > 0.f) {
+            volumeToast -= realDt;
+            volumeToastAge += realDt;                 // the fade-in plays once per appearance;
+            if (volumeToast <= 0.f) volumeToastAge = 0.f;   // volume changes never replay it
+        }
         mouseIdle += realDt;
-        if (showSettings) volumeToast = 0.f;      // the settings screen shows the volume itself
+        if (showSettings) { volumeToast = 0.f; volumeToastAge = 0.f; }   // the settings screen shows the volume itself
         if (startLock > 0.f) startLock -= dt;
         gameMap.update(dt);   // runs the maze flash
 
@@ -1773,9 +1779,10 @@ static int gameMain()
                 else if (showInfo) infoPanel.draw(window);
                 else if (showAbout) aboutPanel.draw(window);
                 else if (showScores) scoresPanel.draw(window);
+                else if (showSkinInfo) skinInfoPanel.draw(window);
                 else          { drawSkinZoneBack(window); titlePanel.draw(window); drawSkinZonePreview(window); }
                 if (volumeToast > 0.f && !showSettings)   // the settings screen shows the volume on its own slider
-                    hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f);
+                    hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f, volumeToastAge);
                 hud.setLives(0);                      // no life icons on the home page
                 if (showQuitConfirm) quitPanel.draw(window);
                 hud.draw(window);
@@ -1806,7 +1813,7 @@ static int gameMain()
         if (updateVisible) updatePanel.draw(window);           // the update dialog sits on top of everything
         if (wordModeActive) wordMode.drawWordBar(window);
         if (volumeToast > 0.f && !paused && !showSettings && !showKeyBinds)
-            hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f);
+            hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f, volumeToastAge);
         hud.draw(window);
         drawDip();                                 // the scene-change dip covers everything drawn
         window.display();
