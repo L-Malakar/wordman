@@ -69,6 +69,11 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
 - **REVERSE teases on the mode select.** A fourth slot — REVERSE — sits
   under PAC-SNAKE, dull and unclickable, described as COMING SOON until
   the mode itself arrives (BACK moved down to make room).
+- **Docs refresh.** The README now covers the skin system, the key
+  bindings, the REVERSE teaser and the removed-version forced update, and
+  the file tree lists every v0.1.5 system. PRIVACY and SECURITY describe
+  the update check honestly — the one network feature the game has —
+  instead of claiming the game is fully offline.
 - **The skin info page is a Minecraft-style text box now.** The (i)
   page's content sits in a dark slab with the classic purple rim, and
   the box fades in and out smoothly on click instead of vanishing the
