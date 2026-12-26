@@ -747,12 +747,16 @@ static int gameMain()
                 break;
             case Menus::BtnUpdateNow: {            // one click: download, run the installer, quit
                 const UpdateChecker::State us = updater.state();
-                if (us == UpdateChecker::Available || us == UpdateChecker::Failed) {
+                if (us == UpdateChecker::Available || us == UpdateChecker::Failed ||
+                    us == UpdateChecker::Revoked) {
                     updater.startDownload();
                     updatePanelState = -1;         // the dialog follows into DOWNLOADING
                 }
                 break;
             }
+            case Menus::BtnUpdateExit:             // a removed version can only be left behind
+                window.close();
+                break;
             case Menus::BtnUpdateLater:
                 updater.dismiss();                 // not now - this launch stops asking
                 updateVisible = false;
@@ -1051,12 +1055,12 @@ static int gameMain()
                 quitForUpdate = true;          // the new installer is on screen: leave the game
                 window.close();
             }
-            // A failed DOWNLOAD keeps the dialog (TRY AGAIN); a bare failed
-            // CHECK — the offline case — must not: the modal cover made the
-            // About page unclickable right after CHECK UPDATE was pressed.
-            updateVisible = !updater.dismissed() &&
+            // A revoked version ignores LATER: the dialog cannot be dismissed,
+            // the game is not playable until it moves to the release that remains.
+            updateVisible = us == UpdateChecker::Revoked ||
+                            (!updater.dismissed() &&
                             (us == UpdateChecker::Available || us == UpdateChecker::Downloading ||
-                             (us == UpdateChecker::Failed && !updater.latestVersion().empty()));
+                             (us == UpdateChecker::Failed && !updater.latestVersion().empty())));
             const int key = int(us) * 1000 + updater.progress();
             if (updateVisible && key != updatePanelState) {
                 updatePanelState = key;
