@@ -59,6 +59,8 @@ public:
     void show();
 
     void draw(sf::RenderTarget& target);
+    void draw(sf::RenderTarget& target, float alphaMult);   // same draw under an extra alpha (smooth fade-outs)
+    void setMcBox(sf::FloatRect box);    // sit the page's content inside a Minecraft-style text box
     void drawVolumeToast(sf::RenderTarget& target, float volume01, bool muted,
                          float secondsLeft, float secondsTotal, float sinceAppear);
 
@@ -70,6 +72,8 @@ private:
     struct SliderItem { bool active = false; sf::Vector2f center; float width = 0.f;
                         float value = 0.f; bool dragging = false; };
 
+    sf::FloatRect m_mcBox = {};           // when set, the content sits inside a Minecraft-style box
+
     sf::Vector2f toMap(sf::Vector2f world) const { return (world - m_origin) / m_scale; }
     const ButtonItem* findButton(int id) const;
     void setFocusId(int id);            // records the glide start when the highlight moves
@@ -79,6 +83,7 @@ private:
                   sf::Color color, float size, Align align);
     void drawRect(sf::RenderTarget& t, sf::FloatRect rect, sf::Color fill,
                   sf::Color outline, float thickness);
+    void drawMcFrame(sf::RenderTarget& t, sf::FloatRect box);
     void setSliderFromMouse(sf::Vector2f mapPos);
     void drawGlyph(sf::RenderTarget& t, Icon icon, sf::Vector2f center, sf::Color color);
     void drawBitmap9(sf::RenderTarget& t, const char* const* rows,
