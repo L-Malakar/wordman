@@ -66,6 +66,11 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   and a locked skin's mission stays secret behind a goal: the box shows
   LEVEL + PTS, the info page says LOCKED until one run reaches that goal,
   then the real mission with its N/M progress appears.
+- **Another round of follow-ups.** The volume toast fades in once per
+  appearance — spinning the mouse wheel to change the volume no longer
+  makes it flicker out and back on every step. The locked skin's (i)
+  page actually shows now (the draw chain skipped it), and once a run
+  reaches a skin's goal the box swaps LEVEL + PTS for TASK OPEN.
 - **Auto-update with one click.** On every launch a background thread
   (WinHTTP, never blocking a frame) asks GitHub whether a release newer
   than this build exists. If it does, a dialog offers the update: UPDATE
