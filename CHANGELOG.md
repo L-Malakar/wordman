@@ -58,6 +58,14 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   live progress, and a fourth slot teases a COMING SOON skin. The About
   page's browser links go dull and unclickable when the update check
   reports the machine offline.
+- **Round of follow-ups.** Pressing CHECK UPDATE on an offline machine no
+  longer ends with the modal update dialog covering the About page — a
+  bare failed check only writes its verdict on the page now (a failed
+  DOWNLOAD still keeps the dialog with TRY AGAIN). The COMING SOON skin
+  wears a black silhouette and its info page just says "COMING SOON!!",
+  and a locked skin's mission stays secret behind a goal: the box shows
+  LEVEL + PTS, the info page says LOCKED until one run reaches that goal,
+  then the real mission with its N/M progress appears.
 - **Auto-update with one click.** On every launch a background thread
   (WinHTTP, never blocking a frame) asks GitHub whether a release newer
   than this build exists. If it does, a dialog offers the update: UPDATE
