@@ -612,15 +612,19 @@ static int gameMain()
     auto drawPacPreview = [&](sf::RenderWindow& target, int skinIdx, sf::Vector2f center) {
         const sf::Texture* tex = zoneTexture(skinIdx);
         if (!tex) return;
-        const bool locked = !Skins::isUnlocked(Skins::skinAt(skinIdx));
+        const Skins::Skin sk = Skins::skinAt(skinIdx);
+        const bool locked = !Skins::isUnlocked(sk);
         sf::Sprite s(*tex);
         s.setOrigin({tex->getSize().x / 2.f, tex->getSize().y / 2.f});
         s.setScale({2.6f * gameMap.getScale(), 2.6f * gameMap.getScale()});
         s.setPosition(center);
-        if (locked) s.setColor(sf::Color(105, 105, 105));   // greyed until it is earned
+        if (sk == Skins::Skin::ComingSoon)
+            s.setColor(sf::Color::Black);                    // the tease wears a black silhouette
+        else if (locked)
+            s.setColor(sf::Color(105, 105, 105));            // greyed until it is earned
         target.draw(s);
         if (!locked)
-            Skins::drawOverlays(target, Skins::skinAt(skinIdx), center, sf::Angle::Zero,
+            Skins::drawOverlays(target, sk, center, sf::Angle::Zero,
                                 2.6f * gameMap.getScale(), true);
     };
 
@@ -1045,9 +1049,12 @@ static int gameMain()
                 quitForUpdate = true;          // the new installer is on screen: leave the game
                 window.close();
             }
+            // A failed DOWNLOAD keeps the dialog (TRY AGAIN); a bare failed
+            // CHECK — the offline case — must not: the modal cover made the
+            // About page unclickable right after CHECK UPDATE was pressed.
             updateVisible = !updater.dismissed() &&
                             (us == UpdateChecker::Available || us == UpdateChecker::Downloading ||
-                             us == UpdateChecker::Failed);
+                             (us == UpdateChecker::Failed && !updater.latestVersion().empty()));
             const int key = int(us) * 1000 + updater.progress();
             if (updateVisible && key != updatePanelState) {
                 updatePanelState = key;
@@ -1592,8 +1599,12 @@ static int gameMain()
             audio.play(Sfx::ExtraLife);
         }
 
-        // (Skin missions are noted at their events: every ghost eaten, every
-        // level clear and every death update the progress and save it.)
+        // Skin missions: progress is noted at its events (ghosts eaten, level
+        // clears, deaths). A locked skin's MISSION stays secret until one run
+        // reaches its reveal level AND score — then the info page shows it.
+        if (gameState != GameState::Title) {
+            if (Skins::noteRunGate(level, scoreNow)) refreshTitle();
+        }
 
         // Siren / power-up / eyes loops (only while the game is running)
         audio.update();
