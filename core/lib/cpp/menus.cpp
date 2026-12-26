@@ -272,6 +272,18 @@ void Menus::buildUpdate(Panel& p, const std::string& ver, UpdateChecker::State s
         return;                        // nothing clickable: the download is already running
     }
     p.addText("UPDATE", {112.f, 64.f}, kYellow, 16.f);
+    if (st == UpdateChecker::Revoked) {
+        // This build's release was removed from GitHub on purpose: the game
+        // stays behind this dialog — UPDATE NOW or EXIT GAME, no LATER.
+        p.addText("UPDATE REQUIRED", {112.f, 56.f}, kRed, 16.f);
+        p.addText("V" + std::string(WORDMAN_VERSION) + " IS NO LONGER ON GITHUB", {112.f, 86.f}, kWhite, 8.f);
+        p.addText("UPDATE TO V" + ver + " TO KEEP PLAYING", {112.f, 98.f}, kRed, 8.f);
+        // UPDATE NOW is added first, so the arrow keys land on it first:
+        // updating is the way back into the game.
+        p.addButton(BtnUpdateNow, "UPDATE NOW", {72.f, 150.f}, {84.f, 18.f}, 8.f, Panel::Icon::Download);
+        p.addButton(BtnUpdateExit, "EXIT GAME", {152.f, 150.f}, {84.f, 18.f}, 8.f, Panel::Icon::Power);
+        return;
+    }
     if (st == UpdateChecker::Failed) {
         p.addText("FAILED", {112.f, 84.f}, kYellow, 16.f);
         p.addText("CHECK YOUR INTERNET", {112.f, 104.f}, kWhite, 8.f);
@@ -337,6 +349,9 @@ void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st
             note = "INSTALLING THE UPDATE..."; noteColor = kYellow; break;
         case UpdateChecker::Failed:
             note = "CHECK FAILED - OFFLINE?"; noteColor = kRed; break;
+        case UpdateChecker::Revoked:
+            versioned = std::string("V") + WORDMAN_VERSION + " WAS REMOVED";
+            note = versioned.c_str(); noteColor = kRed; break;
         default: break;
     }
     p.addText(note, {112.f, 100.f}, noteColor, 8.f);
