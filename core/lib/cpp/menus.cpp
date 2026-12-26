@@ -12,10 +12,12 @@ const sf::Color kWhite(222, 222, 255);
 const sf::Color kLocked(120, 120, 120);        // greyed skin names / previews
 const sf::Vector2f kBtn(116.f, 16.f);
 
-// One-line mission hints for the locked skins in the box; the full mission and
-// its N/M progress live on the info page (the (i) in the box's top-right).
-const char* missionShort(Skins::Skin s) {
-    return s == Skins::Skin::CookieMan ? "EAT GHOSTS" : "CLEAN 1-3";
+// The reveal-goal line for a locked skin whose mission is still secret; the
+// mission itself and its N/M progress live on the info page (the (i) in the
+// box's top-right corner) once the goal has been reached once.
+std::string gateLine(Skins::Skin s) {
+    return "REACH LEVEL " + std::to_string(Skins::gateLevel(s)) + " WITH " +
+           std::to_string(Skins::gateScore(s)) + " PTS";
 }
 std::string progressLine(Skins::Skin s) {
     if (s == Skins::Skin::CookieMan)
@@ -51,12 +53,14 @@ void Menus::buildTitle(Panel& p, Skins::Skin skin) {
     if (unlocked) {
         p.addText("EQUIPPED", {190.f, 163.f}, kCyan, 6.f);
     } else {
-        if (skin != Skins::Skin::ComingSoon) {         // the mission in short + how far it is
-            p.addText(missionShort(skin), {190.f, 159.f}, kRed, 6.f);
-            p.addText(progressLine(skin), {190.f, 167.f}, kRed, 6.f);
+        // A locked skin's box shows the goal a run must reach before its
+        // mission is revealed (the info page then stops saying LOCKED).
+        if (skin == Skins::Skin::MsPack || skin == Skins::Skin::CookieMan) {
+            p.addText("LEVEL " + std::to_string(Skins::gateLevel(skin)), {190.f, 159.f}, kRed, 6.f);
+            p.addText("+ " + std::to_string(Skins::gateScore(skin)) + " PTS", {190.f, 167.f}, kRed, 6.f);
         }
         // The (i) sits in the skin box's top-right corner while the skin shown
-        // is locked: it opens the mission page with the full goal + progress.
+        // is locked: it opens the info page (LOCKED, then the mission).
         p.addIconButton(BtnSkinInfo, Panel::Icon::Info, {214.f, 88.f}, {14.f, 12.f});
     }
 }
@@ -368,8 +372,9 @@ void Menus::buildScores(Panel& p, int classic, int word, int snake) {
     p.addButton(BtnScoresBack,     "BACK",      {112.f, 208.f}, kBtn, 8.f, Panel::Icon::Back);
 }
 
-// The locked skin's mission page (opened by the (i) in the skin box's corner):
-// the goal in plain words and the persisted N/M progress underneath.
+// The locked skin's info page (opened by the (i) in the skin box's corner):
+// LOCKED + the reveal goal until one run reaches it, then the mission and its
+// persisted N/M progress underneath.
 void Menus::buildSkinInfo(Panel& p, Skins::Skin s) {
     p.clear();
     p.setDim(235);
@@ -378,11 +383,13 @@ void Menus::buildSkinInfo(Panel& p, Skins::Skin s) {
     p.addText(Skins::displayName(s), {112.f, 26.f}, kYellow, 16.f);
 
     if (s == Skins::Skin::ComingSoon) {
-        p.addText("A NEW SKIN IS",  {112.f, 78.f}, kWhite);
-        p.addText("ON ITS WAY",     {112.f, 92.f}, kWhite);
+        p.addText("COMING SOON!!", {112.f, 84.f}, kOrange);
     } else if (unlocked) {
         p.addText("UNLOCKED!",               {112.f, 78.f}, kCyan);
         p.addText("EQUIP IT IN THE SKIN BOX", {112.f, 92.f}, kWhite);
+    } else if (!Skins::gateCrossed(s)) {   // not that good yet: the mission stays secret
+        p.addText("LOCKED!",   {112.f, 78.f}, kRed);
+        p.addText(gateLine(s), {112.f, 96.f}, kWhite, 6.f);
     } else if (s == Skins::Skin::MsPack) {
         p.addText("THE MISSION",        {112.f, 50.f}, kWhite, 6.f);
         p.addText("CLEAR LEVELS 1-3",   {112.f, 78.f}, kCyan);
