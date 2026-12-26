@@ -208,7 +208,12 @@ void Menus::buildModeSelect(Panel& p, bool comingSoon) {
     p.addButton(BtnSnakeMode, "PAC-SNAKE", {112.f, 170.f}, {128.f, 18.f}, 8.f, Panel::Icon::Restart);
     p.addText("YOUR TAIL KILLS GHOSTS", {112.f, 188.f}, kCyan, 6.f);
 
-    p.addButton(BtnBack, "BACK", {112.f, 214.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+    // The 4th slot is a teaser: dull, unclickable and described as coming
+    // soon until the mode actually arrives.
+    p.addButton(BtnReverse, "REVERSE", {112.f, 206.f}, {128.f, 18.f}, 8.f, Panel::Icon::Restart, false);
+    p.addText("COMING SOON!", {112.f, 220.f}, kRed, 6.f);
+
+    p.addButton(BtnBack, "BACK", {112.f, 236.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildWordSlot(Panel& p, bool finished, int letters) {
@@ -398,6 +403,7 @@ void Menus::buildScores(Panel& p, int classic, int word, int snake) {
 void Menus::buildSkinInfo(Panel& p, Skins::Skin s) {
     p.clear();
     p.setDim(235);
+    p.setMcBox(sf::FloatRect({16.f, 10.f}, {192.f, 216.f}));   // the Minecraft-style text box
 
     const bool unlocked = Skins::isUnlocked(s);
     p.addText(Skins::displayName(s), {112.f, 26.f}, kYellow, 16.f);
