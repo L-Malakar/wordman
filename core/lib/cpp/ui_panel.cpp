@@ -170,7 +170,14 @@ void Panel::mouseReleased() { m_slider.dragging = false; }
 void Panel::drawText(sf::RenderTarget& t, const std::string& s, sf::Vector2f pos,
                      sf::Color color, float size, Align align) {
     if (!g_loaded) return;
-    sf::Text text(g_font, s, 8);
+    // v0.1.5 optimizer pass: every drawn frame used to build a fresh sf::Text
+    // per string - a small heap allocation each time, dozens of them per
+    // frame across all screens, for the whole life of the game. One scratch
+    // object reused in place does the same job: drawing is single-threaded
+    // and the font never changes, so sharing it is safe. The static only
+    // initializes on the first call, which happens after the font loaded.
+    static sf::Text text(g_font, "", 8);
+    text.setString(s);
     text.setFillColor(tint(color));
     float w = 8.f * static_cast<float>(s.size());
     float ox = (align == Align::Center) ? w / 2.f : (align == Align::Right ? w : 0.f);
