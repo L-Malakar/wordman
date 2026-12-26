@@ -60,7 +60,7 @@ public:
 
     void draw(sf::RenderTarget& target);
     void drawVolumeToast(sf::RenderTarget& target, float volume01, bool muted,
-                         float secondsLeft, float secondsTotal);
+                         float secondsLeft, float secondsTotal, float sinceAppear);
 
 private:
     struct TextItem   { std::string text; sf::Vector2f pos; sf::Color color; float size; Align align; };
