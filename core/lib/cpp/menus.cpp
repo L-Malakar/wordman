@@ -194,19 +194,25 @@ void Menus::buildUninstallWarning(Panel& p) {
     p.addButton(BtnQuitYes,    "CONTINUE", {72.f, 186.f},  {72.f, 18.f});
 }
 
-void Menus::buildModeSelect(Panel& p, bool comingSoon) {
+void Menus::buildModeSelect(Panel& p, bool comingSoon, bool wordUnlocked, bool snakeUnlocked) {
     p.clear();
     p.addText("SELECT MODE", {112.f, 40.f}, kYellow, 16.f);
 
     p.addButton(BtnClassic, "CLASSIC", {112.f, 86.f}, {128.f, 18.f}, 8.f, Panel::Icon::Play);
     p.addText("THE ARCADE GAME", {112.f, 104.f}, kCyan, 6.f);
 
-    p.addButton(BtnWordMode, "WORD FINDING", {112.f, 128.f}, {128.f, 18.f}, 8.f, Panel::Icon::Letter);
-    if (comingSoon) p.addText("COMING SOON!", {112.f, 148.f}, kRed, 8.f);
-    else            p.addText("COLLECT THE SECRET WORD", {112.f, 146.f}, kCyan, 6.f);
+    // Word Finding and PAC-SNAKE are earned in Classic (score AND level in
+    // one run) and stay dull until then; the (i) on the right explains it.
+    p.addButton(BtnWordMode, "WORD FINDING", {112.f, 128.f}, {128.f, 18.f}, 8.f, Panel::Icon::Letter, wordUnlocked);
+    if (!wordUnlocked)   p.addText("LOCKED - SEE (I)", {112.f, 146.f}, kRed, 6.f);
+    else if (comingSoon) p.addText("COMING SOON!", {112.f, 148.f}, kRed, 8.f);
+    else                 p.addText("COLLECT THE SECRET WORD", {112.f, 146.f}, kCyan, 6.f);
 
-    p.addButton(BtnSnakeMode, "PAC-SNAKE", {112.f, 170.f}, {128.f, 18.f}, 8.f, Panel::Icon::Restart);
-    p.addText("YOUR TAIL KILLS GHOSTS", {112.f, 188.f}, kCyan, 6.f);
+    p.addButton(BtnSnakeMode, "PAC-SNAKE", {112.f, 170.f}, {128.f, 18.f}, 8.f, Panel::Icon::Restart, snakeUnlocked);
+    if (!snakeUnlocked) p.addText("LOCKED - SEE (I)", {112.f, 188.f}, kRed, 6.f);
+    else                p.addText("YOUR TAIL KILLS GHOSTS", {112.f, 188.f}, kCyan, 6.f);
+
+    p.addIconButton(BtnModesInfo, Panel::Icon::Info, {214.f, 148.f}, {14.f, 12.f});
 
     // The 4th slot is a teaser: dull, unclickable and described as coming
     // soon until the mode actually arrives.
@@ -429,4 +435,37 @@ void Menus::buildSkinInfo(Panel& p, Skins::Skin s) {
     }
 
     p.addButton(BtnSkinInfoBack, "BACK", {112.f, 210.f}, kBtn, 8.f, Panel::Icon::Back);
+}
+
+// The (i) on SELECT MODE: how the locked modes are earned. Same page style as
+// the skin mission box - a Minecraft-style text box over a dim screen, with
+// the current unlock state shown per mode.
+void Menus::buildModeInfo(Panel& p, bool wordUnlocked, bool snakeUnlocked) {
+    p.clear();
+    p.setDim(235);
+    p.setMcBox(sf::FloatRect({16.f, 10.f}, {192.f, 216.f}));
+
+    p.addText("HOW TO UNLOCK", {112.f, 26.f}, kYellow, 16.f);
+
+    p.addText("WORD FINDING", {112.f, 58.f}, kCyan);
+    if (wordUnlocked) {
+        p.addText("UNLOCKED!", {112.f, 78.f}, kCyan);
+    } else {
+        p.addText("REACH 1000 POINTS",      {112.f, 76.f}, kWhite, 6.f);
+        p.addText("AND LEVEL 2 IN CLASSIC", {112.f, 88.f}, kWhite, 6.f);
+    }
+
+    p.addText("PAC-SNAKE", {112.f, 116.f}, kCyan);
+    if (snakeUnlocked) {
+        p.addText("UNLOCKED!", {112.f, 136.f}, kCyan);
+    } else {
+        p.addText("REACH 2000 POINTS",      {112.f, 134.f}, kWhite, 6.f);
+        p.addText("AND LEVEL 4 IN CLASSIC", {112.f, 146.f}, kWhite, 6.f);
+    }
+
+    p.addText("SCORE AND LEVEL IN THE SAME",  {112.f, 174.f}, kWhite, 6.f);
+    p.addText("CLASSIC RUN TO UNLOCK A MODE", {112.f, 186.f}, kWhite, 6.f);
+    p.addText("REVERSE COMES LATER!",         {112.f, 198.f}, kOrange, 6.f);
+
+    p.addButton(BtnModesInfoBack, "BACK", {112.f, 210.f}, kBtn, 8.f, Panel::Icon::Back);
 }
