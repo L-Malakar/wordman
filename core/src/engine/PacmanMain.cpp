@@ -954,16 +954,16 @@ static int gameMain()
                 showSkinInfo = true;
                 break;
             case Menus::BtnSkinInfoBack: uiSfx = Sfx::Back; showSkinInfo = false; break;
-            case Menus::BtnModeInfoClassic:        // each mode row's (i): its own info page
-                Menus::buildModeInfo(modeInfoPanel, Menus::MiClassic, wordModeUnlocked, snakeModeUnlocked);
-                showModeInfo = true;
-                break;
-            case Menus::BtnModeInfoWord:
-                Menus::buildModeInfo(modeInfoPanel, Menus::MiWord, wordModeUnlocked, snakeModeUnlocked);
+            case Menus::BtnModeInfoWord:           // a locked mode row's (i): its unlock rule
+                Menus::buildModeInfo(modeInfoPanel, Menus::MiWord);
                 showModeInfo = true;
                 break;
             case Menus::BtnModeInfoSnake:
-                Menus::buildModeInfo(modeInfoPanel, Menus::MiSnake, wordModeUnlocked, snakeModeUnlocked);
+                Menus::buildModeInfo(modeInfoPanel, Menus::MiSnake);
+                showModeInfo = true;
+                break;
+            case Menus::BtnModeInfoSoon:           // the COMING SOON slot's (i): the page only says COMING SOON!!
+                Menus::buildModeInfo(modeInfoPanel, Menus::MiSoon);
                 showModeInfo = true;
                 break;
             case Menus::BtnModesInfoBack: uiSfx = Sfx::Back; showModeInfo = false; break;
@@ -1232,7 +1232,7 @@ static int gameMain()
                         // testing the flags used to hijack the arrows for volume there
                         // instead of moving the highlight
                         const bool volumeArrows = nav == &pausePanel || nav == &settingsPanel;
-                        if (volumeArrows && (left || right))
+                        if (volumeArrows && (left || right) && !audio.muted())   // muted: the arrows navigate instead
                             changeVolume(right ? 5.f : -5.f);          // pause/settings themselves: left/right = volume
                         else if (up)    menuDir(0, -1);
                         else if (down)  menuDir(0, +1);
@@ -1376,6 +1376,7 @@ static int gameMain()
                 changeVolume(wheel->delta > 0.f ? 5.f : -5.f);
 
             Panel* panel = activePanel();
+            if (panel) panel->setSliderLocked(audio.muted());   // muted: the volume bar freezes (no drag, no change)
             if (const auto* moved = event->getIf<sf::Event::MouseMoved>()) {
                 if (panel) {
                     panel->mouseMoved(window.mapPixelToCoords(moved->position));
