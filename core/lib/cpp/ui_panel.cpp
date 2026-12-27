@@ -63,6 +63,10 @@ void Panel::setSlider(sf::Vector2f center, float width, float value01) {
     m_slider.dragging = false;
 }
 
+void Panel::setSliderLocked(bool locked) {
+    m_slider.locked = locked;          // muted volume: the bar freezes until un-mute
+}
+
 void Panel::setSliderFromMouse(sf::Vector2f mapPos) {
     float left = m_slider.center.x - m_slider.width / 2.f;
     m_slider.value = std::clamp((mapPos.x - left) / m_slider.width, 0.f, 1.f);
@@ -149,7 +153,7 @@ void Panel::mouseMoved(sf::Vector2f world) {
 int Panel::mousePressed(sf::Vector2f world) {
     sf::Vector2f m = toMap(world);
 
-    if (m_slider.active) {
+    if (m_slider.active && !m_slider.locked) {   // a locked bar (muted) never starts a drag
         sf::FloatRect hit({m_slider.center.x - m_slider.width / 2.f - 4.f, m_slider.center.y - 8.f},
                           {m_slider.width + 8.f, 16.f});
         if (hit.contains(m)) {
