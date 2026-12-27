@@ -119,15 +119,16 @@ gc-sections) and the CI UPX-packs the binaries, so the download stays small.
   RESET SCORES together with the others. **Locked until earned:** reach
   2000 points and level 4 in one Classic run.
 - **REVERSE** *(coming soon)* — the fourth slot on the mode select screen:
-  shown dull and unclickable and described as COMING SOON until the mode
-  itself arrives.
+  it shows only the words COMING SOON — dull, unclickable and nameless
+  until the mode itself arrives.
 
 Word Finding and PAC-SNAKE start locked: on SELECT MODE they sit dull with
-a red LOCKED tag, and an (i) button on the right of the list opens a
-Minecraft-style info page (same style as the skin mission box) spelling out
-the exact rules. The check runs the moment a level is cleared; unlocks are
-permanent — saved in `modes.txt` next to the other saves — and RESET SCORES
-never takes them away.
+a red LOCKED tag, and every mode row carries its own (i) button on the
+right. It opens a per-mode Minecraft-style info page (same style as the
+skin mission box): Classic's page tells its story, the locked pages spell
+out the exact rules. The check runs the moment a level is cleared; unlocks
+are permanent — saved in `modes.txt` next to the other saves — and RESET
+SCORES never takes them away.
 
 ## Ghost AI
 | Ghost  | Chase behavior                                   | Scatter corner |
