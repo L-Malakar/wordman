@@ -318,6 +318,13 @@ void Panel::drawVolumeToast(sf::RenderTarget& target, float volume01, bool muted
     m_alphaEff = saved;
 }
 
+bool Panel::volumeToastHit(sf::Vector2f world) const {
+    // The same box drawVolumeToast paints, in this panel's local space; toMap
+    // is the exact mapping mousePressed uses for button rects, so a click on
+    // the toast is as precise as a click on a button.
+    return sf::FloatRect({64.f, 112.f}, {96.f, 28.f}).contains(toMap(world));
+}
+
 void Panel::keyNavigate(int delta) {
     if (m_buttons.empty()) return;
     const int n = static_cast<int>(m_buttons.size());
