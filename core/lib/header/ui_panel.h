@@ -29,6 +29,7 @@ public:
     void addButton(int id, const std::string& label, sf::Vector2f center, sf::Vector2f size,
                    float textSize = 8.f, Icon icon = Icon::None, bool enabled = true);
     void setSlider(sf::Vector2f center, float width, float value01);
+    void setSliderLocked(bool locked);   // a locked bar ignores the mouse (freezes the volume while muted)
     void addIconButton(int id, Icon icon, sf::Vector2f center, sf::Vector2f size);
 
     float sliderValue()    const { return m_slider.value; }      // 0..1
@@ -71,7 +72,7 @@ private:
                         float anim = 0.f; float textSize = 8.f; Icon icon = Icon::None;
                         bool enabled = true; };   // anim: 0..1 hover/focus easing
     struct SliderItem { bool active = false; sf::Vector2f center; float width = 0.f;
-                        float value = 0.f; bool dragging = false; };
+                        float value = 0.f; bool dragging = false; bool locked = false; };
 
     sf::FloatRect m_mcBox = {};           // when set, the content sits inside a Minecraft-style box
 
