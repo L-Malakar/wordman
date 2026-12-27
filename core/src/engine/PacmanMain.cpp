@@ -954,8 +954,16 @@ static int gameMain()
                 showSkinInfo = true;
                 break;
             case Menus::BtnSkinInfoBack: uiSfx = Sfx::Back; showSkinInfo = false; break;
-            case Menus::BtnModesInfo:              // the (i) on SELECT MODE: how to unlock the locked modes
-                Menus::buildModeInfo(modeInfoPanel, wordModeUnlocked, snakeModeUnlocked);
+            case Menus::BtnModeInfoClassic:        // each mode row's (i): its own info page
+                Menus::buildModeInfo(modeInfoPanel, Menus::MiClassic, wordModeUnlocked, snakeModeUnlocked);
+                showModeInfo = true;
+                break;
+            case Menus::BtnModeInfoWord:
+                Menus::buildModeInfo(modeInfoPanel, Menus::MiWord, wordModeUnlocked, snakeModeUnlocked);
+                showModeInfo = true;
+                break;
+            case Menus::BtnModeInfoSnake:
+                Menus::buildModeInfo(modeInfoPanel, Menus::MiSnake, wordModeUnlocked, snakeModeUnlocked);
                 showModeInfo = true;
                 break;
             case Menus::BtnModesInfoBack: uiSfx = Sfx::Back; showModeInfo = false; break;
