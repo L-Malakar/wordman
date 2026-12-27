@@ -63,6 +63,7 @@ public:
     void setMcBox(sf::FloatRect box);    // sit the page's content inside a Minecraft-style text box
     void drawVolumeToast(sf::RenderTarget& target, float volume01, bool muted,
                          float secondsLeft, float secondsTotal, float sinceAppear);
+    bool volumeToastHit(sf::Vector2f world) const;   // true when a view-coordinate click lands on the volume toast
 
 private:
     struct TextItem   { std::string text; sf::Vector2f pos; sf::Color color; float size; Align align; };
