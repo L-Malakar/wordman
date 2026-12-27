@@ -1335,7 +1335,18 @@ static int gameMain()
                 }
             }
             if (const auto* press = event->getIf<sf::Event::MouseButtonPressed>()) {
-                if (panel && press->button == sf::Mouse::Button::Left) {
+                // v0.1.5: the volume toast is clickable - one click mutes or
+                // un-mutes, the same swap the SOUND button makes. The toast
+                // swallows the click so nothing underneath reacts to it.
+                const bool toastClick = press->button == sf::Mouse::Button::Left
+                    && volumeToast > 0.f && !showSettings
+                    && hudPanel.volumeToastHit(window.mapPixelToCoords(press->position));
+                if (toastClick) {
+                    audio.toggleMute();
+                    volumeToast = 1.5f;    // stay up so the MUTED/VOLUME swap is visible
+                    if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
+                }
+                if (panel && press->button == sf::Mouse::Button::Left && !toastClick) {
                     int id = panel->mousePressed(window.mapPixelToCoords(press->position));
                     if ((paused || showSettings) && panel->sliderDragging())
                         audio.setVolume(panel->sliderValue() * 100.f, false);   // saved when the mouse is released
