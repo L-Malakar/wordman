@@ -82,6 +82,36 @@ static void openUrl(const std::string& url)
 #endif
 }
 
+// v0.1.5: the mode unlocks. Word Finding and PAC-SNAKE are earned in Classic
+// (score AND level in one run) and stay unlocked forever; the pair is saved
+// in its own tiny file so it travels with the other saves.
+bool wordModeUnlocked  = false;
+bool snakeModeUnlocked = false;
+
+void loadModeUnlocks()
+{
+    std::ifstream f("main/Data/User_data/modes.txt");
+    if (!f) return;                        // fresh install: both modes locked
+    std::string line;
+    while (std::getline(f, line)) {
+        const auto eq = line.find('=');
+        if (eq == std::string::npos) continue;
+        const bool on = line.substr(eq + 1) == "1";
+        if      (line.substr(0, eq) == "word")  wordModeUnlocked  = on;
+        else if (line.substr(0, eq) == "snake") snakeModeUnlocked = on;
+    }
+}
+
+void saveModeUnlocks()
+{
+    std::error_code ec;
+    std::filesystem::create_directories("main/Data/User_data", ec);
+    std::ofstream f("main/Data/User_data/modes.txt");
+    if (!f) return;
+    f << "word="  << (wordModeUnlocked  ? 1 : 0) << "\n"
+      << "snake=" << (snakeModeUnlocked ? 1 : 0) << "\n";
+}
+
 #ifdef _WIN32
 // Returns the folder THIS exe lives in (no trailing slash); empty on failure.
 static std::wstring exeFolder()
@@ -304,6 +334,7 @@ static int gameMain()
         return 1;
     hud.setTransform(gameMap.getPosition(), gameMap.getScale());
     hud.loadHighScore("main/Data/User_data/highscore.txt");
+    loadModeUnlocks();                     // Word Finding and PAC-SNAKE may already be earned
 
     TitleScreen title;
     if (!title.load("main/assets"))
@@ -365,14 +396,16 @@ static int gameMain()
     float skinInfoFade = 0.f;         // its Minecraft-style text box fades in and out smoothly
     bool  showModeSelect = false;     // the SELECT MODE screen is showing
     bool  modeComingSoon = false;     // "COMING SOON!" is showing
+    bool  showModeInfo = false;       // the (i) on SELECT MODE: the unlock rules page
+    float modeInfoFade = 0.f;         // its Minecraft-style text box fades in and out smoothly
     bool  classicRequested = false;   // CLASSIC was chosen
     bool  snakeRequested = false;     // PAC-SNAKE was chosen
 
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
         return 1;
-    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel, skinInfoPanel;
-    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel, &skinInfoPanel})
+    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel, skinInfoPanel, modeInfoPanel;
+    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel, &skinInfoPanel, &modeInfoPanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
     int  skinPreview = Skins::index(Skins::selected());   // what the home zone shows right now
     float  previewClock = 0.f;            // the zone's GIF clock (it keeps chomping)
@@ -712,7 +745,7 @@ static int gameMain()
             case Menus::BtnPlay:
                 showModeSelect = true;                 // choose Classic or Word Finding first
                 modeComingSoon = false;
-                Menus::buildModeSelect(modePanel, false);
+                Menus::buildModeSelect(modePanel, false, wordModeUnlocked, snakeModeUnlocked);
                 startLock = 0.4f;                      // the same key press must not also pick a mode
                 break;
             case Menus::BtnSkip:
@@ -921,6 +954,11 @@ static int gameMain()
                 showSkinInfo = true;
                 break;
             case Menus::BtnSkinInfoBack: uiSfx = Sfx::Back; showSkinInfo = false; break;
+            case Menus::BtnModesInfo:              // the (i) on SELECT MODE: how to unlock the locked modes
+                Menus::buildModeInfo(modeInfoPanel, wordModeUnlocked, snakeModeUnlocked);
+                showModeInfo = true;
+                break;
+            case Menus::BtnModesInfoBack: uiSfx = Sfx::Back; showModeInfo = false; break;
             case Menus::BtnKeyBinds:
                 showKeyBinds = true;                   // the rebind screen — from settings or mid-game
                 showSettings = false;
@@ -944,7 +982,7 @@ static int gameMain()
                     showWordSlot = false;
                     showModeSelect = true;
                     modeComingSoon = false;
-                    Menus::buildModeSelect(modePanel, false);
+                    Menus::buildModeSelect(modePanel, false, wordModeUnlocked, snakeModeUnlocked);
                 } else {
                     const bool fromBinds = showKeyBinds;
                     const bool backToPass = bindsFromPass;
@@ -978,6 +1016,7 @@ static int gameMain()
         if (showAbout) return &aboutPanel;
         if (showScores) return &scoresPanel;       // the HIGH SCORES page (title only)
         if (showSkinInfo) return &skinInfoPanel;   // a locked skin's mission page (title only)
+        if (showModeInfo) return &modeInfoPanel;   // the SELECT MODE (i) page (mode select stays behind it)
         if (paused) return &pausePanel;
         switch (gameState) {
             case GameState::Title:       return showWordSlot ? &slotPanel : (showModeSelect ? &modePanel : (showInfo ? &infoPanel : &titlePanel));
@@ -1038,6 +1077,7 @@ static int gameMain()
         else if (showInfo)        showInfo = false;
         else if (showAbout)       showAbout = false;
         else if (showScores)      showScores = false;
+        else if (showModeInfo)    showModeInfo = false;
         else if (showSkinInfo)    showSkinInfo = false;
         else if (paused)          setPausedState(false);
         else if (gameState == GameState::WordSpin) skipSpin = true;
@@ -1101,6 +1141,7 @@ static int gameMain()
         }
         mouseIdle += realDt;
         skinInfoFade = Motion::approach(skinInfoFade, showSkinInfo ? 1.f : 0.f, 9.f, realDt);   // the (i) box: smooth appear AND disappear
+        modeInfoFade = Motion::approach(modeInfoFade, showModeInfo ? 1.f : 0.f, 9.f, realDt);   // the SELECT MODE (i) box: same smooth appear AND disappear
         if (showSettings) { volumeToast = 0.f; volumeToastAge = 0.f; }   // the settings screen shows the volume itself
         if (startLock > 0.f) startLock -= dt;
         gameMap.update(dt);   // runs the maze flash
@@ -1235,7 +1276,7 @@ static int gameMain()
                 if (key->code == sf::Keyboard::Key::Escape && showWordSlot) {
                     showWordSlot = false;
                     showModeSelect = true;
-                    Menus::buildModeSelect(modePanel, false);
+                    Menus::buildModeSelect(modePanel, false, wordModeUnlocked, snakeModeUnlocked);
                     audio.play(Sfx::Back);
                 }
                 {
@@ -1489,6 +1530,18 @@ static int gameMain()
             // the clean streak alive (any death resets it; best attempt is kept).
             const Skins::Skin levelWon = Skins::noteLevelCleared(level, runDeaths);
             if (levelWon != Skins::Skin::None) announceSkin(levelWon);
+            // The mode unlocks watch the same moment: the level being entered
+            // with the score already banked earns Word Finding (1000 + level 2)
+            // and PAC-SNAKE (2000 + level 4) for good. Unlocks never reset.
+            const int levelReached = level + 1;
+            if (!wordModeUnlocked && levelReached >= 2 && eatSystem.getScore() >= 1000) {
+                wordModeUnlocked = true;
+                saveModeUnlocks();
+            }
+            if (!snakeModeUnlocked && levelReached >= 4 && eatSystem.getScore() >= 2000) {
+                snakeModeUnlocked = true;
+                saveModeUnlocks();
+            }
             if (wordModeActive) {                              // faster word = bigger bonus
                 wordBonus = wordMode.timeBonus();
                 eatSystem.addScore(wordBonus);
@@ -1754,7 +1807,7 @@ static int gameMain()
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RAlt)) {
                 showModeSelect = true;                         // choose a mode first
                 modeComingSoon = false;
-                Menus::buildModeSelect(modePanel, false);
+                Menus::buildModeSelect(modePanel, false, wordModeUnlocked, snakeModeUnlocked);
                 startLock = 0.4f;
             }
             if (classicRequested || wordModeRequested || snakeRequested) {
@@ -1790,7 +1843,10 @@ static int gameMain()
             } else {
                 if (!showModeSelect && !showWordSlot) title.draw(window);
                 if (showWordSlot) { slot.draw(window); slotPanel.draw(window); }
-                else if (showModeSelect) modePanel.draw(window);
+                else if (showModeSelect || modeInfoFade > 0.01f) {
+                    modePanel.draw(window);
+                    if (showModeInfo || modeInfoFade > 0.01f) modeInfoPanel.draw(window, modeInfoFade);
+                }
                 else if (showSettings) settingsPanel.draw(window);
                 else if (showKeyBinds) keyBindsPanel.draw(window);
                 else if (showInfo) infoPanel.draw(window);
