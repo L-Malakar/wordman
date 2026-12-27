@@ -123,12 +123,13 @@ gc-sections) and the CI UPX-packs the binaries, so the download stays small.
   until the mode itself arrives.
 
 Word Finding and PAC-SNAKE start locked: on SELECT MODE they sit dull with
-a red LOCKED tag, and every mode row carries its own (i) button on the
-right. It opens a per-mode Minecraft-style info page (same style as the
-skin mission box): Classic's page tells its story, the locked pages spell
-out the exact rules. The check runs the moment a level is cleared; unlocks
-are permanent — saved in `modes.txt` next to the other saves — and RESET
-SCORES never takes them away.
+a red LOCKED tag, and a locked row carries its own (i) button on the right,
+close to the button, that opens a Minecraft-style rule page (same style as
+the skin mission box). The (i) disappears once the mode is unlocked —
+Classic never has one — and even the COMING SOON slot keeps an (i) whose
+page only says COMING SOON!!. The check runs the moment a level is cleared;
+unlocks are permanent — saved in `modes.txt` next to the other saves — and
+RESET SCORES never takes them away.
 
 ## Ghost AI
 | Ghost  | Chase behavior                                   | Scatter corner |
@@ -148,8 +149,10 @@ SCORES never takes them away.
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
 - **Settings** — a volume slider with a volume toast when you scroll the
-  wheel; click the toast itself to mute or un-mute. Fullscreen, RESET SCORES
-  per mode and a real uninstaller in "Apps & features" (installed copy only).
+  wheel; click the toast itself to mute or un-mute. While muted the slider
+  and the volume arrow keys freeze — unmute first, then set the level.
+  Fullscreen, RESET SCORES per mode and a real uninstaller in "Apps &
+  features" (installed copy only).
 
 # File structure-
 ```
