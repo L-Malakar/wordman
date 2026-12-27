@@ -74,6 +74,16 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   the file tree lists every v0.1.5 system. PRIVACY and SECURITY describe
   the update check honestly — the one network feature the game has —
   instead of claiming the game is fully offline.
+- **Click the volume toast to mute.** The wheel already steps the volume
+  and pops the toast; now one click on that toast toggles mute/un-mute —
+  the toast stays up and swaps to MUTED in red until you click again, and
+  the click never leaks to whatever sits under the toast.
+- **License and docs polish.** The tagline line is gone from the README and
+  a Developer section introduces the maker of the game with the other
+  projects on the GitHub page. LICENSE keeps the same MIT grant but is
+  customized for Word-Man: the copyright in the developer's name and a
+  plain-words guide to what the license means for the code, the assets
+  and forks.
 - **The skin info page is a Minecraft-style text box now.** The (i)
   page's content sits in a dark slab with the classic purple rim, and
   the box fades in and out smoothly on click instead of vanishing the
