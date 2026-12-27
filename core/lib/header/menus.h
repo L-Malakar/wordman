@@ -6,7 +6,8 @@
 
 // What each screen looks like. The ids are what Panel::mousePressed returns.
 namespace Menus {
-enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall, BtnKeyBinds, BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight, BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight, BtnBindPause, BtnBindMute, BtnBindsReset, BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight, BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight, BtnBindRPause, BtnBindRMute, BtnSnakeMode, BtnSkinPrev, BtnSkinNext, BtnUpdateNow, BtnUpdateLater, BtnCheckUpdate, BtnScores, BtnScoresBack, BtnResetClassic, BtnResetWord, BtnResetSnake, BtnResetAllScores, BtnSkinInfo, BtnSkinInfoBack, BtnUpdateExit, BtnReverse, BtnModesInfo, BtnModesInfoBack };
+enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall, BtnKeyBinds, BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight, BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight, BtnBindPause, BtnBindMute, BtnBindsReset, BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight, BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight, BtnBindRPause, BtnBindRMute, BtnSnakeMode, BtnSkinPrev, BtnSkinNext, BtnUpdateNow, BtnUpdateLater, BtnCheckUpdate, BtnScores, BtnScoresBack, BtnResetClassic, BtnResetWord, BtnResetSnake, BtnResetAllScores, BtnSkinInfo, BtnSkinInfoBack, BtnUpdateExit, BtnReverse, BtnModeInfoClassic, BtnModeInfoWord, BtnModeInfoSnake, BtnModesInfoBack };
+enum ModeInfoPage { MiClassic, MiWord, MiSnake };   // which mode row's (i) was pressed
 
 void buildTitle(Panel& p, Skins::Skin skin);                // PLAY / INFO / QUIT + the skin zone
 void buildHudButtons(Panel& p);                              // the little pause button while playing
@@ -26,5 +27,5 @@ void buildInfo(Panel& p);                                    // controls and cre
 void buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st, bool offline = false);   // links: source, bugs, features, dev - plus the live updater line (CHECK UPDATE answers here); offline = the check says this machine has no internet: the browser links go dull
 void buildScores(Panel& p, int classic, int word, int snake);   // HIGH SCORES: the best run on each of the three maps
 void buildSkinInfo(Panel& p, Skins::Skin s);                    // a locked skin's mission page: the goal and its N/M progress
-void buildModeInfo(Panel& p, bool wordUnlocked, bool snakeUnlocked);   // the (i) on SELECT MODE: the unlock rules for the locked modes
+void buildModeInfo(Panel& p, ModeInfoPage m, bool wordUnlocked, bool snakeUnlocked);   // a mode row's own (i): a per-mode info page (rules for the locked ones)
 }
