@@ -108,17 +108,26 @@ gc-sections) and the CI UPX-packs the binaries, so the download stays small.
   with their original personalities.
 - **Word Finding** — the slot machine draws a word and hides its letters in
   the maze instead of some dots; collect them all to win, with NO power
-  pellets in the maze — the hard mode. Its own high score.
+  pellets in the maze — the hard mode. Its own high score. **Locked until
+  earned:** reach 1000 points and level 2 in one Classic run.
 - **PAC-SNAKE** *(new in 0.1.4)* — Pac-Man meets Snake: every tile he leaves
   becomes part of a tail that follows his exact path. The tail eats ghosts
   (+200 each, same frightened flow) and kills *you* on touch. It grows
   3 tiles per dot (cap 60) and melts 1 tile per 1.5 s, turns solid only
   0.4 s after the head left, forgives all crossing while a power pellet
   runs, and the tunnel teleports over it. Its own high score, wiped by
-  RESET SCORES together with the others.
+  RESET SCORES together with the others. **Locked until earned:** reach
+  2000 points and level 4 in one Classic run.
 - **REVERSE** *(coming soon)* — the fourth slot on the mode select screen:
   shown dull and unclickable and described as COMING SOON until the mode
   itself arrives.
+
+Word Finding and PAC-SNAKE start locked: on SELECT MODE they sit dull with
+a red LOCKED tag, and an (i) button on the right of the list opens a
+Minecraft-style info page (same style as the skin mission box) spelling out
+the exact rules. The check runs the moment a level is cleared; unlocks are
+permanent — saved in `modes.txt` next to the other saves — and RESET SCORES
+never takes them away.
 
 ## Ghost AI
 | Ghost  | Chase behavior                                   | Scatter corner |
