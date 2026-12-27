@@ -1,5 +1,4 @@
 # Word-Man
-The game with mixer of word finding genre!
 
 <div align="center">
   <img src=".github/name.png" alt="WORD-MAN" width="420">
@@ -139,8 +138,8 @@ gc-sections) and the CI UPX-packs the binaries, so the download stays small.
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
 - **Settings** — a volume slider with a volume toast when you scroll the
-  wheel, mute, fullscreen, RESET SCORES per mode and a real uninstaller in
-  "Apps & features" (installed copy only).
+  wheel; click the toast itself to mute or un-mute. Fullscreen, RESET SCORES
+  per mode and a real uninstaller in "Apps & features" (installed copy only).
 
 # File structure-
 ```
@@ -312,5 +311,22 @@ distribution. If you reuse them somewhere else, please credit Word-Man.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to set up the project and send pull requests.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — the rules of this community.
 - [SECURITY.md](SECURITY.md) — how to report a security problem privately.
-- [PRIVACY.md](PRIVACY.md) — what the game stores on your computer (spoiler: it is fully offline).
+- [PRIVACY.md](PRIVACY.md) — what the game stores on your computer and its one network feature (the update check).
 - [CHANGELOG.md](CHANGELOG.md) — what changed in each version.
+
+# Developer
+
+Word-Man is built by **Lalmohan Malakar** ([@L-Malakar](https://github.com/L-Malakar)) —
+"builder, game maker, always chasing the next idea worth shipping." Word-Man is
+the C++/SFML arcade side of that idea list; the rest of it lives on the same
+GitHub page:
+
+- [LLOF](https://github.com/L-Malakar/LLOF) — a web 3D game made with HTML, CSS, JS and Node.js.
+- [HAND-NINJA](https://github.com/L-Malakar/HAND-NINJA) — a browser Fruit Ninja clone controlled entirely by your index finger, tracked in real time with MediaPipe Hands.
+- [oneCR](https://github.com/L-Malakar/oneCR) — an all-in-one silent call recorder for Android.
+
+Everything new lands on [the GitHub page](https://github.com/L-Malakar) first —
+follow along there, or on [YouTube](https://www.youtube.com/@gdmalakar),
+[Instagram](https://www.instagram.com/devxmalakar),
+[X](https://x.com/MalakarL53174) and
+[Codepen](https://codepen.io/L-Malakar).
