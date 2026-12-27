@@ -86,13 +86,15 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   and forks. The file itself is plain text again — the installer wizard
   shows it raw, so markdown symbols would have printed as-is.
 - **Modes are earned now.** SELECT MODE opens with Word Finding and
-  PAC-SNAKE locked: dull buttons with a red LOCKED tag and a new (i)
-  button on the right of the list. It opens a Minecraft-style info page
-  (same style as the skin mission box, smooth fade in and out) that
-  spells out the rules: 1000 points and level 2 in one Classic run for
+  PAC-SNAKE locked: dull buttons with a red LOCKED tag, and each mode row
+  carries its own (i) button on the right. It opens a per-mode
+  Minecraft-style info page (same style as the skin mission box, smooth
+  fade in and out): Classic's page tells its story, the locked pages
+  spell out the rules — 1000 points and level 2 in one Classic run for
   Word Finding, 2000 points and level 4 for PAC-SNAKE. The check runs the
   moment a level is cleared, unlocks are permanent (saved in modes.txt)
-  and RESET SCORES never takes them away.
+  and RESET SCORES never takes them away. The fourth slot now only says
+  COMING SOON — no name, no details until the mode itself arrives.
 - **The skin info page is a Minecraft-style text box now.** The (i)
   page's content sits in a dark slab with the classic purple rim, and
   the box fades in and out smoothly on click instead of vanishing the
