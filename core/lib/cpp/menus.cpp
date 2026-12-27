@@ -212,14 +212,16 @@ void Menus::buildModeSelect(Panel& p, bool comingSoon, bool wordUnlocked, bool s
     if (!snakeUnlocked) p.addText("LOCKED - SEE (I)", {112.f, 188.f}, kRed, 6.f);
     else                p.addText("YOUR TAIL KILLS GHOSTS", {112.f, 188.f}, kCyan, 6.f);
 
-    // Each row carries its own (i) on the right: every mode gets its own
-    // info page, in the same style as the skin mission box.
-    p.addIconButton(BtnModeInfoClassic, Panel::Icon::Info, {214.f, 88.f},  {14.f, 12.f});
-    p.addIconButton(BtnModeInfoWord,    Panel::Icon::Info, {214.f, 130.f}, {14.f, 12.f});
-    p.addIconButton(BtnModeInfoSnake,   Panel::Icon::Info, {214.f, 172.f}, {14.f, 12.f});
+    // A locked row carries its own (i) on the right, close to the button:
+    // it opens that mode's rule page. An unlocked row needs no explaining,
+    // so its (i) disappears; Classic never has one. The COMING SOON slot
+    // keeps an (i) whose page only says COMING SOON!! - no name, no details.
+    if (!wordUnlocked)  p.addIconButton(BtnModeInfoWord,  Panel::Icon::Info, {188.f, 130.f}, {14.f, 12.f});
+    if (!snakeUnlocked) p.addIconButton(BtnModeInfoSnake, Panel::Icon::Info, {188.f, 172.f}, {14.f, 12.f});
+    p.addIconButton(BtnModeInfoSoon, Panel::Icon::Info, {188.f, 208.f}, {14.f, 12.f});
 
     // The 4th slot teases an unannounced mode: dull, unclickable, and the
-    // only words on it are COMING SOON - no name, no details, no (i).
+    // only words on it are COMING SOON.
     p.addButton(BtnReverse, "COMING SOON!", {112.f, 206.f}, {128.f, 18.f}, 8.f, Panel::Icon::Restart, false);
 
     p.addButton(BtnBack, "BACK", {112.f, 236.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
@@ -440,46 +442,32 @@ void Menus::buildSkinInfo(Panel& p, Skins::Skin s) {
     p.addButton(BtnSkinInfoBack, "BACK", {112.f, 210.f}, kBtn, 8.f, Panel::Icon::Back);
 }
 
-// A mode row's own (i) page: the mode's story and, for the locked ones, the
-// exact unlock rules. Same page style as the skin mission box - a
-// Minecraft-style text box over a dim screen.
-void Menus::buildModeInfo(Panel& p, ModeInfoPage m, bool wordUnlocked, bool snakeUnlocked) {
+// A locked mode row's (i) page: the exact unlock rule. Unlocked rows have no
+// (i) at all, so the page only ever shows for locked modes. Same page style
+// as the skin mission box - a Minecraft-style text box over a dim screen.
+// The COMING SOON slot's (i) opens a page that only says COMING SOON!!: the
+// mode stays nameless until it ships.
+void Menus::buildModeInfo(Panel& p, ModeInfoPage m) {
     p.clear();
     p.setDim(235);
     p.setMcBox(sf::FloatRect({16.f, 10.f}, {192.f, 216.f}));
 
-    if (m == MiClassic) {
-        p.addText("CLASSIC", {112.f, 26.f}, kYellow, 16.f);
-        p.addText("ALWAYS OPEN!", {112.f, 62.f}, kCyan);
-        p.addText("THE PURE ARCADE MAZE:", {112.f, 92.f}, kWhite, 6.f);
-        p.addText("DOTS, FRUIT, TUNNELS",  {112.f, 104.f}, kWhite, 6.f);
-        p.addText("AND FOUR GHOSTS",       {112.f, 116.f}, kWhite, 6.f);
-        p.addText("IT IS ALSO WHERE THE",  {112.f, 144.f}, kWhite, 6.f);
-        p.addText("OTHER MODES ARE EARNED", {112.f, 156.f}, kWhite, 6.f);
-    } else if (m == MiWord) {
+    if (m == MiWord) {
         p.addText("WORD FINDING", {112.f, 26.f}, kYellow, 16.f);
-        if (wordUnlocked) {
-            p.addText("UNLOCKED!", {112.f, 78.f}, kCyan);
-            p.addText("PLAY IT FROM SELECT MODE", {112.f, 96.f}, kWhite, 6.f);
-        } else {
-            p.addText("LOCKED!", {112.f, 62.f}, kRed);
-            p.addText("REACH 1000 POINTS",      {112.f, 96.f}, kWhite, 6.f);
-            p.addText("AND LEVEL 2 IN CLASSIC", {112.f, 108.f}, kWhite, 6.f);
-            p.addText("SCORE AND LEVEL IN THE SAME",  {112.f, 144.f}, kWhite, 6.f);
-            p.addText("CLASSIC RUN TO UNLOCK A MODE", {112.f, 156.f}, kWhite, 6.f);
-        }
-    } else {
+        p.addText("LOCKED!", {112.f, 62.f}, kRed);
+        p.addText("REACH 1000 POINTS",      {112.f, 96.f}, kWhite, 6.f);
+        p.addText("AND LEVEL 2 IN CLASSIC", {112.f, 108.f}, kWhite, 6.f);
+        p.addText("SCORE AND LEVEL IN THE SAME",  {112.f, 144.f}, kWhite, 6.f);
+        p.addText("CLASSIC RUN TO UNLOCK A MODE", {112.f, 156.f}, kWhite, 6.f);
+    } else if (m == MiSnake) {
         p.addText("PAC-SNAKE", {112.f, 26.f}, kYellow, 16.f);
-        if (snakeUnlocked) {
-            p.addText("UNLOCKED!", {112.f, 78.f}, kCyan);
-            p.addText("PLAY IT FROM SELECT MODE", {112.f, 96.f}, kWhite, 6.f);
-        } else {
-            p.addText("LOCKED!", {112.f, 62.f}, kRed);
-            p.addText("REACH 2000 POINTS",      {112.f, 96.f}, kWhite, 6.f);
-            p.addText("AND LEVEL 4 IN CLASSIC", {112.f, 108.f}, kWhite, 6.f);
-            p.addText("SCORE AND LEVEL IN THE SAME",  {112.f, 144.f}, kWhite, 6.f);
-            p.addText("CLASSIC RUN TO UNLOCK A MODE", {112.f, 156.f}, kWhite, 6.f);
-        }
+        p.addText("LOCKED!", {112.f, 62.f}, kRed);
+        p.addText("REACH 2000 POINTS",      {112.f, 96.f}, kWhite, 6.f);
+        p.addText("AND LEVEL 4 IN CLASSIC", {112.f, 108.f}, kWhite, 6.f);
+        p.addText("SCORE AND LEVEL IN THE SAME",  {112.f, 144.f}, kWhite, 6.f);
+        p.addText("CLASSIC RUN TO UNLOCK A MODE", {112.f, 156.f}, kWhite, 6.f);
+    } else {
+        p.addText("COMING SOON!!", {112.f, 84.f}, kOrange);
     }
 
     p.addButton(BtnModesInfoBack, "BACK", {112.f, 210.f}, kBtn, 8.f, Panel::Icon::Back);
