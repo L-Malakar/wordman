@@ -89,7 +89,7 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   PAC-SNAKE locked: dull buttons with a red LOCKED tag, and each locked
   row carries its own (i) button on the right, close to the button. It
   opens a per-mode Minecraft-style info page (same style as the skin
-  mission box, smooth fade in and out) spelling out the rule — 1000
+  mission box, quick fade in and out) spelling out the rule — 1000
   points and level 2 in one Classic run for Word Finding, 2000 points
   and level 4 for PAC-SNAKE. An unlocked row needs no explaining, so its
   (i) disappears; Classic never has one. The fourth slot only says
@@ -97,14 +97,15 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   no name, no details until the mode itself arrives. The check runs the
   moment a level is cleared, unlocks are permanent (saved in modes.txt)
   and RESET SCORES never takes them away.
-- **The volume bar respects mute.** Dragging the volume slider on the
-  settings or pause screen still changed the volume while the sound was
-  muted. Now the slider and the volume arrow keys do nothing while
-  muted — unmute first, then set the level.
+- **The volume bar respects mute.** Dragging the volume slider, or
+  scrolling the wheel, still changed the volume while the sound was
+  muted. Now the slider, the volume arrow keys and the mouse wheel do
+  nothing while muted — unmute first, then set the level.
 - **The skin info page is a Minecraft-style text box now.** The (i)
   page's content sits in a dark slab with the classic purple rim, and
-  the box fades in and out smoothly on click instead of vanishing the
-  moment it closes.
+  the box fades in and out quickly on click instead of vanishing the
+  moment it closes. Opening or closing it replays no slow slide-in
+  anymore — the quick fade is the whole transition.
 - **Optimizer pass.** The text renderer built a fresh sf::Text object for
   every string it drew — dozens of small allocations per frame, on every
   screen, for the whole life of the game. One scratch object is now reused
