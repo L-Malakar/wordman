@@ -1131,10 +1131,17 @@ static int gameMain()
         {
             static Panel* lastPanel = nullptr;
             Panel* cur = activePanel();
+            const bool overlayIn  = cur == &skinInfoPanel || cur == &modeInfoPanel;
+            const bool overlayOut = lastPanel && !overlayIn
+                && (lastPanel == &skinInfoPanel || lastPanel == &modeInfoPanel);
             if (cur != lastPanel) {
                 if (cur) {
                     cur->resetFocus();
-                    cur->show();                  // fresh screen: slide in from below
+                    // The (i) overlay pages are a quick fade on top of the screen
+                    // behind them: the page itself never slides in, and closing one
+                    // does not replay the hidden screen's slide-in either - the
+                    // fade is the whole transition, so it stays short.
+                    if (!overlayIn && !overlayOut) cur->show();
                 }
                 lastPanel = cur;
             }
@@ -1148,8 +1155,8 @@ static int gameMain()
             if (volumeToast <= 0.f) volumeToastAge = 0.f;   // volume changes never replay it
         }
         mouseIdle += realDt;
-        skinInfoFade = Motion::approach(skinInfoFade, showSkinInfo ? 1.f : 0.f, 9.f, realDt);   // the (i) box: smooth appear AND disappear
-        modeInfoFade = Motion::approach(modeInfoFade, showModeInfo ? 1.f : 0.f, 9.f, realDt);   // the SELECT MODE (i) box: same smooth appear AND disappear
+        skinInfoFade = Motion::approach(skinInfoFade, showSkinInfo ? 1.f : 0.f, 18.f, realDt);  // the (i) box: quick fade in AND out (18 = twice the old speed)
+        modeInfoFade = Motion::approach(modeInfoFade, showModeInfo ? 1.f : 0.f, 18.f, realDt);  // the SELECT MODE (i) box: the same quick fade
         if (showSettings) { volumeToast = 0.f; volumeToastAge = 0.f; }   // the settings screen shows the volume itself
         if (startLock > 0.f) startLock -= dt;
         gameMap.update(dt);   // runs the maze flash
@@ -1268,8 +1275,8 @@ static int gameMain()
                     if (!showSettings) volumeToast = 1.5f;   // the settings screen shows the volume itself
                     if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
                 }
-                if (!rebindConsumed && (key->code == sf::Keyboard::Key::Hyphen || key->code == sf::Keyboard::Key::Subtract)) changeVolume(-5.f);
-                if (!rebindConsumed && (key->code == sf::Keyboard::Key::Equal  || key->code == sf::Keyboard::Key::Add))      changeVolume(5.f);
+                if (!rebindConsumed && !audio.muted() && (key->code == sf::Keyboard::Key::Hyphen || key->code == sf::Keyboard::Key::Subtract)) changeVolume(-5.f);   // muted: the volume stays frozen
+                if (!rebindConsumed && !audio.muted() && (key->code == sf::Keyboard::Key::Equal  || key->code == sf::Keyboard::Key::Add))      changeVolume(5.f);
                 if (gameState == GameState::Title && showModeSelect && startLock <= 0.f && !enterConsumed) {
                     if (key->code == sf::Keyboard::Key::Enter && !key->alt) classicRequested = true;
                     if (key->code == sf::Keyboard::Key::Escape) {
@@ -1372,8 +1379,8 @@ static int gameMain()
                 }
             }
 
-            if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>())
-                changeVolume(wheel->delta > 0.f ? 5.f : -5.f);
+            if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>(); !audio.muted())
+                changeVolume(wheel->delta > 0.f ? 5.f : -5.f);   // muted: the wheel freezes the volume too
 
             Panel* panel = activePanel();
             if (panel) panel->setSliderLocked(audio.muted());   // muted: the volume bar freezes (no drag, no change)
