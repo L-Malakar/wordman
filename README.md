@@ -149,8 +149,9 @@ RESET SCORES never takes them away.
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
 - **Settings** — a volume slider with a volume toast when you scroll the
-  wheel; click the toast itself to mute or un-mute. While muted the slider
-  and the volume arrow keys freeze — unmute first, then set the level.
+  wheel; click the toast itself to mute or un-mute. While muted the slider,
+  the volume arrow keys and the mouse wheel freeze — unmute first, then set
+  the level.
   Fullscreen, RESET SCORES per mode and a real uninstaller in "Apps &
   features" (installed copy only).
 
