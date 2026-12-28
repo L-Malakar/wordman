@@ -1379,8 +1379,9 @@ static int gameMain()
                 }
             }
 
-            if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>(); !audio.muted())
-                changeVolume(wheel->delta > 0.f ? 5.f : -5.f);   // muted: the wheel freezes the volume too
+            if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>();
+                wheel && !audio.muted())                 // wheel events only; muted freezes the volume too
+                changeVolume(wheel->delta > 0.f ? 5.f : -5.f);
 
             Panel* panel = activePanel();
             if (panel) panel->setSliderLocked(audio.muted());   // muted: the volume bar freezes (no drag, no change)
