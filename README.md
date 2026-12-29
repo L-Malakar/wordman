@@ -161,6 +161,7 @@ Wordman/
 ├── build.bat                      # build and launch script (builds Wordman.exe, copies assets and Data)
 ├── README.md / LICENSE / CHANGELOG.md
 ├── PRIVACY.md / CONTRIBUTING.md / CODE_OF_CONDUCT.md / SECURITY.md
+├── Update/                        # the current version's GitHub release note (v0.1.5.md)
 ├── .gitignore                     # ignores build output, saves and the local Gitmd/ folder
 ├── .github/
 │   └── workflows/
@@ -177,7 +178,7 @@ Wordman/
 │   │       ├── highscore.txt          # best score (Classic)
 │   │       ├── highscore_word.txt     # best score (Word Finding)
 │   │       ├── highscore_snake.txt    # best score (PAC-SNAKE)
-│   │       ├── settings.txt           # fullscreen choice
+│   │       ├── settings.txt           # fullscreen + resolution choices
 │   │       ├── sound_settings.txt     # volume and mute
 │   │       ├── skins.txt              # unlocked/equipped skins and mission progress
 │   │       └── keys.txt               # custom key bindings
@@ -300,7 +301,7 @@ Wordman/
     │           └── enemy_manager.cpp
     └── src/
         └── engine/
-            └── PacmanMain.cpp     # main(): game loop, states (Classic, Word Finding and PAC-SNAKE), input, error log, fullscreen
+            └── PacmanMain.cpp     # main(): game loop, states (Classic, Word Finding and PAC-SNAKE), input, error log, fullscreen, resolution
 ```
 
 # License
