@@ -138,6 +138,27 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   version compare is numeric ("0.1.10" beats "0.1.9"). One new module
   (`update_checker`), one new system link (`winhttp`, ships with Windows —
   still no new DLL in the package).
+- **Word Finding guides the hunt.** The letter the word needs next blinks
+  in a yellow frame in the maze, one letter at a time: for APPLE the frame
+  points at A first, then P, then the second P, then L and E. Every tile
+  still carrying that letter blinks (either P is grabable), wrong decoy
+  letters never blink, the matching slot blinks in the word bar too, and
+  the frame disappears once the word is complete. Grabbing letters in
+  another order still works - the frame always shows the letter the word
+  waits on next.
+- **A RESOLUTION setting.** The settings menu gains a RESOLUTION row:
+  by default it says AUTO, which measures the monitor and picks the
+  biggest exact-4:3 window that fits it comfortably (taskbar and title
+  bar respected). Clicking cycles through the classic sizes that fit
+  this particular screen (800X600, 1024X768, 1280X960, 1600X1200,
+  1920X1440, 2560X1920 - the list is built for the device, so a laptop
+  never gets offered a window bigger than itself). The pick is
+  remembered in settings.txt next to the fullscreen flag; leaving
+  fullscreen now honors it instead of snapping back to 800x600, and a
+  size chosen while fullscreen drops the game into a window right away.
+- **An Update folder.** The version note for the GitHub release lives
+  in the repository now (Update/v0.1.5.md), so the release text ships
+  with the source it describes.
 
 ## [0.1.4] — 2026-12-21
 
