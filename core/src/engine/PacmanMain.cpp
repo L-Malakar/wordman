@@ -313,6 +313,14 @@ static int gameMain()
         const ResChoice& c = resChoices[static_cast<std::size_t>(resIndex)];
         return std::to_string(c.w) + "X" + std::to_string(c.h);
     };
+    auto resOptions = [&]() -> std::vector<std::string> {    // the RESOLUTION page's row labels (AUTO first)
+        std::vector<std::string> names;
+        names.reserve(resChoices.size());
+        for (std::size_t i = 0; i < resChoices.size(); ++i)
+            names.push_back(i == 0 ? std::string("AUTO")
+                                   : std::to_string(resChoices[i].w) + "X" + std::to_string(resChoices[i].h));
+        return names;
+    };
     auto applyDisplay = [&](bool fs, sf::Vector2u windowedSize) {
         fullscreen = fs;
         if (fullscreen)
@@ -453,8 +461,8 @@ static int gameMain()
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
         return 1;
-    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel, skinInfoPanel, modeInfoPanel;
-    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel, &skinInfoPanel, &modeInfoPanel})
+    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, resolutionPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel, skinInfoPanel, modeInfoPanel;
+    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &resolutionPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel, &skinInfoPanel, &modeInfoPanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
     int  skinPreview = Skins::index(Skins::selected());   // what the home zone shows right now
     float  previewClock = 0.f;            // the zone's GIF clock (it keeps chomping)
@@ -488,6 +496,7 @@ static int gameMain()
     };
     bool confirmPausedGame = false;   // the confirm froze a RUNNING game: CANCEL resumes it, the YES paths un-freeze too
     bool showSettings = false;        // the settings screen (home page) is showing
+    bool showResolution = false;      // the RESOLUTION page (every size, one checked) is showing
     bool scoresCleared = false;       // "SCORES RESET" is showing on the settings screen
 #ifdef _WIN32
     const bool canUninstall = std::filesystem::exists(exeFolder() + L"\\unins000.exe");   // installed via the setup exe?
@@ -887,11 +896,9 @@ static int gameMain()
                 refreshSettings();
                 break;
             case Menus::BtnResolution:
-                resIndex = (resIndex + 1) % static_cast<int>(resChoices.size());   // AUTO -> sizes -> AUTO ...
-                if (fullscreen) setFullscreen(false);      // a pinned size lives in the windowed mode
-                else            applyDisplay(false, resolveWindowedSize());
-                autoFullscreen = false;                    // the player picked a windowed size on purpose
-                refreshSettings();
+                showSettings = false;                      // the page replaces the settings screen
+                showResolution = true;
+                Menus::buildResolution(resolutionPanel, resOptions(), resIndex);
                 break;
             case Menus::BtnResetScores:
                 showQuitConfirm = true;                // ask first: high scores cannot come back
@@ -1050,11 +1057,13 @@ static int gameMain()
                 } else {
                     const bool fromBinds = showKeyBinds;
                     const bool backToPass = bindsFromPass;
+                    const bool fromRes = showResolution;
                     showInfo = false; showModeSelect = false; modeComingSoon = false; showSettings = false; showKeyBinds = false;
+                    showResolution = false;
                     bindsFromPass = false;
-                    if (fromBinds && !backToPass) {    // the binds screen returns to the settings;
-                        showSettings = true;           // opened from the pass menu, it just closes there
-                        scoresCleared = false;
+                    if ((fromBinds && !backToPass) || fromRes) {   // the binds and RESOLUTION screens return
+                        showSettings = true;                       // to the settings; opened from the pass
+                        scoresCleared = false;                     // menu, the binds screen just closes there
                         Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel());
                     }
                 }
@@ -1066,7 +1075,18 @@ static int gameMain()
                 refreshSettings();
                 Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
                 break;
-            default: break;
+            default:                             // the RESOLUTION page's rows: one id per choice (device-built)
+                if (id >= Menus::BtnResPick && id < Menus::BtnResPick + static_cast<int>(resChoices.size())) {
+                    const int pick = id - Menus::BtnResPick;
+                    if (pick != resIndex) {
+                        resIndex = pick;
+                        if (fullscreen) setFullscreen(false);      // a pinned size lives in the windowed mode
+                        else            applyDisplay(false, resolveWindowedSize());
+                        autoFullscreen = false;                    // the player picked a windowed size on purpose
+                    }
+                    Menus::buildResolution(resolutionPanel, resOptions(), resIndex);   // the check mark moves
+                }
+                break;
         }
         audio.play(uiSfx);                       // the press is answered (Click, Back, Confirm or Error)
     };
@@ -1122,12 +1142,12 @@ static int gameMain()
         else if (gameState == GameState::Title && startLock <= 0.f) {
             if (showWordSlot) { if (slot.finished()) onButton(Menus::BtnPlayWord); }
             else if (showModeSelect) classicRequested = true;
-            else if (!showInfo && !showSettings && !showAbout && !showScores) onButton(Menus::BtnPlay);
+            else if (!showInfo && !showSettings && !showResolution && !showAbout && !showScores) onButton(Menus::BtnPlay);
         }
     };
 
     auto menuBack = [&]() {                  // B: one step back
-        const bool menuScreen = showQuitConfirm || showKeyBinds || showSettings ||
+        const bool menuScreen = showQuitConfirm || showKeyBinds || showSettings || showResolution ||
                                 showModeSelect || showInfo || showAbout || showScores;
         if (menuScreen) audio.play(Sfx::Back);   // a screen closes: falling tone
         if (showQuitConfirm)      { showQuitConfirm = false; resumeBehindConfirm(); }
@@ -1135,6 +1155,8 @@ static int gameMain()
                                     showKeyBinds = false; bindsFromPass = false;
                                     if (!backToPass) { showSettings = true; scoresCleared = false;
                                         Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel()); } }
+        else if (showResolution)  { showResolution = false; showSettings = true; scoresCleared = false;
+                                    Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel()); }
         else if (showSettings)    showSettings = false;
         else if (showWordSlot)    onButton(Menus::BtnBack);
         else if (showModeSelect)  { showModeSelect = false; modeComingSoon = false; }
@@ -1355,6 +1377,14 @@ static int gameMain()
                     if (key->code == sf::Keyboard::Key::Escape && showQuitConfirm) {
                         showQuitConfirm = false;       // Esc = cancel the confirm
                         resumeBehindConfirm();         // ...and the frozen game runs again
+                        escConsumed = true;
+                        audio.play(Sfx::Back);
+                    }
+                    if (key->code == sf::Keyboard::Key::Escape && showResolution) {
+                        showResolution = false;          // the RESOLUTION page hands back to the settings
+                        showSettings = true;
+                        scoresCleared = false;
+                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel());
                         escConsumed = true;
                         audio.play(Sfx::Back);
                     }
@@ -1782,7 +1812,7 @@ static int gameMain()
         // Hide the pointer while the game is running (no menu on screen);
         // it shows again for a moment whenever the mouse moves
         {
-            const bool menuUp = showQuitConfirm || showKeyBinds || showSettings || paused || showInfo ||
+            const bool menuUp = showQuitConfirm || showKeyBinds || showSettings || showResolution || paused || showInfo ||
                                 showAbout || showModeSelect || showWordSlot ||
                                 gameState == GameState::Title || gameState == GameState::DeathScreen ||
                                 gameState == GameState::WordSpin ||
@@ -1875,7 +1905,7 @@ static int gameMain()
                     Menus::buildWordSlot(slotPanel, true, static_cast<int>(slot.word().size()));
                 }
             }
-            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showScores && !showWordSlot && !showQuitConfirm && !showSettings && !showKeyBinds && !updateVisible &&
+            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showScores && !showWordSlot && !showQuitConfirm && !showSettings && !showResolution && !showKeyBinds && !updateVisible &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LAlt) &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RAlt)) {
                 showModeSelect = true;                         // choose a mode first
@@ -1920,6 +1950,7 @@ static int gameMain()
                     modePanel.draw(window);
                     if (showModeInfo || modeInfoFade > 0.01f) modeInfoPanel.draw(window, modeInfoFade);
                 }
+                else if (showResolution) resolutionPanel.draw(window);
                 else if (showSettings) settingsPanel.draw(window);
                 else if (showKeyBinds) keyBindsPanel.draw(window);
                 else if (showInfo) infoPanel.draw(window);
