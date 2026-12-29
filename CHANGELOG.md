@@ -149,13 +149,16 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
 - **A RESOLUTION setting.** The settings menu gains a RESOLUTION row:
   by default it says AUTO, which measures the monitor and picks the
   biggest exact-4:3 window that fits it comfortably (taskbar and title
-  bar respected). Clicking cycles through the classic sizes that fit
-  this particular screen (800X600, 1024X768, 1280X960, 1600X1200,
-  1920X1440, 2560X1920 - the list is built for the device, so a laptop
-  never gets offered a window bigger than itself). The pick is
-  remembered in settings.txt next to the fullscreen flag; leaving
-  fullscreen now honors it instead of snapping back to 800x600, and a
-  size chosen while fullscreen drops the game into a window right away.
+  bar respected). Clicking the row opens a RESOLUTION page - the way
+  other games do it: every size this machine can take is its own button
+  (AUTO, then the classic sizes that fit: 800X600, 1024X768, 1280X960,
+  1600X1200, 1920X1440, 2560X1920 - the list is built for the device, so
+  a laptop never gets offered a window bigger than itself), the live
+  choice carries the check mark, picking a row applies it at once and
+  BACK or ESC hands back to the settings. The pick is remembered in
+  settings.txt next to the fullscreen flag; leaving fullscreen now
+  honors it instead of snapping back to 800x600, and a size chosen while
+  fullscreen drops the game into a window right away.
 - **An Update folder.** The version note for the GitHub release lives
   in the repository now (Update/v0.1.5.md), so the release text ships
   with the source it describes.
