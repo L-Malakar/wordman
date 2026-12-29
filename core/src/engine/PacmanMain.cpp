@@ -257,6 +257,32 @@ static int gameMain()
     }
 
     const std::string windowTitle = std::string("Word-Man v") + WORDMAN_VERSION;
+
+    // v0.1.5: the RESOLUTION setting. AUTO (the default) measures the monitor
+    // and picks the biggest exact-4:3 window that fits it comfortably; the
+    // player can also pin one of the classic sizes. Saved in settings.txt
+    // next to the fullscreen flag (0 0 = AUTO).
+    struct ResChoice { unsigned w, h; };
+    unsigned autoResW = 800, autoResH = 600;      // AUTO's answer for this device
+    {
+        const sf::VideoMode desk = sf::VideoMode::getDesktopMode();
+        const unsigned maxW = desk.size.x > 100u ? desk.size.x - 100u : desk.size.x;
+        const unsigned maxH = desk.size.y > 150u ? desk.size.y - 150u : desk.size.y;
+        for (unsigned k = 2; k <= 12; ++k)        // multiples of 400x300: always exactly 4:3
+            if (400u * k <= maxW && 300u * k <= maxH) { autoResW = 400u * k; autoResH = 300u * k; }
+    }
+    std::vector<ResChoice> resChoices;            // [0] = AUTO, then the classic sizes that fit this screen
+    resChoices.push_back({0u, 0u});
+    {
+        const sf::VideoMode desk = sf::VideoMode::getDesktopMode();
+        const ResChoice fixed[] = { {800, 600}, {1024, 768}, {1280, 960}, {1600, 1200}, {1920, 1440}, {2560, 1920} };
+        for (const ResChoice& c : fixed)
+            if (c.w + 40u <= desk.size.x && c.h + 90u <= desk.size.y)
+                resChoices.push_back(c);          // a laptop never gets offered a window bigger than itself
+    }
+    int resIndex = 0;                             // which RESOLUTION choice is active now
+    unsigned savedResW = 0, savedResH = 0;        // the pinned size (0 0 = AUTO)
+
     sf::RenderWindow window(sf::VideoMode({800, 600}), windowTitle);
     window.setFramerateLimit(60);
     UpdateChecker::get().startCheck();    // v0.1.5: is a newer release out? (background, never blocks)
@@ -271,17 +297,40 @@ static int gameMain()
         std::ifstream f("main/Data/User_data/settings.txt");
         int v = 1;
         if (f >> v) autoFullscreen = (v != 0);
-    }
-    auto setFullscreen = [&](bool value) {
-        fullscreen = value;
+        int w = 0, h = 0;
+        if (f >> w >> h) { savedResW = static_cast<unsigned>(w); savedResH = static_cast<unsigned>(h); }
+    }                                    // an older file has no resolution line: the game stays AUTO
+    for (std::size_t i = 1; i < resChoices.size(); ++i)     // the pinned size back to its list slot
+        if (resChoices[i].w == savedResW && resChoices[i].h == savedResH) { resIndex = static_cast<int>(i); break; }
+
+    auto resolveWindowedSize = [&]() -> sf::Vector2u {
+        return resIndex > 0 ? sf::Vector2u(resChoices[static_cast<std::size_t>(resIndex)].w,
+                                           resChoices[static_cast<std::size_t>(resIndex)].h)
+                            : sf::Vector2u(autoResW, autoResH);
+    };
+    auto resolutionLabel = [&]() -> std::string {
+        if (resIndex == 0) return "AUTO";
+        const ResChoice& c = resChoices[static_cast<std::size_t>(resIndex)];
+        return std::to_string(c.w) + "X" + std::to_string(c.h);
+    };
+    auto applyDisplay = [&](bool fs, sf::Vector2u windowedSize) {
+        fullscreen = fs;
         if (fullscreen)
             window.create(sf::VideoMode::getDesktopMode(), windowTitle, sf::State::Fullscreen);
         else
-            window.create(sf::VideoMode({800, 600}), windowTitle, sf::Style::Default, sf::State::Windowed);
+            window.create(sf::VideoMode(windowedSize), windowTitle, sf::Style::Default, sf::State::Windowed);
         window.setFramerateLimit(60);
         if (icon.getSize().x > 0) window.setIcon(icon.getSize(), icon.getPixelsPtr());
         applyLetterbox(window, window.getSize());      // keep the 4:3 game area centered
     };
+    auto setFullscreen = [&](bool value) {
+        applyDisplay(value, resolveWindowedSize());    // leaving fullscreen honors the RESOLUTION choice
+    };
+
+    if (!autoFullscreen) {                             // windowed launch: honor the saved resolution
+        const sf::Vector2u want = resolveWindowedSize();
+        if (want != window.getSize()) applyDisplay(false, want);
+    }
 
     // The maze is decoded once and shared by the renderer and the hitbox:
     // one asset on disk (map/map_full_.png), one image in memory.
@@ -446,7 +495,7 @@ static int gameMain()
     const bool canUninstall = false;
 #endif
     auto refreshSettings = [&]() {    // rebuild it after the volume or mute changed
-        if (showSettings) Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
+        if (showSettings) Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel());
     };
 
     bool showKeyBinds = false;        // the KEY BINDS screen is showing
@@ -824,7 +873,7 @@ static int gameMain()
             case Menus::BtnSettings:
                 showSettings = true;
                 scoresCleared = false;
-                Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
+                Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel());
                 break;
             case Menus::BtnQuit:
                 pauseBehindConfirm();                  // never decide over a running game
@@ -835,6 +884,13 @@ static int gameMain()
             case Menus::BtnFullscreen:
                 setFullscreen(!fullscreen);
                 autoFullscreen = fullscreen;               // remembered for the next launch
+                refreshSettings();
+                break;
+            case Menus::BtnResolution:
+                resIndex = (resIndex + 1) % static_cast<int>(resChoices.size());   // AUTO -> sizes -> AUTO ...
+                if (fullscreen) setFullscreen(false);      // a pinned size lives in the windowed mode
+                else            applyDisplay(false, resolveWindowedSize());
+                autoFullscreen = false;                    // the player picked a windowed size on purpose
                 refreshSettings();
                 break;
             case Menus::BtnResetScores:
@@ -999,7 +1055,7 @@ static int gameMain()
                     if (fromBinds && !backToPass) {    // the binds screen returns to the settings;
                         showSettings = true;           // opened from the pass menu, it just closes there
                         scoresCleared = false;
-                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
+                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel());
                     }
                 }
                 break;
@@ -1078,7 +1134,7 @@ static int gameMain()
         else if (showKeyBinds)    { const bool backToPass = bindsFromPass;
                                     showKeyBinds = false; bindsFromPass = false;
                                     if (!backToPass) { showSettings = true; scoresCleared = false;
-                                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall); } }
+                                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel()); } }
         else if (showSettings)    showSettings = false;
         else if (showWordSlot)    onButton(Menus::BtnBack);
         else if (showModeSelect)  { showModeSelect = false; modeComingSoon = false; }
@@ -1313,7 +1369,7 @@ static int gameMain()
                         if (!backToPass) {
                             showSettings = true;
                             scoresCleared = false;
-                            Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
+                            Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel());
                         }
                         escConsumed = true;
                         audio.play(Sfx::Back);
@@ -1911,7 +1967,14 @@ static int gameMain()
     hud.saveHighScore(highScorePath());
     {
         std::ofstream s("main/Data/User_data/settings.txt");
-        if (s) s << (autoFullscreen ? 1 : 0) << "\n";
+        if (s) {
+            s << (autoFullscreen ? 1 : 0) << "\n";
+            if (resIndex > 0)                              // the pinned windowed size (0 0 = AUTO)
+                s << resChoices[static_cast<std::size_t>(resIndex)].w << "\n"
+                  << resChoices[static_cast<std::size_t>(resIndex)].h << "\n";
+            else
+                s << 0 << "\n" << 0 << "\n";
+        }
     }
     return 0;
 }
