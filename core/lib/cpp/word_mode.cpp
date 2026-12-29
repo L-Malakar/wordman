@@ -121,6 +121,12 @@ WordPickup WordMode::update(float dt, sf::Vector2f playerWindowPos, bool canColl
 }
 
 // 10 points for every second left under a limit of 12 seconds per letter
+char WordMode::nextLetter() const {
+    for (size_t i = 0; i < m_slots.size(); ++i)
+        if (!m_filled[i]) return m_slots[i];
+    return 0;                                                  // the word is complete (or empty)
+}
+
 int WordMode::timeBonus() const {
     float par = 12.f * static_cast<float>(m_realTotal);
     float left = par - m_playTime;
@@ -137,11 +143,36 @@ void WordMode::drawChar(sf::RenderTarget& target, char c, sf::Vector2f mapPos, s
     target.draw(t);
 }
 
+// Blinking yellow frame around a tile that holds the next word letter.
+// Same transform as drawChar so the frame rides along with the maze view.
+void WordMode::drawHighlight(sf::RenderTarget& target, sf::Vector2f mapPos) {
+    sf::RectangleShape box({10.f, 10.f});
+    box.setOrigin({5.f, 5.f});
+    box.setFillColor(sf::Color::Transparent);
+    box.setOutlineColor(kYellow);
+    box.setOutlineThickness(1.f);
+    box.setScale({m_scale, m_scale});
+    box.setPosition(m_origin + mapPos * m_scale);
+    target.draw(box);
+}
+
 void WordMode::drawLetters(sf::RenderTarget& target) {
     if (!m_loaded) return;
     const bool on = (static_cast<int>(m_time / 0.2f) % 2) == 0;     // blinking
-    for (const Letter& l : m_letters)
-        if (!l.taken) drawChar(target, l.c, l.pos, on ? kCyan : kWhite);   // wrong letters look the same
+
+    // The letter the word needs next blinks in a yellow frame, so the hunt
+    // walks the word one letter at a time: "apple" points at A first, then
+    // P, P, L, E. Every tile still carrying that letter blinks (either P of
+    // "apple" is grabable) and decoys never blink - they are never in the word.
+    const char next  = nextLetter();
+    const bool frame = next != 0 && (static_cast<int>(m_time / 0.15f) % 2) == 0;
+
+    for (const Letter& l : m_letters) {
+        if (!l.taken) {
+            if (frame && !l.decoy && l.c == next) drawHighlight(target, l.pos);
+            drawChar(target, l.c, l.pos, on ? kCyan : kWhite);   // wrong letters look the same
+        }
+    }
 }
 
 void WordMode::drawWordBar(sf::RenderTarget& target) {
@@ -151,10 +182,13 @@ void WordMode::drawWordBar(sf::RenderTarget& target) {
     const float spacing = 11.f;
     const float y = -5.f;                                           // the row just above the maze
     const bool flash = complete() && (static_cast<int>(m_doneTime / 0.15f) % 2) == 0;
+    const char next = nextLetter();                              // the letter the word waits on
+    const bool hint = (static_cast<int>(m_time / 0.15f) % 2) == 0;
 
     for (size_t i = 0; i < m_slots.size(); ++i) {
         float x = 112.f + (static_cast<float>(i) - (n - 1.f) / 2.f) * spacing;
         if (m_filled[i]) drawChar(target, m_slots[i], {x, y}, flash ? kWhite : kYellow);
-        else             drawChar(target, '_',        {x, y}, kDim);
+        else             drawChar(target, '_',        {x, y},
+                                          (m_slots[i] == next && hint) ? kWhite : kDim);
     }
 }
