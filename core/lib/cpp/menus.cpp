@@ -313,7 +313,8 @@ void Menus::buildUpdate(Panel& p, const std::string& ver, UpdateChecker::State s
     p.addButton(BtnUpdateLater, "LATER", {160.f, 150.f}, {84.f, 18.f}, 8.f, Panel::Icon::Cross);
 }
 
-void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen, bool scoresCleared, bool canUninstall) {
+void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen, bool scoresCleared,
+                          bool canUninstall, const std::string& resLabel) {
     p.clear();
     p.setDim(235);
     const sf::Vector2f wide(152.f, 16.f);
@@ -325,13 +326,15 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
     p.setSlider({112.f, 92.f}, 120.f, volume01);
     p.addButton(BtnMute, muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 110.f}, wide, 8.f, Panel::Icon::Sound);
 
-    p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 132.f}, wide, 8.f, Panel::Icon::Expand);
-    p.addButton(BtnKeyBinds, "KEY BINDS", {112.f, 154.f}, wide, 8.f, Panel::Icon::Key);
-    p.addButton(BtnResetScores, scoresCleared ? "SCORES RESET" : "RESET SCORES", {112.f, 176.f}, wide, 8.f, Panel::Icon::Restart);
+    p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 130.f}, wide, 8.f, Panel::Icon::Expand);
+    p.addText("RESOLUTION", {112.f, 146.f}, kCyan);
+    p.addButton(BtnResolution, resLabel, {112.f, 160.f}, wide, 8.f, Panel::Icon::Expand);
+    p.addButton(BtnKeyBinds, "KEY BINDS", {112.f, 178.f}, wide, 8.f, Panel::Icon::Key);
+    p.addButton(BtnResetScores, scoresCleared ? "SCORES RESET" : "RESET SCORES", {112.f, 196.f}, wide, 8.f, Panel::Icon::Restart);
     if (canUninstall)   // only the installed version has an uninstaller next to the exe
-        p.addButton(BtnUninstall, "UNINSTALL", {112.f, 198.f}, wide, 8.f, Panel::Icon::Trash);
+        p.addButton(BtnUninstall, "UNINSTALL", {112.f, 214.f}, wide, 8.f, Panel::Icon::Trash);
 
-    p.addButton(BtnBack, "BACK", {112.f, 220.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+    p.addButton(BtnBack, "BACK", {112.f, 232.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st, bool offline) {
