@@ -31,10 +31,12 @@ public:
     // Returns what was collected this frame (letter == 0 means nothing)
     WordPickup update(float dt, sf::Vector2f playerWindowPos, bool canCollect);
 
-    void drawLetters(sf::RenderTarget& target);             // the letters in the maze
+    void drawLetters(sf::RenderTarget& target);             // the letters in the maze (the next one blinks in a frame)
     void drawWordBar(sf::RenderTarget& target);             // the word at the top of the window
 
     bool complete() const { return m_realTotal > 0 && m_collected == m_realTotal; }
+    // The letter the word needs next: the first unfilled slot (0 when the word is done).
+    char  nextLetter() const;
     const std::string& word() const { return m_word; }
     int   collected() const { return m_collected; }
     int   total() const { return m_realTotal; }
@@ -45,6 +47,7 @@ private:
     struct Letter { char c = 0; bool decoy = false; sf::Vector2f pos{0.f, 0.f}; bool taken = false; };
 
     void drawChar(sf::RenderTarget& target, char c, sf::Vector2f mapPos, sf::Color color);
+    void drawHighlight(sf::RenderTarget& target, sf::Vector2f mapPos);   // blinking frame on the next letter
 
     sf::Font m_font;
     bool  m_loaded = false;
