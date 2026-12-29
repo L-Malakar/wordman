@@ -337,6 +337,25 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
     p.addButton(BtnBack, "BACK", {112.f, 232.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
+// The RESOLUTION page (the settings' RESOLUTION row opens it): every size
+// this machine can take as its own button - AUTO first, the default that
+// measures the monitor and takes the biggest exact-4:3 window. The live
+// choice carries the check mark; picking a row applies the size at once.
+void Menus::buildResolution(Panel& p, const std::vector<std::string>& options, int current) {
+    p.clear();
+    p.setDim(235);
+
+    p.addText("RESOLUTION", {112.f, 26.f}, kYellow, 16.f);
+    p.addText("AUTO = BEST FOR YOUR SCREEN", {112.f, 50.f}, kWhite, 6.f);
+
+    for (int i = 0; i < static_cast<int>(options.size()); ++i)
+        p.addButton(BtnResPick + i, options[static_cast<std::size_t>(i)],
+                    {112.f, 68.f + 20.f * static_cast<float>(i)}, {128.f, 14.f}, 8.f,
+                    i == current ? Panel::Icon::Check : Panel::Icon::None);
+
+    p.addButton(BtnBack, "BACK", {112.f, 212.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+}
+
 void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st, bool offline) {
     p.clear();
     p.setDim(235);
