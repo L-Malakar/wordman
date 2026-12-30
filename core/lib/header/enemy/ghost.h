@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <cmath>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -17,6 +18,12 @@ struct GhostContext {
     PlayerInfo   player;
     sf::Vector2f blinkyPos{0.f, 0.f};   // map pixels (Inky needs it)
     bool         chase = false;         // false = scatter
+    // Pac-Snake: "is this maze tile a solid tail segment?" (tile coordinates,
+    // see SnakeTrail::solidCellAt). Null outside Pac-Snake mode; Active ghosts
+    // refuse to step onto a solid segment while any way around exists, so the
+    // enemies dodge the tail instead of killing themselves on it. Eyes and
+    // house ghosts are exempt - the tail cannot hurt them.
+    const std::function<bool(int, int)>* tailSolid = nullptr;
 };
 
 // Base class: movement on the maze tiles, house logic, animation.
