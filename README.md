@@ -108,7 +108,10 @@ gc-sections) and the CI UPX-packs the binaries, so the download stays small.
   with their original personalities.
 - **Word Finding** — the slot machine draws a word and hides its letters in
   the maze instead of some dots; collect them all to win, with NO power
-  pellets in the maze — the hard mode. Its own high score. **Locked until
+  pellets in the maze — the hard mode. Collecting the word letter after
+  letter builds a streak that doubles the award every step (+100, +200,
+  +400 …); a letter out of order or a wrong one drops the streak back to
+  +100. Its own high score. **Locked until
   earned:** reach 1000 points and level 2 in one Classic run.
 - **PAC-SNAKE** *(new in 0.1.4)* — Pac-Man meets Snake: every tile he leaves
   becomes part of a tail that follows his exact path. The tail eats ghosts
@@ -148,12 +151,14 @@ RESET SCORES never takes them away.
   on click. The fourth slot teases a skin that is still on its way.
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
-- **Settings** — a volume slider with a volume toast when you scroll the
-  wheel; click the toast itself to mute or un-mute. While muted the slider,
-  the volume arrow keys and the mouse wheel freeze — unmute first, then set
-  the level.
-  Fullscreen, RESET SCORES per mode and a real uninstaller in "Apps &
-  features" (installed copy only).
+- **Settings** — a volume slider with the sound button as a speaker icon
+  at its left: the icon is the state (speaking wave = sound on, crossed
+  speaker = muted) and one click swaps it. A volume toast appears when you
+  scroll the wheel; click the toast itself to mute or un-mute. While muted
+  the slider, the volume arrow keys and the mouse wheel freeze — unmute
+  first, then set the level.
+  Fullscreen, RESOLUTION (with its own monitor icon), RESET SCORES per
+  mode and a real uninstaller in "Apps & features" (installed copy only).
 
 # File structure-
 ```
