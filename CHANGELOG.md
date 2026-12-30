@@ -14,11 +14,15 @@ sound control becomes a **speaker icon at the left of the volume row**
 with a crossed-speaker mute state, and Pac-Snake teaches its ghosts to
 **dodge the tail** — a dodge that **switches off while a power phase runs**
 — while the tail itself **blinks yellow before it turns solid again**.
-FULLSCREEN wears **a different icon for ON and OFF**, and the ABOUT page's
+FULLSCREEN wears **a different icon for ON and OFF**, the ABOUT page's
 CHECK UPDATE button gets **its own magnifier** instead of sharing SOURCE
-ZIP's tray arrow. Stability fixes for the display switches ride along. No
-new assets and no new DLLs — the new icons are the same 9x9 pixel glyphs
-as every other menu icon, drawn in code.
+ZIP's tray arrow, and the fourth skin slot stops teasing: **BAD-MAN** — a
+silver pac with angry red eyes who paints the maze red — becomes a real,
+unlockable skin, and COOKIE-MAN's mission now asks for 50 kills. Stability
+fixes for the display switches ride along. No new assets and no new DLLs —
+the new icons are the same 9x9 pixel glyphs as every other menu icon, and
+BAD-MAN is drawn in code over the shipped GIF, in the same style as every
+other skin.
 
 ### Added
 
@@ -41,6 +45,27 @@ as every other menu icon, drawn in code.
   **magnifier** (`Panel::Icon::Refresh`) — look for something — while the
   tray arrow stays on SOURCE ZIP alone. The update dialog's UPDATE NOW /
   TRY AGAIN keep the tray arrow: those really do download.
+- **BAD-MAN joins the skin box.** The fourth slot stops being a black
+  COMING SOON silhouette and becomes a real, unlockable skin: a **silver**
+  pac (a metal coat, never the black tease) wearing **COOKIE-MAN's googly
+  eyes gone wrong** — red eyeballs, a dark pupil, and two heavy brows
+  slanting down toward the mouth: the scowl that names him. The maze wears
+  him too: while BAD-MAN is equipped the walls turn **red** (pale red in
+  the flash), the skin box preview and the HUD life icons go silver, and
+  the intro cutscene's chase pac wears the silver body and the angry eyes
+  in both scenes, exactly like COOKIE-MAN. Locked, he greys out like every
+  other locked skin instead of the black silhouette.
+- **BAD-MAN's mission: eat 20 pickups.** Every fruit eaten in any mode
+  counts toward the lifetime total (N/20 on the mission page), and the
+  unlock announces itself with the same popup and jingle as the other
+  skins. The mission hides behind its reveal gate until one run reaches
+  **level 7 with 5000 points** — the skin box shows LEVEL 7 + 5000 PTS
+  until then, TASK OPEN after, and the (i) page says LOCKED with the same
+  rule.
+- **COOKIE-MAN's mission is now 50 kills.** The ghost total was 20; the
+  target climbs to 50 (N/50). Progress already banked keeps counting up —
+  a COOKIE-MAN already earned stays earned, a run still short keeps
+  chasing the new number.
 - **A warning before leaving AUTO.** Picking a size while RESOLUTION is
   still on AUTO opens the same WARNING! dialog the UNINSTALL button uses —
   red headline, the safe choice first, Esc and B close it: "RESOLUTION IS
