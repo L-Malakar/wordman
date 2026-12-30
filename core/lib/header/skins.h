@@ -10,16 +10,19 @@
 // and shown (with its N/M progress) on the locked skin's info page:
 //   - MS. PACK: clear levels 1-3 in ONE run without dying once — the best
 //     attempt is kept, shown as N/3;
-//   - COOKIE-MAN: eat 20 ghosts in total, any mode, any number of runs, N/20.
-// A fourth slot teases a skin that is not in the game yet (COMING SOON).
+//   - COOKIE-MAN: eat 50 ghosts in total, any mode, any number of runs, N/50;
+//   - BAD-MAN: eat 20 pickups in total, any mode, any number of runs, N/20.
+// A locked skin's mission stays secret until one run reaches the skin's
+// LEVEL + SCORE gate; the skin box shows that gate until then.
 // The flags, the progress and the equipped choice are saved to
 // main/Data/User_data/skins.txt and survive restarts.
 namespace Skins {
-enum class Skin { Classic = 0, MsPack, CookieMan, ComingSoon, None = -1 };
-inline constexpr int COUNT = 4;             // the last slot is the COMING SOON tease
+enum class Skin { Classic = 0, MsPack, CookieMan, BadMan, None = -1 };
+inline constexpr int COUNT = 4;             // Classic, Ms Pack, Cookie-Man, Bad-Man
 
 inline constexpr int MS_CLEAN_TARGET = 3;   // levels 1-3 without dying once
-inline constexpr int GHOSTS_TARGET   = 20;  // ghosts eaten in total
+inline constexpr int GHOSTS_TARGET   = 50;  // ghosts eaten in total (Cookie-Man)
+inline constexpr int PICKUPS_TARGET  = 20;  // pickups eaten in total (Bad-Man)
 
 void        load();                            // read the save file (call once at startup)
 bool        isUnlocked(Skin s);
@@ -30,16 +33,17 @@ int         index(Skin s);
 
 const char* displayName(Skin s);
 
-// ---- mission progress (persisted; feeds the info page's N/3 and N/20) ----
+// ---- mission progress (persisted; feeds the info page's N/3, N/50 and N/20) ----
 int  msCleanBest();                            // best levels cleared in one run without dying
 int  ghostsTotal();                            // ghosts eaten over every run so far
+int  pickupsTotal();                           // pickups eaten over every run so far
 Skin noteLevelCleared(int levelJustCleared, int deathsThisRun);   // mission book-keeping;
 Skin noteGhostsEaten(int n);                                      // both return the skin they
-                                                                   // unlock, or Skin::None
+Skin notePickupsEaten(int n);                                     // unlock, or Skin::None
 
 // ---- the reveal gate: a locked skin's MISSION stays secret until one run
 //      reaches its level AND score; until then the info page says LOCKED ----
-int  gateLevel(Skin s);                        // 0 = no gate (the classic skin, the tease)
+int  gateLevel(Skin s);                        // 0 = no gate (the classic skin)
 int  gateScore(Skin s);
 bool gateCrossed(Skin s);                      // the goal was reached once (persisted)
 bool noteRunGate(int level, int score);        // per-frame book-keeping; true when a gate is
