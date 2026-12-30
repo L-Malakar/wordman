@@ -13,8 +13,10 @@
 // a creature that needs feeding, and the maze fills with your own body.
 //
 // Zero assets: segments are drawn as small circles, tinted yellow (cyan while
-// a phase runs, blinking white through the phase's last seconds as the
-// "solid again" warning). Coordinates follow the ghost tile convention: tile
+// a phase runs - the passable colour, which also stops the ghosts from
+// dodging it - blinking yellow through the phase's last seconds as the
+// "solid again" warning, since yellow is the tail's solid colour).
+// Coordinates follow the ghost tile convention: tile
 // centers sit at (4 + 8*col, 4 + 8*row) map pixels, tile size 8 (see ghost.cpp).
 class SnakeTrail {
 public:
@@ -74,6 +76,6 @@ private:
     static constexpr int   kMaxCells   = 60;    // hard cap: about a quarter of the corridors
     static constexpr float kDecayEvery = 1.5f;  // one tile of budget melts away per this many seconds
     static constexpr float kSolidDelay = 0.4f;  // a vacated tile turns solid after this long
-    static constexpr float kPhaseWarn  = 2.0f;  // the tail blinks white through the phase's
+    static constexpr float kPhaseWarn  = 2.0f;  // the tail blinks yellow through the phase's
                                                 // last two seconds: crossing is ending
 };
