@@ -448,14 +448,18 @@ static int gameMain()
     player.setSkin(Skins::selected());     // the saved skin walks into every run
 
     // The home menu's skin box plays the real movement GIF wearing the skin.
-    // Only the cookie body needs prepared frames (the same pixel swap as
-    // in-game); the bow and the eyes of the other skins are drawn live.
-    std::vector<sf::Texture> previewCookieFrames;
+    // The recolored bodies (cookie blue, bad-man silver) need prepared frames
+    // (the same pixel swap as in-game); the bow and the eyes of the other
+    // skins are drawn live.
+    std::vector<sf::Texture> previewCookieFrames, previewBadFrames;
     for (size_t i = 0; i < player.moveFrameCount(); ++i) {
         sf::Image img = player.moveFrame(i).copyToImage();
         Skins::recolorImage(img, Skins::Skin::CookieMan);
         sf::Texture recolored;
         if (recolored.loadFromImage(img)) previewCookieFrames.push_back(std::move(recolored));
+        img = player.moveFrame(i).copyToImage();
+        Skins::recolorImage(img, Skins::Skin::BadMan);
+        if (recolored.loadFromImage(img)) previewBadFrames.push_back(std::move(recolored));
     }
 
     Audio& audio = Audio::get();
@@ -726,14 +730,18 @@ static int gameMain()
     };
 
     // the frame the box shows for a skin: the real movement GIF, mid-chomp;
-    // the cookie skin uses its recolored copy
+    // the recolored bodies (cookie blue, bad-man silver) use their copies
     auto zoneTexture = [&](int skinIdx) -> const sf::Texture* {
         const size_t fc = player.moveFrameCount();
         if (fc == 0) return nullptr;
         const size_t f = previewFrame % fc;
-        if (Skins::skinAt(skinIdx) == Skins::Skin::CookieMan)
+        const Skins::Skin sk = Skins::skinAt(skinIdx);
+        if (sk == Skins::Skin::CookieMan)
             return previewCookieFrames.empty() ? nullptr
                  : &previewCookieFrames[f % previewCookieFrames.size()];
+        if (sk == Skins::Skin::BadMan)
+            return previewBadFrames.empty() ? nullptr
+                 : &previewBadFrames[f % previewBadFrames.size()];
         return &player.moveFrame(f);
     };
 
@@ -746,9 +754,7 @@ static int gameMain()
         s.setOrigin({tex->getSize().x / 2.f, tex->getSize().y / 2.f});
         s.setScale({2.6f * gameMap.getScale(), 2.6f * gameMap.getScale()});
         s.setPosition(center);
-        if (sk == Skins::Skin::ComingSoon)
-            s.setColor(sf::Color::Black);                    // the tease wears a black silhouette
-        else if (locked)
+        if (locked)
             s.setColor(sf::Color(105, 105, 105));            // greyed until it is earned
         target.draw(s);
         if (!locked)
@@ -1644,6 +1650,10 @@ static int gameMain()
                 eatSystem.addScore(got.points);
                 audio.play(Sfx::Fruit);
                 hud.addPopup(std::to_string(got.points), got.where, 2.0f);
+                // BAD-MAN's mission: every fruit counts toward the lifetime
+                // total (the unlock, if any, announces itself once)
+                const Skins::Skin pickupWon = Skins::notePickupsEaten(1);
+                if (pickupWon != Skins::Skin::None) announceSkin(pickupWon);
             }
         }
         EnemyResult hit;
