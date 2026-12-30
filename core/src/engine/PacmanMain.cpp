@@ -389,6 +389,11 @@ static int gameMain()
         return 1;
     enemies.setMap(&mapBox);
     enemies.setTransform(gameMap.getPosition(), gameMap.getScale());
+    // Pac-Snake: the ghosts read the tail through this probe and weave
+    // around it while picking directions, so they cannot walk into a solid
+    // segment (or a pocket the tail sealed) by themselves anymore. Outside
+    // Pac-Snake the trail never grows, so the probe is always false there.
+    enemies.setTrailProbe([&trail](int col, int row) { return trail.solidCellAt(col, row); });
     enemies.reset();        // Pac-Man's hitbox, in map pixels
 
     PickupSystem pickups;
