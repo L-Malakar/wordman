@@ -574,6 +574,19 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         "..X......",
         "........."
     };
+    static const char* kMute[9] = {                  // crossed speaker = sound is off
+                                                     // (v0.1.6: the settings' sound button
+                                                     // wears this while muted)
+        "..X......",
+        ".XX......",
+        "XXX.X...X",
+        "XXX..X.X.",
+        "XXX...X..",
+        "XXX..X.X.",
+        "XXX.X...X",
+        "..X......",
+        "........."
+    };
     static const char* kPlus[9] = {                  // new feature
         ".........",
         "....X....",
@@ -675,6 +688,7 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         case Panel::Icon::Screen:   return kScreen;
         case Panel::Icon::Trash:    return kTrash;
         case Panel::Icon::Sound:    return kSound;
+        case Panel::Icon::Mute:     return kMute;
         case Panel::Icon::Plus:     return kPlus;
         case Panel::Icon::Bug:      return kBug;
         case Panel::Icon::Person:   return kPerson;
