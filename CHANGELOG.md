@@ -39,6 +39,15 @@ glyph style as every other menu icon, drawn in code.
 
 ### Fixed
 
+- **The invisible update dialog could lock the whole title screen.** The
+  one-click update dialog is modal — every click and every key goes to it —
+  but it was never drawn on the title screen (only in game). When the
+  background updater reported a new release (or a failed check with a
+  version, or this build's release being revoked) while the player sat on
+  the title, an *invisible* dialog swallowed every click: PLAY, INFO, QUIT,
+  the settings gear — nothing answered, and there was nothing on screen to
+  explain why. The dialog now draws on the title screen like it already did
+  in game.
 - **One Esc press closes one layer.** Pressing Esc on a dialog opened from
   the RESOLUTION, SETTINGS, KEY BINDS, INFO, ABOUT or SCORES screen used to
   close the dialog *and* the screen under it in the same press — the
@@ -46,6 +55,25 @@ glyph style as every other menu icon, drawn in code.
   tests `escConsumed`, so Esc on the new AUTO warning (opened over the
   RESOLUTION page) returns to the RESOLUTION page instead of two screens
   back.
+- **Fullscreen/resolution switches can no longer crash the event loop.**
+  Every switch (FULLSCREEN button, F11, the RESOLUTION page) tore the OS
+  window down and built a new one *while SFML was still delivering that
+  window's events* — the pattern behind the random crashes and the mouse
+  going dead right after a switch. The switch is now a request: the flag
+  answers at once (labels, saves), and the window itself is rebuilt in one
+  place per frame, before events are polled — never inside event delivery.
+- **A failed display switch falls back instead of quitting.** If the
+  fullscreen switch fails (unsupported mode, monitor unplugged mid-game),
+  the game now reopens windowed at 800x600 and keeps running — before, the
+  window simply closed and the process ended, which looked like a crash.
+- **Changing the display no longer auto-pauses the run.** The switch blurs
+  the window for a moment, and the auto-pause read that as Alt-Tab: the
+  game froze right after every fullscreen/resolution change. A short grace
+  period (1.5 s) after each switch ignores focus blips — Alt-Tab still
+  pauses as before.
+- **A slider drag never survives a display switch.** The volume bar was
+  being dragged when the window was rebuilt stays put; the stuck-drag state
+  is cleared with the switch.
 
 ## [0.1.5] — 2026-12-24
 
