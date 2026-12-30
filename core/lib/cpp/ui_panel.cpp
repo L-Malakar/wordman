@@ -545,6 +545,22 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         "X.......X",
         "XX.....XX"
     };
+    static const char* kCompress[9] = {              // v0.1.6: the same four corner
+                                                     // weights as kExpand, but the
+                                                     // spokes run inward - the
+                                                     // FULLSCREEN row wears this
+                                                     // while fullscreen is ON
+                                                     // (click = leave fullscreen)
+        "X.......X",
+        "XX.....XX",
+        "..X...X..",
+        "...X.X...",
+        "....X....",
+        "...X.X...",
+        "..X...X..",
+        "XX.....XX",
+        "X.......X"
+    };
     static const char* kScreen[9] = {                // a monitor = RESOLUTION (v0.1.6:
                                                      // fullscreen keeps the corners icon)
         ".XXXXXXX.",
@@ -636,6 +652,21 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         "XX.....XX",
         "XXXXXXXXX"
     };
+    static const char* kRefresh[9] = {               // v0.1.6: a magnifier = look
+                                                     // for something = CHECK UPDATE
+                                                     // (it no longer wears the
+                                                     // tray arrow, which belongs
+                                                     // to SOURCE ZIP's download)
+        ".XXXX....",
+        "X...X....",
+        "X...X....",
+        "X...X....",
+        ".XXXX....",
+        "....XX...",
+        ".....XX..",
+        "......XX.",
+        ".......XX"
+    };
     static const char* kCode[9] = {                  // angle brackets
         ".........",
         ".........",
@@ -690,6 +721,7 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         case Panel::Icon::Home:     return kHome;
         case Panel::Icon::Back:     return kBack;
         case Panel::Icon::Expand:   return kExpand;
+        case Panel::Icon::Compress: return kCompress;
         case Panel::Icon::Screen:   return kScreen;
         case Panel::Icon::Trash:    return kTrash;
         case Panel::Icon::Sound:    return kSound;
@@ -698,6 +730,7 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         case Panel::Icon::Bug:      return kBug;
         case Panel::Icon::Person:   return kPerson;
         case Panel::Icon::Download: return kDownload;
+        case Panel::Icon::Refresh:  return kRefresh;
         case Panel::Icon::Code:     return kCode;
         case Panel::Icon::Check:    return kCheck;
         case Panel::Icon::Cross:    return kCross;
