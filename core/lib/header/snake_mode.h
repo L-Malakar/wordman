@@ -13,8 +13,9 @@
 // a creature that needs feeding, and the maze fills with your own body.
 //
 // Zero assets: segments are drawn as small circles, tinted yellow (cyan while
-// a phase runs). Coordinates follow the ghost tile convention: tile centers
-// sit at (4 + 8*col, 4 + 8*row) map pixels, tile size 8 (see ghost.cpp).
+// a phase runs, blinking white through the phase's last seconds as the
+// "solid again" warning). Coordinates follow the ghost tile convention: tile
+// centers sit at (4 + 8*col, 4 + 8*row) map pixels, tile size 8 (see ghost.cpp).
 class SnakeTrail {
 public:
     void setTransform(sf::Vector2f origin, float scale) { m_origin = origin; m_scale = scale; }
@@ -24,6 +25,11 @@ public:
     void startPhase(float seconds);     // pellet: crossing your own tail is forgiven
     bool phaseActive() const { return m_phase > 0.f; }
     int  length()       const { return static_cast<int>(m_cells.size()); }
+
+    // Pac-Snake ghost AI: "is this tile (maze tile coordinates) one of my
+    // solid segments?" Active ghosts ask this while choosing a direction,
+    // so they weave around the body instead of killing themselves on it.
+    bool solidCellAt(int col, int row) const;
 
     // Advance the trail's own clock (game time: frozen while the game freezes),
     // apply decay, and record the tile the head just left. Call once per frame
@@ -68,4 +74,6 @@ private:
     static constexpr int   kMaxCells   = 60;    // hard cap: about a quarter of the corridors
     static constexpr float kDecayEvery = 1.5f;  // one tile of budget melts away per this many seconds
     static constexpr float kSolidDelay = 0.4f;  // a vacated tile turns solid after this long
+    static constexpr float kPhaseWarn  = 2.0f;  // the tail blinks white through the phase's
+                                                // last two seconds: crossing is ending
 };
