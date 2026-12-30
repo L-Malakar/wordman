@@ -87,11 +87,12 @@ bool SnakeTrail::solidCellAt(int col, int row) const {
 void SnakeTrail::draw(sf::RenderTarget& target) const {
     if (m_cells.empty()) return;
     const bool phase = m_phase > 0.f;
-    // v0.1.6: through the phase's last two seconds the tail blinks white on
-    // the same beat the frightened ghosts flash - the warning that crossing
-    // is about to end and the tail turns solid again.
+    // v0.1.6: through the phase's last two seconds the tail blinks yellow on
+    // the same beat the frightened ghosts flash - yellow is the tail's solid
+    // colour, so the flash previews exactly what the tail turns back into
+    // when the crossing grace ends.
     const bool warn = phase && m_phase <= kPhaseWarn;
-    const bool blinkWhite = warn && (static_cast<int>(m_phase / 0.2f) % 2 == 0);
+    const bool blinkYellow = warn && (static_cast<int>(m_phase / 0.2f) % 2 == 0);
     const int n = static_cast<int>(m_cells.size());
     int i = 0;
     for (const Cell& c : m_cells) {
@@ -102,11 +103,11 @@ void SnakeTrail::draw(sf::RenderTarget& target) const {
         // Bright at the head, dimmer toward the tail tip; a tile that is not
         // solid yet (the head just left it) shows faintly, so the safe tiles
         // read at a glance. The pellet phase turns the whole tail cyan, and
-        // its final seconds blink white (the solid-again warning).
+        // its final seconds blink yellow (the solid-again warning).
         const bool fresh = !solid(c);
         const int fade = (n > 1) ? (110 + (255 - 110) * i / (n - 1)) : 255;
         sf::Color color = phase ? sf::Color(0, 255, 255) : sf::Color(255, 255, 0);
-        if (blinkWhite) color = sf::Color(255, 255, 255);
+        if (blinkYellow) color = sf::Color(255, 255, 0);
         color.a = static_cast<std::uint8_t>(fresh ? 80 : fade);
 
         const float r = 3.f * m_scale;
