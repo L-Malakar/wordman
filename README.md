@@ -3,18 +3,18 @@
 <div align="center">
   <img src=".github/name.png" alt="WORD-MAN" width="420">
   <br>
-  <a href="https://github.com/L-Malakar/Wordman/releases/tag/0.1.5">
+  <a href="https://github.com/L-Malakar/Wordman/releases/tag/0.1.6">
     <img src="main/assets/graphic/game/logo.png" alt="Word-Man logo" width="140">
   </a>
   <br>
-  <a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.5/Wordman_v0.1.5-setup.exe">
+  <a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.6/Wordman_v0.1.6-setup.exe">
     <img src="https://img.shields.io/badge/%E2%96%B6%20%20DOWNLOAD%20FOR%20WINDOWS-FFCC00?style=for-the-badge" alt="Download Word-Man for Windows" width="300">
   </a>
   <br><br>
   <b>Eat the dots. Dodge the ghosts. Beat the high score.</b>
   <br><br>
-  <a href="https://github.com/L-Malakar/Wordman/releases/tag/0.1.5">
-    <img src="https://img.shields.io/badge/version-0.1.5-E63946?style=flat-square" alt="Version 0.1.5">
+  <a href="https://github.com/L-Malakar/Wordman/releases/tag/0.1.6">
+    <img src="https://img.shields.io/badge/version-0.1.6-E63946?style=flat-square" alt="Version 0.1.6">
   </a>
   <img src="https://img.shields.io/badge/platform-Windows-2979FF?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/made%20with-C%2B%2B%20%2B%20SFML-FFCC00?style=flat-square" alt="C++ and SFML">
@@ -44,12 +44,12 @@
 
 <table>
   <tr>
-    <td align="left"><b>Word-Man (v0.1.5)</b> full game (exe + DLLs + assets): (<code>Wordman_v0.1.5-windows-x64.zip</code>)</td>
-    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.5/Wordman_v0.1.5-windows-x64.zip">Download</a></td>
+    <td align="left"><b>Word-Man (v0.1.6)</b> full game (exe + DLLs + assets): (<code>Wordman_v0.1.6-windows-x64.zip</code>)</td>
+    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.6/Wordman_v0.1.6-windows-x64.zip">Download</a></td>
   </tr>
   <tr>
-    <td align="left"><b>Word-Man (v0.1.5)</b> installer (standard wizard: license, install folder, desktop-shortcut option, uninstaller included): (<code>Wordman_v0.1.5-setup.exe</code>)</td>
-    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.5/Wordman_v0.1.5-setup.exe">Download</a></td>
+    <td align="left"><b>Word-Man (v0.1.6)</b> installer (standard wizard: license, install folder, desktop-shortcut option, uninstaller included): (<code>Wordman_v0.1.6-setup.exe</code>)</td>
+    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.6/Wordman_v0.1.6-setup.exe">Download</a></td>
   </tr>
   <tr>
     <td align="left"><b>Source Code</b>: (<a href="https://github.com/L-Malakar/Wordman"><code>Wordman-main.zip</code></a>)</td>
@@ -91,7 +91,7 @@ CI does the same thing in the cloud: the
 [Windows Build workflow](https://github.com/L-Malakar/Wordman/blob/main/.github/workflows/windows-build.yml)
 builds the exe on every push, resolves **every runtime DLL** the game needs,
 verifies the finished package file by file, and attaches the full zip to the
-release when you push a version tag (for example `0.1.5`). The game itself
+release when you push a version tag (for example `0.1.6`). The game itself
 checks the same releases on every launch and offers a one-click update
 (v0.1.5): it downloads the new installer, runs it and exits, so the next
 launch is the new version. The same check also asks GitHub whether the
@@ -161,7 +161,7 @@ Wordman/
 ├── build.bat                      # build and launch script (builds Wordman.exe, copies assets and Data)
 ├── README.md / LICENSE / CHANGELOG.md
 ├── PRIVACY.md / CONTRIBUTING.md / CODE_OF_CONDUCT.md / SECURITY.md
-├── Update/                        # the current version's GitHub release note (v0.1.5.md)
+├── Update/                        # the current version's GitHub release note (v0.1.6.md)
 ├── .gitignore                     # ignores build output, saves and the local Gitmd/ folder
 ├── .github/
 │   └── workflows/
