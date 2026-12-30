@@ -540,6 +540,18 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         "X.......X",
         "XX.....XX"
     };
+    static const char* kScreen[9] = {                // a monitor = RESOLUTION (v0.1.6:
+                                                     // fullscreen keeps the corners icon)
+        ".XXXXXXX.",
+        ".X.....X.",
+        ".X.XXX.X.",
+        ".X.XXX.X.",
+        ".X.XXX.X.",
+        ".X.....X.",
+        ".XXXXXXX.",
+        "...X.X...",
+        "..XXXXX.."
+    };
     static const char* kTrash[9] = {                 // wipe / uninstall
         "...XXX...",
         ".XXXXXXX.",
@@ -660,6 +672,7 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         case Panel::Icon::Home:     return kHome;
         case Panel::Icon::Back:     return kBack;
         case Panel::Icon::Expand:   return kExpand;
+        case Panel::Icon::Screen:   return kScreen;
         case Panel::Icon::Trash:    return kTrash;
         case Panel::Icon::Sound:    return kSound;
         case Panel::Icon::Plus:     return kPlus;
