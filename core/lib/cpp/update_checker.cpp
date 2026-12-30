@@ -96,7 +96,7 @@ bool readAll(HINTERNET request, std::string* body, FILE* file,
 }
 
 // Tiny JSON extraction: the value of "key" as a string (the fields we need
-// carry no escapes - tags are "0.1.6" and URLs are plain).
+// carry no escapes - tags are "0.1.7" and URLs are plain).
 std::string jsonFind(const std::string& body, const std::string& key) {
     const std::string pat = "\"" + key + "\":\"";
     const size_t p = body.find(pat);
