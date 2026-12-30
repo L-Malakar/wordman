@@ -37,6 +37,12 @@ public:
     void frighten(float seconds, int flashes = 5);         // power pellet eaten
     void hideEaten(bool hide);                             // hides the eaten ghost during the freeze
 
+    // Pac-Snake mode: the ghosts read the tail through this probe (tile
+    // coordinates -> "is this a solid segment?") and dodge it while picking
+    // directions (see Ghost::chooseDirection). The probe stays valid for the
+    // manager's life; outside Pac-Snake the trail it reads is just empty.
+    void setTrailProbe(std::function<bool(int, int)> probe) { m_tailSolid = std::move(probe); }
+
     // playerWindowPos: Pac-Man's center in window coordinates
     // playerDir: 1 up, 2 down, 3 left, 4 right
     // dotsEaten: dots eaten so far this level
@@ -75,6 +81,7 @@ private:
     float         m_scale = 1.f;
 
     LevelConfig m_cfg;
+    std::function<bool(int, int)> m_tailSolid;   // Pac-Snake: solid-tail probe for the ghost AI
     int   m_level = 1;
     int   m_phase = 0;          // index into the schedule (even = scatter, odd = chase)
     float m_phaseTimer = 0.f;
