@@ -5,6 +5,48 @@ All notable changes to Word-Man are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.6] — 2026-12-30
+
+All about the RESOLUTION settings row: **its own icon**, a **warning before
+leaving AUTO**, and **fullscreen on every resolution change**. One Esc fix
+rides along. No new assets and no new DLLs — the icon is the same 9x9 pixel
+glyph style as every other menu icon, drawn in code.
+
+### Added
+
+- **RESOLUTION has its own icon.** The settings row used to wear the same
+  expand-corners glyph as FULLSCREEN, so the two display rows were hard to
+  tell apart at a glance. RESOLUTION now draws a little monitor (screen,
+  stand and base — `Panel::Icon::Screen`), while FULLSCREEN keeps the
+  corners icon that has always meant it.
+- **A warning before leaving AUTO.** Picking a size while RESOLUTION is
+  still on AUTO opens the same WARNING! dialog the UNINSTALL button uses —
+  red headline, the safe choice first, Esc and B close it: "RESOLUTION IS
+  ON AUTO / THIS CHANGE IS NOT NECESSARY / AUTO FITS YOUR SCREEN BEST!".
+  AUTO already measures the monitor and takes the biggest exact-4:3 window
+  that fits, so the change is optional and the player gets the room to
+  reconsider before CANCEL or CONTINUE decides.
+
+### Changed
+
+- **Picking a resolution goes fullscreen.** The old rule was "a pinned size
+  lives in the windowed mode": choosing a row while fullscreen silently
+  dropped the game back to a window. Now a player who picks a size wants to
+  see it — every resolution change puts the game into fullscreen when it is
+  not already, and the choice is saved for the next launch (`applyResPick`).
+  Switching to windowed later (FULLSCREEN: OFF or F11) still honors the
+  pinned size.
+
+### Fixed
+
+- **One Esc press closes one layer.** Pressing Esc on a dialog opened from
+  the RESOLUTION, SETTINGS, KEY BINDS, INFO, ABOUT or SCORES screen used to
+  close the dialog *and* the screen under it in the same press — the
+  Esc handler chain never stopped after consuming the key. Every branch now
+  tests `escConsumed`, so Esc on the new AUTO warning (opened over the
+  RESOLUTION page) returns to the RESOLUTION page instead of two screens
+  back.
+
 ## [0.1.5] — 2026-12-24
 
 Three changes: **only one Word-Man window at a time**, **Word Finding loses
