@@ -32,7 +32,7 @@ public:
 
     State state() const;
     int  progress() const;                // 0..100 while Downloading (0 = unknown size)
-    std::string latestVersion() const;    // the remote tag ("0.1.7"), once known
+    std::string latestVersion() const;    // the remote tag ("0.1.6"), once known
     std::string downloadedPath() const;   // where the installer was saved
 
     static bool isNewer(const std::string& remote, const std::string& local);  // numeric x.y.z
