@@ -324,15 +324,17 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
 
     p.addText("SOUND",  {112.f, 62.f}, kCyan);
     p.addText("VOLUME", {112.f, 78.f}, kWhite);
-    // v0.1.6: the sound button is the little speaker at the LEFT of the
-    // volume bar now - icon only, and the icon IS the state: the speaking
-    // wave while the sound is on, the crossed speaker while it is muted.
-    // One click swaps it (the button keeps BtnMute, so Enter, the gamepad
-    // and the M key toggle the same way the old SOUND: ON/OFF row did).
-    // The icon sits close enough to the button column that Up / Down walk
-    // the whole page top to bottom (verified in scripts/nav_check.cpp).
-    p.addIconButton(BtnMute, muted ? Panel::Icon::Mute : Panel::Icon::Sound, {91.f, 92.f}, {22.f, 16.f});
-    p.setSlider({142.f, 92.f}, 72.f, volume01);
+    // v0.1.6: the sound row is one full-width button again - the speaker
+    // glyph sits at its LEFT edge, the volume bar stays centered in the row,
+    // and the percentage reads on the right. The icon IS the state: the
+    // speaking wave while the sound is on, the crossed speaker while it is
+    // muted. One click on the row swaps it (the bar claims its own hits
+    // first, so dragging the volume never toggles), and Enter, the gamepad
+    // and the M key toggle the same way the old SOUND: ON/OFF row did. The
+    // row keeps the page a single centered column, so Up / Down walk it top
+    // to bottom (verified in scripts/nav_check.cpp).
+    p.addIconButton(BtnMute, muted ? Panel::Icon::Mute : Panel::Icon::Sound, {112.f, 92.f}, wide);
+    p.setSlider({112.f, 92.f}, 72.f, volume01);
 
     p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 114.f}, wide, 8.f, Panel::Icon::Expand);
     p.addText("RESOLUTION", {112.f, 132.f}, kCyan);
