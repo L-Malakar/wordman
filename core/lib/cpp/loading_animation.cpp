@@ -69,24 +69,28 @@ bool LoadingAnimation::load(const std::string& gameDir) {
 
 void LoadingAnimation::setSkin(Skins::Skin skin) {
     m_skin = skin;
-    // Cookie-Man: one recolored copy of both pac GIFs, made once (the bow and
-    // the eyes of the other skins are drawn live, nothing to prepare here)
-    if (skin != Skins::Skin::CookieMan) return;
-    if (!m_pacLeftSkin.frames.empty() || m_pacLeft.frames.empty()) return;
+    // The recolored bodies (Cookie-Man's blue, BAD-MAN's silver): one recolor
+    // of both pac GIFs per skin, rebuilt when the worn recolor skin changes
+    // (the cache holds one body). The bow and the eyes of the other skins are
+    // drawn live, nothing to prepare for them here.
+    if (skin != Skins::Skin::CookieMan && skin != Skins::Skin::BadMan) return;
+    if ((!m_pacLeftSkin.frames.empty() && m_recolorFor == skin) || m_pacLeft.frames.empty()) return;
 
-    auto recolorInto = [](const GifAnimation& src, GifAnimation& dst) {
+    auto recolorInto = [](const GifAnimation& src, GifAnimation& dst, Skins::Skin s) {
         dst.delays = src.delays;
+        dst.frames.clear();
         for (const sf::Texture& t : src.frames) {
             sf::Image img = t.copyToImage();
-            Skins::recolorImage(img, Skins::Skin::CookieMan);
+            Skins::recolorImage(img, s);
             sf::Texture recolored;
             if (!recolored.loadFromImage(img)) return false;
             dst.frames.push_back(std::move(recolored));
         }
         return dst.frames.size() == src.frames.size();
     };
-    if (!recolorInto(m_pacLeft, m_pacLeftSkin))     m_pacLeftSkin.frames.clear();
-    if (!recolorInto(m_pacRight, m_pacRightSkin))   m_pacRightSkin.frames.clear();
+    if (!recolorInto(m_pacLeft, m_pacLeftSkin, skin))     m_pacLeftSkin.frames.clear();
+    if (!recolorInto(m_pacRight, m_pacRightSkin, skin))   m_pacRightSkin.frames.clear();
+    m_recolorFor = skin;
 }
 
 bool LoadingAnimation::finished() const {
@@ -106,13 +110,15 @@ void LoadingAnimation::draw(sf::RenderTarget& target) {
                                    {(p1.x - p0.x) / ts.x, (p1.y - p0.y) / ts.y}));
     target.setView(clip);
 
-    // The pac wears the selected skin: the cookie body comes from the
-    // recolored frames, the bow / eyes are drawn on top of the sprite
-    const bool cookie = m_skin == Skins::Skin::CookieMan;
+    // The pac wears the selected skin: a recolored body comes from the
+    // recolored frames (cookie blue / bad-man silver), the bow / eyes are
+    // drawn on top of the sprite
+    const bool recoloredBody = (m_skin == Skins::Skin::CookieMan || m_skin == Skins::Skin::BadMan) &&
+                               m_recolorFor == m_skin;
     const GifAnimation& pacLeft =
-        (cookie && m_pacLeftSkin.frames.size() == m_pacLeft.frames.size()) ? m_pacLeftSkin : m_pacLeft;
+        (recoloredBody && m_pacLeftSkin.frames.size() == m_pacLeft.frames.size()) ? m_pacLeftSkin : m_pacLeft;
     const GifAnimation& pacRight =
-        (cookie && m_pacRightSkin.frames.size() == m_pacRight.frames.size()) ? m_pacRightSkin : m_pacRight;
+        (recoloredBody && m_pacRightSkin.frames.size() == m_pacRight.frames.size()) ? m_pacRightSkin : m_pacRight;
     const bool dress = m_skin != Skins::Skin::Classic;   // he wears the bow / eyes in scene 1
 
     auto drawSprite = [&](const sf::Texture* tex, float mapX, float size,
@@ -151,8 +157,9 @@ void LoadingAnimation::draw(sf::RenderTarget& target) {
 
         drawSprite(frameAt(m_blinkyRight.frightened, m_blinkyRight.delays, m_time), blinkyX, 1.f);
         // the big pac comes in from the left behind the blue Blinky - he wears
-        // the cookie eyes too (the 32-pixel frame scales the 13-pixel tuning)
-        drawSprite(frameAt(pacRight.frames, pacRight.delays, m_time), pacX, grow, 0.f, false, cookie);
+        // the recolored skin's decorations too (the 32-pixel frame scales the
+        // 13-pixel tuning)
+        drawSprite(frameAt(pacRight.frames, pacRight.delays, m_time), pacX, grow, 0.f, false, recoloredBody);
     }
 
     drawLoadingUi(target);                 // text, bar and percentage (clipped like the scene)
