@@ -271,14 +271,12 @@ static int gameMain()
         for (unsigned k = 2; k <= 12; ++k)        // multiples of 400x300: always exactly 4:3
             if (400u * k <= maxW && 300u * k <= maxH) { autoResW = 400u * k; autoResH = 300u * k; }
     }
-    std::vector<ResChoice> resChoices;            // [0] = AUTO, then the classic sizes that fit this screen
+    std::vector<ResChoice> resChoices;            // [0] = AUTO, then every classic size (like other games list)
     resChoices.push_back({0u, 0u});
-    {
-        const sf::VideoMode desk = sf::VideoMode::getDesktopMode();
-        const ResChoice fixed[] = { {800, 600}, {1024, 768}, {1280, 960}, {1600, 1200}, {1920, 1440}, {2560, 1920} };
-        for (const ResChoice& c : fixed)
-            if (c.w + 40u <= desk.size.x && c.h + 90u <= desk.size.y)
-                resChoices.push_back(c);          // a laptop never gets offered a window bigger than itself
+    {   // The whole ladder is always offered, the way other games do it - the
+        // OS just clips a window that is bigger than the screen.
+        const ResChoice fixed[] = { {640, 480}, {800, 600}, {1024, 768}, {1280, 960}, {1600, 1200}, {1920, 1440}, {2560, 1920} };
+        for (const ResChoice& c : fixed) resChoices.push_back(c);
     }
     int resIndex = 0;                             // which RESOLUTION choice is active now
     unsigned savedResW = 0, savedResH = 0;        // the pinned size (0 0 = AUTO)
@@ -1096,6 +1094,7 @@ static int gameMain()
         if (updateVisible) return &updatePanel;    // the update dialog is modal
         if (showQuitConfirm) return &quitPanel;
         if (showKeyBinds) return &keyBindsPanel;
+        if (showResolution) return &resolutionPanel;   // the RESOLUTION page is the click target while it is up
         if (showSettings) return &settingsPanel;
         if (showAbout) return &aboutPanel;
         if (showScores) return &scoresPanel;       // the HIGH SCORES page (title only)
