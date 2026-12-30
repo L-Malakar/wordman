@@ -350,10 +350,10 @@ void Menus::buildResolution(Panel& p, const std::vector<std::string>& options, i
 
     for (int i = 0; i < static_cast<int>(options.size()); ++i)
         p.addButton(BtnResPick + i, options[static_cast<std::size_t>(i)],
-                    {112.f, 68.f + 20.f * static_cast<float>(i)}, {128.f, 14.f}, 8.f,
+                    {112.f, 66.f + 18.f * static_cast<float>(i)}, {128.f, 14.f}, 8.f,
                     i == current ? Panel::Icon::Check : Panel::Icon::None);
 
-    p.addButton(BtnBack, "BACK", {112.f, 212.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+    p.addButton(BtnBack, "BACK", {112.f, 214.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st, bool offline) {
