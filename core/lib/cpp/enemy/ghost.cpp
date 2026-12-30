@@ -177,9 +177,12 @@ void Ghost::chooseDirection(const GhostContext& ctx) {
     // tail has already sealed is refused too (rank 2 - the ghost would only
     // get trapped); and when nothing ahead is safe the ghost turns back the
     // way it came (the retreat). Only a ghost sealed in from every side -
-    // which only the player can arrange - still meets the tail. Outside
-    // Pac-Snake mode the probe is null and every exit ranks 0, which makes
-    // this function behave exactly like the arcade rule below.
+    // which only the player can arrange - still meets the tail. While a
+    // power-pellet phase runs the tail is blue, the passable colour: the
+    // probe answers false for every tile, so the ghosts stop dodging and
+    // cross it as freely as Pac-Man does. Outside Pac-Snake mode the probe
+    // is null and every exit ranks 0, which makes this function behave
+    // exactly like the arcade rule below.
     const bool dodge = (ctx.tailSolid != nullptr) && m_state == State::Active;
     auto tailAt = [&ctx](int c, int r) { return ctx.tailSolid && (*ctx.tailSolid)(c, r); };
 
