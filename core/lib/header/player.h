@@ -67,9 +67,11 @@ private:
     Animation& current();
 
     Animation m_move;                  // one GIF; the sprite is rotated to face the direction
-    Animation m_skinMove;              // the same frames with the cookie recolor, built on demand
+    Animation m_skinMove;              // the recolored frames (cookie blue / bad-man silver),
+                                       // built on demand for the skin in m_skinMoveFor
     Animation m_skinDeath;             // the death GIF recolored the same way (optional file)
-    Skins::Skin m_skin = Skins::Skin::Classic;
+    Skins::Skin m_skin       = Skins::Skin::Classic;
+    Skins::Skin m_skinMoveFor = Skins::Skin::None;   // which skin m_skinMove was recolored for
     Direction m_dir     = Direction::Right;
     Direction m_lastDir = Direction::None;
     Direction m_wanted  = Direction::None;    // direction of the key held right now
