@@ -148,11 +148,14 @@ RESET SCORES never takes them away.
 
 # Skins, keys and settings
 
-- **Skins** — the home page's skin box holds unlockable Pac-Man skins. A
-  locked skin shows its goal right in the box (LEVEL + PTS); one run that
+- **Skins** — the home page's skin box holds four unlockable Pac-Man skins.
+  A locked skin shows its goal right in the box (LEVEL + PTS); one run that
   reaches it swaps that for TASK OPEN. The (i) button opens the mission
   page, drawn as a Minecraft-style text box that fades in and out smoothly
-  on click. The fourth slot teases a skin that is still on its way.
+  on click. BAD-MAN, the fourth skin, is a silver pac with angry red eyes
+  who paints the maze red while he is worn — his mission (eat 20 pickups,
+  any mode) reveals itself once a run reaches level 7 with 5000 points.
+  COOKIE-MAN's mission is now to eat 50 ghosts in total.
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
 - **Settings** — a volume row with the sound button as a wordless speaker
