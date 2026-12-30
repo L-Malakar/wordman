@@ -155,11 +155,13 @@ int main() {
     const std::vector<Btn> unwarn = {
         {1, 152, 186, 72, 18}, {2, 72, 186, 72, 18},
     };
-    const std::vector<Btn> settings = {             // v0.1.6: the sound button is the icon-only
-                                                    // speaker at the LEFT of the volume bar, the
-                                                    // rows below moved up one slot (installed build:
-                                                    // UNINSTALL sits between RESET SCORES and BACK)
-        {1, 91, 92, 22, 16}, {2, 112, 114, 152, 16}, {3, 112, 146, 152, 16},
+    const std::vector<Btn> settings = {             // v0.1.6: the sound row is a full-width
+                                                    // icon button again (speaker glyph at the
+                                                    // LEFT edge, volume bar centered, percentage
+                                                    // right) - the page is one centered column
+                                                    // (installed build: UNINSTALL sits between
+                                                    // RESET SCORES and BACK)
+        {1, 112, 92, 152, 16}, {2, 112, 114, 152, 16}, {3, 112, 146, 152, 16},
         {4, 112, 164, 152, 16}, {5, 112, 182, 152, 16}, {6, 112, 200, 152, 16},
         {7, 112, 218, 64, 14},
     };
@@ -203,9 +205,9 @@ int main() {
     CHECK(pickNew(confirm, 2, 1, 0) == 1, "CONFIRM: Right goes straight across to CANCEL");
     CHECK(pickNew(unwarn, 2, 1, 0) == 1, "UNINSTALL: Right goes straight across to CANCEL");
     CHECK(pickNew(settings, 2, 0, 1) == 3, "SETTINGS: Down walks the single column");
-    CHECK(pickNew(settings, 1, 0, 1) == 2, "SETTINGS: Down from the sound icon lands on FULLSCREEN");
-    CHECK(pickNew(settings, 2, 0, -1) == 1, "SETTINGS: Up from FULLSCREEN returns to the sound icon");
-    CHECK(pickEntry(settings, 0, 1) == 1, "SETTINGS: fresh Down enters on the sound icon (topmost)");
+    CHECK(pickNew(settings, 1, 0, 1) == 2, "SETTINGS: Down from the sound row lands on FULLSCREEN");
+    CHECK(pickNew(settings, 2, 0, -1) == 1, "SETTINGS: Up from FULLSCREEN returns to the sound row");
+    CHECK(pickEntry(settings, 0, 1) == 1, "SETTINGS: fresh Down enters on the sound row (topmost)");
     CHECK(pickNew(title, 1, 1, 0) == 2, "TITLE: Right goes to INFO");
 
     // 3. the diagnosis: the old alignment score really orphans RESET DEFAULTS
