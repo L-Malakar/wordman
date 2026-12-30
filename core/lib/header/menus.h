@@ -20,6 +20,7 @@ void buildWordSpin(Panel& p, bool finished, int letters, int level);   // in-gam
 void buildWordWin(Panel& p, const std::string& word, int level, int score, float seconds, int bonus);   // "WORD FOUND!" screen   // text and buttons under the slot machine
 void buildSettings(Panel& p, float volume01, bool muted, bool fullscreen = false, bool scoresCleared = false, bool canUninstall = false, const std::string& resLabel = "AUTO");    // sound + display settings (+ UNINSTALL when installed); resLabel = the RESOLUTION button's value
 void buildResolution(Panel& p, const std::vector<std::string>& options, int current);   // the RESOLUTION page: one row per size (built for the device), the live choice checked
+void buildResAutoWarning(Panel& p);                          // v0.1.6: shown before leaving AUTO resolution (the change is optional)
 void buildKeyBinds(Panel& p, const KeyBinds& binds, int rebindSlot, const std::string& note = "");   // rebind the keyboard actions (rebindSlot = waiting for a key; note = red warning line)
 void buildUninstallWarning(Panel& p);                        // shown before the uninstall Yes/No question
 void buildConfirm(Panel& p, const char* line1, const char* line2);   // Yes/No screen (exit, restart, menu, reset scores, uninstall)
