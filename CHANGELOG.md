@@ -9,11 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 The RESOLUTION settings row gets **its own icon**, a **warning before
 leaving AUTO** and **fullscreen on every resolution change**; Word Finding
-gains an **in-order streak that doubles the letters' score**, and the
-settings' sound control becomes a **speaker icon beside the volume bar**
-with a crossed-speaker mute state. Stability fixes for the display
-switches ride along. No new assets and no new DLLs — both new icons are
-the same 9x9 pixel glyphs as every other menu icon, drawn in code.
+gains an **in-order streak that doubles the letters' score**, the settings'
+sound control becomes a **speaker icon at the left of the volume row**
+with a crossed-speaker mute state, and Pac-Snake teaches its ghosts to
+**dodge the tail** while the tail itself **flashes white before it turns
+solid again**. Stability fixes for the display switches ride along. No new
+assets and no new DLLs — the new icons are the same 9x9 pixel glyphs as
+every other menu icon, drawn in code.
 
 ### Added
 
@@ -38,14 +40,35 @@ the same 9x9 pixel glyphs as every other menu icon, drawn in code.
   letter keeps its -50 penalty and breaks the streak too. The streak is
   per word: a fresh word starts over at +100. (`WordMode::streak`, the
   award travels in `WordPickup::award`.)
-- **The sound button is a speaker icon beside the volume bar.** The
+- **The sound button is a speaker icon in the volume row.** The
   settings page used to spend a full-width row on SOUND: ON/OFF under the
-  slider. The button is icon-only now and sits at the LEFT side of the
-  volume bar, and the icon itself is the state: the speaking wave while
+  slider. The sound control is icon-only now and lives in the volume row
+  itself — a full-width, wordless button whose speaker glyph sits at its
+  LEFT edge, the volume bar stays centered in the row and the percentage
+  reads on the right. The icon itself is the state: the speaking wave while
   the sound is on, a new crossed-speaker glyph (`Panel::Icon::Mute`)
-  while it is muted — one click swaps between them. The pause menu's
-  SOUND row wears the same crossed speaker while muted, and the INFO
-  page now explains the streak ("IN ORDER: +100 +200 +400...").
+  while it is muted — one click on the row swaps between them (the bar
+  claims its own hits first, so dragging the volume never toggles). The
+  pause menu's SOUND row wears the same crossed speaker while muted, and
+  the INFO page now explains the streak ("IN ORDER: +100 +200 +400...").
+- **Pac-Snake: the tail flashes white before it turns solid again.** While
+  a power-pellet phase runs, the tail is cyan and crossing it is forgiven.
+  Through the phase's last two seconds the tail now **blinks white on the
+  same beat the frightened ghosts flash** — the warning that self-crossing
+  is about to end and the tail is going solid again. After the blink the
+  tail returns to yellow and the old rule applies.
+- **Pac-Snake: the ghosts dodge the tail.** The ghosts read the trail
+  through a probe (`EnemyManager::setTrailProbe` ->
+  `SnakeTrail::solidCellAt`) while picking directions: a step onto a
+  solid segment is refused outright, a step into a pocket the tail has
+  already sealed is refused too (a flood-fill from the next tile finds the
+  trap), and when nothing ahead is safe the ghost turns back the way it
+  came and waits for the tail to melt. Only a ghost sealed in from every
+  side — which only the player can arrange — still meets the tail, so the
+  200-point tail kills become earned traps instead of ghost suicides.
+  Eyes and house ghosts are exempt (the tail cannot hurt them), and
+  outside Pac-Snake the probe is always false, so Classic and Word Finding
+  keep the exact arcade behaviour.
 
 ### Changed
 
@@ -60,7 +83,9 @@ the same 9x9 pixel glyphs as every other menu icon, drawn in code.
   onto the volume-bar row, every row below it (FULLSCREEN, RESOLUTION,
   KEY BINDS, RESET SCORES, UNINSTALL, BACK) moved up one slot, and the
   volume bar itself is a little shorter to make room for the speaker.
-  Arrow-key navigation walks the page top to bottom exactly as before
+  The bar itself stays centered on the page (exactly where it always was)
+  with the speaker at the row's left edge and the percentage on the right,
+  and arrow-key navigation walks the page top to bottom exactly as before
   (verified by `scripts/nav_check.cpp`, updated to the new layout).
 
 ### Fixed
