@@ -150,10 +150,10 @@ its power pellets** (the easy mode becomes the hard mode), and the game now
   by default it says AUTO, which measures the monitor and picks the
   biggest exact-4:3 window that fits it comfortably (taskbar and title
   bar respected). Clicking the row opens a RESOLUTION page - the way
-  other games do it: every size this machine can take is its own button
-  (AUTO, then the classic sizes that fit: 800X600, 1024X768, 1280X960,
-  1600X1200, 1920X1440, 2560X1920 - the list is built for the device, so
-  a laptop never gets offered a window bigger than itself), the live
+  other games do it: every size the game supports is its own button
+  (AUTO, then the whole classic ladder - 640X480, 800X600, 1024X768,
+  1280X960, 1600X1200, 1920X1440, 2560X1920 - the OS simply clips a
+  window bigger than the screen), the live
   choice carries the check mark, picking a row applies it at once and
   BACK or ESC hands back to the settings. The pick is remembered in
   settings.txt next to the fullscreen flag; leaving fullscreen now
