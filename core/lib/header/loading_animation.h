@@ -29,8 +29,11 @@ public:
 
 private:
     GifAnimation m_pacLeft, m_pacRight, m_blinkyLeft, m_blinkyRight;
-    GifAnimation m_pacLeftSkin, m_pacRightSkin;   // the cookie recolors, built on demand
-    Skins::Skin m_skin = Skins::Skin::Classic;
+    GifAnimation m_pacLeftSkin, m_pacRightSkin;   // the recolored bodies (cookie blue /
+                                                  // bad-man silver), built on demand for
+                                                  // the skin in m_recolorFor
+    Skins::Skin m_skin       = Skins::Skin::Classic;
+    Skins::Skin m_recolorFor = Skins::Skin::None; // which skin the recolor was built for
 
     // LOADING text, bar and percentage
     sf::Font m_font;
