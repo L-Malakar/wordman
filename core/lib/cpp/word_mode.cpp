@@ -34,6 +34,7 @@ void WordMode::start(const std::string& word, EatSystem& eat, sf::Vector2f avoid
     m_letters.clear();
     m_collected = 0;
     m_realTotal = 0;
+    m_chain = 0;                   // a new word starts the streak over at +100
     m_playTime = 0.f;
     m_doneTime = 0.f;
     m_slots.assign(m_word.begin(), m_word.end());
@@ -109,10 +110,20 @@ WordPickup WordMode::update(float dt, sf::Vector2f playerWindowPos, bool canColl
             r.decoy  = l.decoy;
             r.pos    = l.pos;
             if (!l.decoy) {
+                // v0.1.6: the streak. A letter collected in order - it IS the
+                // letter the word waits on - doubles the award every time it
+                // follows the last in-order one: 100, 200, 400, 800 ... A
+                // letter out of order is still worth its 100, but the chain
+                // breaks and the next letter is back to +100.
+                const bool inOrder = (l.c == nextLetter());    // tested before the slot fills
                 ++m_collected;
                 for (size_t i = 0; i < m_slots.size(); ++i) {       // fill the first empty slot of this letter
                     if (!m_filled[i] && m_slots[i] == l.c) { m_filled[i] = true; break; }
                 }
+                if (inOrder) { r.award = 100 << m_chain; ++m_chain; }
+                else         { r.award = 100;            m_chain = 0; }
+            } else {
+                m_chain = 0;                   // a wrong letter breaks the streak too
             }
             return r;
         }
