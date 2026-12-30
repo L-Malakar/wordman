@@ -336,7 +336,12 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
     p.addIconButton(BtnMute, muted ? Panel::Icon::Mute : Panel::Icon::Sound, {112.f, 92.f}, wide);
     p.setSlider({112.f, 92.f}, 72.f, volume01);
 
-    p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 114.f}, wide, 8.f, Panel::Icon::Expand);
+    // v0.1.6: the row's icon follows the state too - the outward corners
+    // while windowed (click = go fullscreen), the inward spokes while
+    // fullscreen is ON (click = leave it). The page is rebuilt on every
+    // toggle, so the glyph always matches the label beside it.
+    p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 114.f}, wide, 8.f,
+                fullscreen ? Panel::Icon::Compress : Panel::Icon::Expand);
     p.addText("RESOLUTION", {112.f, 132.f}, kCyan);
     // v0.1.6: RESOLUTION wears its own monitor icon - the corners glyph belongs
     // to FULLSCREEN alone, so the two rows are told apart at a glance.
@@ -433,7 +438,10 @@ void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st
     p.addButton(BtnAboutBug,    "REPORT A BUG",      {112.f, 154.f}, kBtn, 8.f, Panel::Icon::Bug,      !offline);
     p.addButton(BtnAboutFeat,   "NEW FEATURE",       {112.f, 174.f}, kBtn, 8.f, Panel::Icon::Plus,     !offline);
     p.addButton(BtnAboutDev,    "DEV PROFILE",       {112.f, 194.f}, kBtn, 8.f, Panel::Icon::Person,   !offline);
-    p.addButton(BtnCheckUpdate, "CHECK UPDATE",    {112.f, 214.f}, kBtn, 8.f, Panel::Icon::Download);
+    // v0.1.6: CHECK UPDATE wears its own magnifier now - the tray arrow that
+    // it used to share with SOURCE ZIP stays on SOURCE ZIP alone, so the two
+    // download-ish rows read differently at a glance.
+    p.addButton(BtnCheckUpdate, "CHECK UPDATE",    {112.f, 214.f}, kBtn, 8.f, Panel::Icon::Refresh);
     p.addButton(BtnAboutBack,   "BACK",              {112.f, 234.f}, kBtn, 8.f, Panel::Icon::Back);
 }
 
