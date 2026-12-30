@@ -97,32 +97,39 @@ bool Player::load(const std::string& dir) {
 }
 
 Player::Animation& Player::current() {
-    // The cookie skin walks around in its recolored frames once they are built
-    if (m_skin == Skins::Skin::CookieMan && !m_skinMove.frames.empty()) return m_skinMove;
+    // A recolored skin (cookie blue / bad-man silver) walks around in its own
+    // frames once they are built - and only while the cache really is his
+    if ((m_skin == Skins::Skin::CookieMan || m_skin == Skins::Skin::BadMan) &&
+        m_skinMoveFor == m_skin && !m_skinMove.frames.empty()) return m_skinMove;
     return m_move;                     // the same frames; facing comes from the rotation
 }
 
 void Player::setSkin(Skins::Skin s) {
     m_skin = s;
     // Classic / Ms Pack walk in the plain GIF (the bow is drawn over it)
-    if (s != Skins::Skin::CookieMan) return;
-    if (!m_skinMove.frames.empty()) return;   // the recolor is already built
-    // Cookie-Man: one recolored copy of the movement frames, made once
+    if (s != Skins::Skin::CookieMan && s != Skins::Skin::BadMan) return;
+    if (!m_skinMove.frames.empty() && m_skinMoveFor == s) return;   // already built for him
+    // Cookie-Man and BAD-MAN: one recolored copy of the movement frames each,
+    // rebuilt when the worn recolor skin changes (the cache holds one body)
     m_skinMove.delays = m_move.delays;
+    m_skinMove.frames.clear();
     for (const sf::Texture& tex : m_move.frames) {
         sf::Image img = tex.copyToImage();
         Skins::recolorImage(img, s);
         sf::Texture recolored;
         if (!recolored.loadFromImage(img)) {
-            std::cerr << "[Player] Cookie recolor failed\n";
+            std::cerr << "[Player] Skin recolor failed\n";
             m_skinMove.frames.clear();
+            m_skinMoveFor = Skins::Skin::None;
             return;
         }
         m_skinMove.frames.push_back(recolored);
     }
-    // the death animation turns blue with him (skipped when the GIF is absent)
+    m_skinMoveFor = s;
+    // the death animation wears the same body (skipped when the GIF is absent)
     if (!m_death.frames.empty()) {
         m_skinDeath.delays = m_death.delays;
+        m_skinDeath.frames.clear();
         for (const sf::Texture& tex : m_death.frames) {
             sf::Image img = tex.copyToImage();
             Skins::recolorImage(img, s);
