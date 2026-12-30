@@ -143,6 +143,7 @@ EnemyResult EnemyManager::update(float dt, sf::Vector2f playerWindowPos, int pla
     ctx.player.dir = playerDir;
     ctx.blinkyPos  = m_blinky.position();
     ctx.chase      = chase;
+    ctx.tailSolid  = m_tailSolid ? &m_tailSolid : nullptr;
     for (Ghost* g : m_ghosts) g->update(dt, ctx);
 
     // 4. Collisions with Pac-Man
