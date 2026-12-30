@@ -391,9 +391,14 @@ static int gameMain()
     enemies.setTransform(gameMap.getPosition(), gameMap.getScale());
     // Pac-Snake: the ghosts read the tail through this probe and weave
     // around it while picking directions, so they cannot walk into a solid
-    // segment (or a pocket the tail sealed) by themselves anymore. Outside
+    // segment (or a pocket the tail sealed) by themselves anymore. While a
+    // power-pellet phase runs the tail is blue - the passable colour - so the
+    // probe answers false and the ghosts stop dodging it entirely, exactly
+    // like Pac-Man, who may cross it freely during the phase. Outside
     // Pac-Snake the trail never grows, so the probe is always false there.
-    enemies.setTrailProbe([&trail](int col, int row) { return trail.solidCellAt(col, row); });
+    enemies.setTrailProbe([&trail](int col, int row) {
+        return !trail.phaseActive() && trail.solidCellAt(col, row);
+    });
     enemies.reset();        // Pac-Man's hitbox, in map pixels
 
     PickupSystem pickups;
@@ -1653,10 +1658,13 @@ static int gameMain()
         if (hit.ghostsEaten > 0) hud.addPopup(std::to_string(hit.score), hit.eatenAt, 1.0f);
 
         // Pac-Snake: ghosts that run into the solid tail die like frightened
-        // ones, for a flat 200 each (the frightened chain stays pellet-exclusive)
+        // ones, for a flat 200 each (the frightened chain stays pellet-exclusive).
+        // While a phase runs the tail is blue - the passable colour - so it
+        // hurts nobody: Pac-Man crosses it freely and the ghosts, who stop
+        // dodging it for exactly that reason, are not punished for walking it.
         sf::Vector2f tailKillAt{0.f, 0.f};
         int tailKills = 0;
-        if (snakeModeActive && gameState == GameState::Playing)
+        if (snakeModeActive && gameState == GameState::Playing && !trail.phaseActive())
             tailKills = enemies.killByTrail(
                 [&trail](sf::Vector2f mapPos) { return trail.solidAtMap(mapPos); }, &tailKillAt);
         if (tailKills > 0) {
