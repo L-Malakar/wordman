@@ -12,10 +12,13 @@ leaving AUTO** and **fullscreen on every resolution change**; Word Finding
 gains an **in-order streak that doubles the letters' score**, the settings'
 sound control becomes a **speaker icon at the left of the volume row**
 with a crossed-speaker mute state, and Pac-Snake teaches its ghosts to
-**dodge the tail** while the tail itself **flashes white before it turns
-solid again**. Stability fixes for the display switches ride along. No new
-assets and no new DLLs — the new icons are the same 9x9 pixel glyphs as
-every other menu icon, drawn in code.
+**dodge the tail** — a dodge that **switches off while a power phase runs**
+— while the tail itself **blinks yellow before it turns solid again**.
+FULLSCREEN wears **a different icon for ON and OFF**, and the ABOUT page's
+CHECK UPDATE button gets **its own magnifier** instead of sharing SOURCE
+ZIP's tray arrow. Stability fixes for the display switches ride along. No
+new assets and no new DLLs — the new icons are the same 9x9 pixel glyphs
+as every other menu icon, drawn in code.
 
 ### Added
 
@@ -24,6 +27,20 @@ every other menu icon, drawn in code.
   tell apart at a glance. RESOLUTION now draws a little monitor (screen,
   stand and base — `Panel::Icon::Screen`), while FULLSCREEN keeps the
   corners icon that has always meant it.
+- **FULLSCREEN wears a different icon for ON and OFF.** The settings row
+  used to show the same outward-corner glyph in both states. While
+  windowed it still shows the **outward corners** (click = go fullscreen);
+  while fullscreen is ON it shows a new glyph of the **same four corner
+  weights with the spokes running inward** (`Panel::Icon::Compress`) —
+  click = leave fullscreen. The row is rebuilt on every toggle (button,
+  F11, ALT+ENTER), so the glyph always matches the FULLSCREEN: ON/OFF
+  label beside it, and the RESOLUTION monitor stays untouched.
+- **CHECK UPDATE has its own icon.** On the ABOUT page the CHECK UPDATE
+  button wore the same arrow-into-a-tray glyph as SOURCE ZIP, so the two
+  download-ish rows were easy to mix up. CHECK UPDATE now draws a
+  **magnifier** (`Panel::Icon::Refresh`) — look for something — while the
+  tray arrow stays on SOURCE ZIP alone. The update dialog's UPDATE NOW /
+  TRY AGAIN keep the tray arrow: those really do download.
 - **A warning before leaving AUTO.** Picking a size while RESOLUTION is
   still on AUTO opens the same WARNING! dialog the UNINSTALL button uses —
   red headline, the safe choice first, Esc and B close it: "RESOLUTION IS
@@ -51,12 +68,14 @@ every other menu icon, drawn in code.
   claims its own hits first, so dragging the volume never toggles). The
   pause menu's SOUND row wears the same crossed speaker while muted, and
   the INFO page now explains the streak ("IN ORDER: +100 +200 +400...").
-- **Pac-Snake: the tail flashes white before it turns solid again.** While
+- **Pac-Snake: the tail blinks yellow before it turns solid again.** While
   a power-pellet phase runs, the tail is cyan and crossing it is forgiven.
-  Through the phase's last two seconds the tail now **blinks white on the
-  same beat the frightened ghosts flash** — the warning that self-crossing
-  is about to end and the tail is going solid again. After the blink the
-  tail returns to yellow and the old rule applies.
+  Through the phase's last two seconds the tail now **blinks yellow** —
+  the exact colour the tail wears whenever it is solid — on the same beat
+  the frightened ghosts flash, so the warning previews precisely what the
+  tail turns back into instead of just saying that something is about to
+  change. Blink over: the tail is yellow and solid, and the old rule
+  applies. (`SnakeTrail::draw`.)
 - **Pac-Snake: the ghosts dodge the tail.** The ghosts read the trail
   through a probe (`EnemyManager::setTrailProbe` ->
   `SnakeTrail::solidCellAt`) while picking directions: a step onto a
@@ -65,10 +84,15 @@ every other menu icon, drawn in code.
   trap), and when nothing ahead is safe the ghost turns back the way it
   came and waits for the tail to melt. Only a ghost sealed in from every
   side — which only the player can arrange — still meets the tail, so the
-  200-point tail kills become earned traps instead of ghost suicides.
-  Eyes and house ghosts are exempt (the tail cannot hurt them), and
-  outside Pac-Snake the probe is always false, so Classic and Word Finding
-  keep the exact arcade behaviour.
+  200-point tail kills become earned traps instead of ghost suicides. The
+  probe follows the colour: while a power-pellet phase runs it answers
+  false for every tile, so the ghosts **do not dodge the blue tail** —
+  they walk it like any corridor, exactly like Pac-Man, and the tail
+  kills nobody while it is blue; once the phase ends (after the yellow
+  blink) the tail is solid yellow again and the dodge resumes. Eyes and
+  house ghosts are exempt (the tail cannot hurt them), and outside
+  Pac-Snake the probe is always false, so Classic and Word Finding keep
+  the exact arcade behaviour.
 
 ### Changed
 
