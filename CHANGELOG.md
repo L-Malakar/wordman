@@ -7,10 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.6] — 2026-12-30
 
-All about the RESOLUTION settings row: **its own icon**, a **warning before
-leaving AUTO**, and **fullscreen on every resolution change**. One Esc fix
-rides along. No new assets and no new DLLs — the icon is the same 9x9 pixel
-glyph style as every other menu icon, drawn in code.
+The RESOLUTION settings row gets **its own icon**, a **warning before
+leaving AUTO** and **fullscreen on every resolution change**; Word Finding
+gains an **in-order streak that doubles the letters' score**, and the
+settings' sound control becomes a **speaker icon beside the volume bar**
+with a crossed-speaker mute state. Stability fixes for the display
+switches ride along. No new assets and no new DLLs — both new icons are
+the same 9x9 pixel glyphs as every other menu icon, drawn in code.
 
 ### Added
 
@@ -26,6 +29,23 @@ glyph style as every other menu icon, drawn in code.
   AUTO already measures the monitor and takes the biggest exact-4:3 window
   that fits, so the change is optional and the player gets the room to
   reconsider before CANCEL or CONTINUE decides.
+- **Word Finding pays double for collecting in order.** The letters of the
+  word now build a streak: every letter collected letter after letter —
+  each one being the letter the word waits on — doubles the award, so the
+  popup climbs +100, +200, +400, +800 ... across the word. Any letter
+  picked out of order still fills its slot (and is still worth its 100),
+  but the streak breaks and the next letter is back to +100; a wrong
+  letter keeps its -50 penalty and breaks the streak too. The streak is
+  per word: a fresh word starts over at +100. (`WordMode::streak`, the
+  award travels in `WordPickup::award`.)
+- **The sound button is a speaker icon beside the volume bar.** The
+  settings page used to spend a full-width row on SOUND: ON/OFF under the
+  slider. The button is icon-only now and sits at the LEFT side of the
+  volume bar, and the icon itself is the state: the speaking wave while
+  the sound is on, a new crossed-speaker glyph (`Panel::Icon::Mute`)
+  while it is muted — one click swaps between them. The pause menu's
+  SOUND row wears the same crossed speaker while muted, and the INFO
+  page now explains the streak ("IN ORDER: +100 +200 +400...").
 
 ### Changed
 
@@ -36,6 +56,12 @@ glyph style as every other menu icon, drawn in code.
   not already, and the choice is saved for the next launch (`applyResPick`).
   Switching to windowed later (FULLSCREEN: OFF or F11) still honors the
   pinned size.
+- **The settings page packs one row tighter.** With the sound button moved
+  onto the volume-bar row, every row below it (FULLSCREEN, RESOLUTION,
+  KEY BINDS, RESET SCORES, UNINSTALL, BACK) moved up one slot, and the
+  volume bar itself is a little shorter to make room for the speaker.
+  Arrow-key navigation walks the page top to bottom exactly as before
+  (verified by `scripts/nav_check.cpp`, updated to the new layout).
 
 ### Fixed
 
