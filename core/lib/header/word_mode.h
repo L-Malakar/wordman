@@ -10,6 +10,9 @@
 struct WordPickup {
     char letter = 0;                // 0 = nothing collected
     bool decoy  = false;            // a wrong letter (costs points)
+    int  award  = 0;                // points this letter is worth (decoys: 0, the
+                                    // caller applies the penalty) - 100, 200, 400
+                                    // ... while the streak of in-order letters runs
     sf::Vector2f pos{0.f, 0.f};     // where it was (map pixels)
 };
 
@@ -40,6 +43,11 @@ public:
     const std::string& word() const { return m_word; }
     int   collected() const { return m_collected; }
     int   total() const { return m_realTotal; }
+    // v0.1.6: the streak - how many letters of the current word were collected
+    // IN ORDER in a row (each one the letter the word waits on). The next
+    // in-order letter is worth 100 << streak (100, 200, 400 ...); any letter
+    // out of order, any wrong letter (and a new word) resets it to 0.
+    int   streak() const { return m_chain; }
     float playTime() const { return m_playTime; }           // seconds spent collecting
     int   timeBonus() const;                                // points for finishing fast
 
@@ -59,6 +67,7 @@ private:
     std::vector<Letter> m_letters;
     int   m_collected = 0;
     int   m_realTotal = 0;
+    int   m_chain = 0;              // consecutive in-order letters (the streak)
 
     sf::Vector2f m_origin{0.f, 0.f};
     float m_scale = 1.f;
