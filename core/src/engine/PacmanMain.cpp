@@ -1617,9 +1617,10 @@ static int gameMain()
                     audio.play(Sfx::Error);                        // the low buzz says "wrong one"
                     if (penalty > 0) hud.addPopup("-" + std::to_string(penalty), got.pos, 1.0f);
                 } else {
-                    eatSystem.addScore(100);
+                    eatSystem.addScore(got.award);     // v0.1.6: the streak - 100, 200, 400 ... while
+                                                       // the word is collected letter after letter
                     audio.play(wordMode.complete() ? Sfx::ExtraLife : Sfx::Fruit);
-                    hud.addPopup("+100", got.pos, 1.0f);
+                    hud.addPopup("+" + std::to_string(got.award), got.pos, 1.0f);
                 }
             }
         }
