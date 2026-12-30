@@ -270,7 +270,12 @@ void Panel::draw(sf::RenderTarget& target, float alphaMult) {
         drawRect(target, r, focused ? kBlue : sf::Color::Black, line, 1.f);
         if (b.icon != Icon::None) {                       // small pixel glyph on the button
             const bool iconOnly = b.label.empty();        // icon-only buttons keep it centered
-            const sf::Vector2f c = iconOnly
+            // ...unless the button is a whole row: the settings' sound button
+            // is a wide, wordless button whose speaker glyph sits at its LEFT
+            // edge while the volume bar and the percentage share the rest of
+            // the row (the small icon buttons elsewhere stay centered)
+            const bool wideIconOnly = iconOnly && b.rect.size.x >= 40.f;
+            const sf::Vector2f c = (iconOnly && !wideIconOnly)
                 ? r.position + r.size / 2.f
                 : sf::Vector2f(r.position.x + 6.5f, r.position.y + r.size.y / 2.f);
             drawGlyph(target, b.icon, c, ink);
