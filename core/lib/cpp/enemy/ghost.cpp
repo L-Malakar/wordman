@@ -171,6 +171,18 @@ void Ghost::chooseDirection(const GhostContext& ctx) {
     const int back = kOpposite[m_dir];
     const bool scared = m_frightened && m_state == State::Active;
 
+    // Pac-Snake: active ghosts dodge the tail instead of killing themselves
+    // on it. Three refusals, in rising order of desperation: a step onto a
+    // solid segment is refused outright (rank 3); a step into a pocket the
+    // tail has already sealed is refused too (rank 2 - the ghost would only
+    // get trapped); and when nothing ahead is safe the ghost turns back the
+    // way it came (the retreat). Only a ghost sealed in from every side -
+    // which only the player can arrange - still meets the tail. Outside
+    // Pac-Snake mode the probe is null and every exit ranks 0, which makes
+    // this function behave exactly like the arcade rule below.
+    const bool dodge = (ctx.tailSolid != nullptr) && m_state == State::Active;
+    auto tailAt = [&ctx](int c, int r) { return ctx.tailSolid && (*ctx.tailSolid)(c, r); };
+
     sf::Vector2f target{0.f, 0.f};
     if (m_state == State::Eaten)  target = {13.5f, 11.f};              // above the door
     else if (!scared)             target = (ctx.chase || m_elroySpeed > 0.f)
@@ -182,27 +194,83 @@ void Ghost::chooseDirection(const GhostContext& ctx) {
     // Four tiles where ghosts may not turn upward (above the house and in the lower middle)
     const bool noUpTile = (m_col == 12 || m_col == 15) && (m_row == 11 || m_row == 23);
 
-    int allowed[4];
-    int n = 0, best = 0;
-    float bestDist = 1e9f;
+    // A pocket is a region the tail has closed off: from the tile the step
+    // would land on, flood through open, tail-free tiles (the tile we stand
+    // on is walled off for the flood - that is the way back). A region of a
+    // handful of tiles is a trap the tail built; the ghost refuses to enter
+    // and waits for the tail to melt instead. Big regions are the maze at
+    // large and flood freely.
+    constexpr int kPocketTiles = 8;
+    auto sealedAhead = [&](int d) {
+        const int sc = m_col + kDX[d], sr = m_row + kDY[d];
+        unsigned char seen[36][38] = {};            // indexed [col + 3][row + 3]
+        int qc[36 * 38], qr[36 * 38];
+        int head = 0, tail = 0, count = 0;
+        qc[tail] = sc; qr[tail] = sr; ++tail;
+        seen[sc + 3][sr + 3] = 1;
+        while (head < tail && count <= kPocketTiles) {
+            const int c = qc[head], r = qr[head]; ++head;
+            ++count;
+            for (int e = 1; e <= 4; ++e) {
+                const int nc = c + kDX[e], nr = r + kDY[e];
+                if (nc < -3 || nc > 32 || nr < -3 || nr > 34) continue;
+                if (seen[nc + 3][nr + 3]) continue;
+                seen[nc + 3][nr + 3] = 1;
+                if (nc == m_col && nr == m_row) continue;   // the way home is no exit
+                if (!stepOpen(c, r, e)) continue;
+                if (tailAt(nc, nr)) continue;
+                qc[tail] = nc; qr[tail] = nr; ++tail;
+            }
+        }
+        return count <= kPocketTiles;               // flood exhausted inside a handful of tiles
+    };
+
+    // Exit ranks: 0 = a safe corridor, 2 = a sealed pocket, 3 = into the
+    // tail. The best rank wins; inside one rank the arcade's greedy target
+    // distance picks (the frightened dice roll inside the winning rank).
+    int candDir[4], candRank[4];
+    int n = 0;
     for (int d : order) {
         if (d == back || !stepOpen(m_col, m_row, d)) continue;
         if (d == 1 && noUpTile && m_state == State::Active && !scared) continue;
-        allowed[n++] = d;
+        int rank = 0;
+        if (dodge) {
+            if (tailAt(m_col + kDX[d], m_row + kDY[d])) rank = 3;
+            else if (sealedAhead(d))                    rank = 2;
+        }
+        candDir[n] = d; candRank[n] = rank; ++n;
+    }
+    // Turning back is the escape hatch: it outranks pockets and the tail
+    // (the corridor the ghost came along was live), but it never beats a
+    // forward exit - so chasing, scatter and scared wandering keep their flow.
+    const bool retreat = dodge && stepOpen(m_col, m_row, back) &&
+                         !tailAt(m_col + kDX[back], m_row + kDY[back]);
 
-        float dx = static_cast<float>(m_col + kDX[d]) - target.x;
-        float dy = static_cast<float>(m_row + kDY[d]) - target.y;
-        float dist = dx * dx + dy * dy;
-        if (dist < bestDist) { bestDist = dist; best = d; }
+    int bestRank = 99, best = -1;
+    float bestDist = 1e9f;
+    for (int i = 0; i < n; ++i) {
+        if (retreat && candRank[i] > 1) continue;       // worse than turning back: skip
+        const float dx = static_cast<float>(m_col + kDX[candDir[i]]) - target.x;
+        const float dy = static_cast<float>(m_row + kDY[candDir[i]]) - target.y;
+        const float dist = dx * dx + dy * dy;
+        if (candRank[i] < bestRank || (candRank[i] == bestRank && dist < bestDist)) {
+            bestRank = candRank[i]; best = candDir[i]; bestDist = dist;
+        }
     }
 
-    if (n == 0) {                                   // dead end: turn around
-        m_dir = stepOpen(m_col, m_row, back) ? back : m_dir;
+    if (best < 0) {                                 // nothing forward: turn around
+        if (retreat) { m_dir = back; return; }      // dodge: back out while the tail melts
+        m_dir = stepOpen(m_col, m_row, back) ? back : m_dir;   // dead end (arcade rule)
         return;
     }
     if (scared) {
-        std::uniform_int_distribution<int> pick(0, n - 1);
-        best = allowed[pick(rng())];
+        int pool[4], m = 0;
+        for (int i = 0; i < n; ++i)
+            if (candRank[i] == bestRank && !(retreat && candRank[i] > 1)) pool[m++] = candDir[i];
+        if (m > 0) {
+            std::uniform_int_distribution<int> pick(0, m - 1);
+            best = pool[pick(rng())];
+        }
     }
     m_dir = best;
 }
