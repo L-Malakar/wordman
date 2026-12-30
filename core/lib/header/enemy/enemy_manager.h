@@ -40,7 +40,9 @@ public:
     // Pac-Snake mode: the ghosts read the tail through this probe (tile
     // coordinates -> "is this a solid segment?") and dodge it while picking
     // directions (see Ghost::chooseDirection). The probe stays valid for the
-    // manager's life; outside Pac-Snake the trail it reads is just empty.
+    // manager's life; outside Pac-Snake the trail it reads is just empty,
+    // and while a power-pellet phase runs the trail answers false for every
+    // tile - a blue tail is the passable colour, so nobody dodges it.
     void setTrailProbe(std::function<bool(int, int)> probe) { m_tailSolid = std::move(probe); }
 
     // playerWindowPos: Pac-Man's center in window coordinates
