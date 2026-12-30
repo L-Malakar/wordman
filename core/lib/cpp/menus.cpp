@@ -23,6 +23,9 @@ std::string progressLine(Skins::Skin s) {
     if (s == Skins::Skin::CookieMan)
         return "(" + std::to_string(Skins::ghostsTotal()) + "/" +
                std::to_string(Skins::GHOSTS_TARGET) + ")";
+    if (s == Skins::Skin::BadMan)
+        return "(" + std::to_string(Skins::pickupsTotal()) + "/" +
+               std::to_string(Skins::PICKUPS_TARGET) + ")";
     return "(" + std::to_string(Skins::msCleanBest()) + "/" +
            std::to_string(Skins::MS_CLEAN_TARGET) + ")";
 }
@@ -56,7 +59,8 @@ void Menus::buildTitle(Panel& p, Skins::Skin skin) {
         // A locked skin's box shows the goal a run must reach before its
         // mission is revealed (the info page then stops saying LOCKED);
         // once the goal has been met the box swaps it for TASK OPEN.
-        if (skin == Skins::Skin::MsPack || skin == Skins::Skin::CookieMan) {
+        if (skin == Skins::Skin::MsPack || skin == Skins::Skin::CookieMan ||
+            skin == Skins::Skin::BadMan) {
             if (Skins::gateCrossed(skin))
                 p.addText("TASK OPEN", {190.f, 159.f}, kCyan, 6.f);
             else {
@@ -480,9 +484,7 @@ void Menus::buildSkinInfo(Panel& p, Skins::Skin s) {
     const bool unlocked = Skins::isUnlocked(s);
     p.addText(Skins::displayName(s), {112.f, 26.f}, kYellow, 16.f);
 
-    if (s == Skins::Skin::ComingSoon) {
-        p.addText("COMING SOON!!", {112.f, 84.f}, kOrange);
-    } else if (unlocked) {
+    if (unlocked) {
         p.addText("UNLOCKED!",               {112.f, 78.f}, kCyan);
         p.addText("EQUIP IT IN THE SKIN BOX", {112.f, 92.f}, kWhite);
     } else if (!Skins::gateCrossed(s)) {   // not that good yet: the mission stays secret
@@ -492,6 +494,11 @@ void Menus::buildSkinInfo(Panel& p, Skins::Skin s) {
         p.addText("THE MISSION",        {112.f, 50.f}, kWhite, 6.f);
         p.addText("CLEAR LEVELS 1-3",   {112.f, 78.f}, kCyan);
         p.addText("WITHOUT DYING ONCE", {112.f, 92.f}, kCyan);
+        p.addText("PROGRESS: " + progressLine(s), {112.f, 116.f}, kYellow);
+    } else if (s == Skins::Skin::BadMan) {
+        p.addText("THE MISSION", {112.f, 50.f}, kWhite, 6.f);
+        p.addText("EAT " + std::to_string(Skins::PICKUPS_TARGET) + " PICKUPS", {112.f, 78.f}, kCyan);
+        p.addText("IN TOTAL, ANY MODE", {112.f, 92.f}, kCyan);
         p.addText("PROGRESS: " + progressLine(s), {112.f, 116.f}, kYellow);
     } else {
         p.addText("THE MISSION", {112.f, 50.f}, kWhite, 6.f);
