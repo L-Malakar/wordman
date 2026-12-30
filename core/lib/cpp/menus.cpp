@@ -328,7 +328,9 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
 
     p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 130.f}, wide, 8.f, Panel::Icon::Expand);
     p.addText("RESOLUTION", {112.f, 146.f}, kCyan);
-    p.addButton(BtnResolution, resLabel, {112.f, 160.f}, wide, 8.f, Panel::Icon::Expand);
+    // v0.1.6: RESOLUTION wears its own monitor icon - the corners glyph belongs
+    // to FULLSCREEN alone, so the two rows are told apart at a glance.
+    p.addButton(BtnResolution, resLabel, {112.f, 160.f}, wide, 8.f, Panel::Icon::Screen);
     p.addButton(BtnKeyBinds, "KEY BINDS", {112.f, 178.f}, wide, 8.f, Panel::Icon::Key);
     p.addButton(BtnResetScores, scoresCleared ? "SCORES RESET" : "RESET SCORES", {112.f, 196.f}, wide, 8.f, Panel::Icon::Restart);
     if (canUninstall)   // only the installed version has an uninstaller next to the exe
@@ -354,6 +356,25 @@ void Menus::buildResolution(Panel& p, const std::vector<std::string>& options, i
                     i == current ? Panel::Icon::Check : Panel::Icon::None);
 
     p.addButton(BtnBack, "BACK", {112.f, 214.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+}
+
+// v0.1.6: shown when a player clicks a size while RESOLUTION is still AUTO -
+// the same WARNING! layout as the uninstall dialog (red headline, the safe
+// choice lands first, Esc and B close it). AUTO already measures the screen,
+// so the change is optional and the player gets room to reconsider.
+void Menus::buildResAutoWarning(Panel& p) {
+    p.clear();
+    p.setDim(245);
+
+    p.addText("WARNING!", {112.f, 52.f}, kRed, 16.f);
+    p.addText("RESOLUTION IS ON AUTO",        {112.f, 92.f},  kWhite);
+    p.addText("THIS CHANGE IS NOT NECESSARY", {112.f, 104.f}, kWhite);
+    p.addText("AUTO FITS YOUR SCREEN BEST!",  {112.f, 126.f}, kRed);
+    p.addText("THE GAME WILL GO FULLSCREEN",  {112.f, 146.f}, kCyan);
+
+    // CANCEL is added first, so the arrow keys land on it first (the safe choice)
+    p.addButton(BtnQuitCancel, "CANCEL",   {152.f, 186.f}, {72.f, 18.f});
+    p.addButton(BtnQuitYes,    "CONTINUE", {72.f, 186.f},  {72.f, 18.f});
 }
 
 void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st, bool offline) {
