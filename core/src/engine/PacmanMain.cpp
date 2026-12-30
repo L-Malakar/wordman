@@ -481,7 +481,7 @@ static int gameMain()
     slot.setTransform(gameMap.getPosition(), gameMap.getScale());
     bool showWordSlot = false;        // the slot machine screen is showing
     bool showQuitConfirm = false;     // the "Do you want to exit?" screen is showing
-    int  confirmWhat = 0;             // what YES means on the confirm screen: 0 exit, 1 restart, 2 menu, 3 reset scores, 4 uninstall, 5 binds, 6-9 score wipes
+    int  confirmWhat = 0;             // what YES means on the confirm screen: 0 exit, 1 restart, 2 menu, 3 reset scores, 4 uninstall, 5 binds, 6-9 score wipes, 10 leave AUTO resolution
     UpdateChecker& updater = UpdateChecker::get();   // v0.1.5: the game keeps itself current
     bool updateVisible = false;       // the one-click update dialog is on screen
     int  updatePanelState = -1;       // the dialog is rebuilt whenever the state moves
@@ -495,6 +495,7 @@ static int gameMain()
     bool confirmPausedGame = false;   // the confirm froze a RUNNING game: CANCEL resumes it, the YES paths un-freeze too
     bool showSettings = false;        // the settings screen (home page) is showing
     bool showResolution = false;      // the RESOLUTION page (every size, one checked) is showing
+    int  resPendingPick = -1;         // v0.1.6: the row clicked while AUTO (the warning holds it until CONTINUE)
     bool scoresCleared = false;       // "SCORES RESET" is showing on the settings screen
 #ifdef _WIN32
     const bool canUninstall = std::filesystem::exists(exeFolder() + L"\\unins000.exe");   // installed via the setup exe?
@@ -503,6 +504,17 @@ static int gameMain()
 #endif
     auto refreshSettings = [&]() {    // rebuild it after the volume or mute changed
         if (showSettings) Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel());
+    };
+
+    // v0.1.6: applying a size picked on the RESOLUTION page. The old rule
+    // ("a pinned size lives in the windowed mode") is gone: a player who
+    // picks a size wants to see it, so the game goes fullscreen right away
+    // when it is not already, and the choice is saved for the next launch.
+    auto applyResPick = [&](int pick) {
+        resIndex = pick;
+        if (!fullscreen) setFullscreen(true);      // fullscreen is the point of picking a size
+        autoFullscreen = fullscreen;               // remembered for the next launch
+        Menus::buildResolution(resolutionPanel, resOptions(), resIndex);   // the check mark moves
     };
 
     bool showKeyBinds = false;        // the KEY BINDS screen is showing
@@ -973,6 +985,10 @@ static int gameMain()
                     hud.setScore(0);
                     hud.loadHighScore(highScorePath()); // wiped current map: 00; another map: its own value
                     refreshScoresPage();               // the open page shows 00 right away
+                } else if (confirmWhat == 10) {        // v0.1.6: the AUTO warning was read: apply the picked size
+                    applyResPick(resPendingPick);      // (goes fullscreen when the game is windowed; the
+                                                       // RESOLUTION page is still the screen behind the dialog)
+                    resPendingPick = -1;
                 } else {
                     window.close();
                 }
@@ -1077,10 +1093,14 @@ static int gameMain()
                 if (id >= Menus::BtnResPick && id < Menus::BtnResPick + static_cast<int>(resChoices.size())) {
                     const int pick = id - Menus::BtnResPick;
                     if (pick != resIndex) {
-                        resIndex = pick;
-                        if (fullscreen) setFullscreen(false);      // a pinned size lives in the windowed mode
-                        else            applyDisplay(false, resolveWindowedSize());
-                        autoFullscreen = false;                    // the player picked a windowed size on purpose
+                        if (resIndex == 0) {                 // v0.1.6: leaving AUTO gets the uninstall-style
+                            showQuitConfirm = true;          // warning first - the change is optional, the
+                            confirmWhat = 10;                // player reconsiders; CONTINUE applies the pick
+                            resPendingPick = pick;
+                            Menus::buildResAutoWarning(quitPanel);
+                            break;
+                        }
+                        applyResPick(pick);                // pinned -> pinned: apply at once (fullscreen when windowed)
                     }
                     Menus::buildResolution(resolutionPanel, resOptions(), resIndex);   // the check mark moves
                 }
@@ -1379,7 +1399,11 @@ static int gameMain()
                         escConsumed = true;
                         audio.play(Sfx::Back);
                     }
-                    if (key->code == sf::Keyboard::Key::Escape && showResolution) {
+                    // v0.1.6 fix: every branch below tests escConsumed - one Esc
+                    // press closes ONE layer. Before, Esc on a dialog opened from
+                    // the RESOLUTION/SETTINGS/BINDS screen also closed that screen
+                    // in the same press (the warning jumped two screens back).
+                    if (key->code == sf::Keyboard::Key::Escape && showResolution && !escConsumed) {
                         showResolution = false;          // the RESOLUTION page hands back to the settings
                         showSettings = true;
                         scoresCleared = false;
@@ -1387,11 +1411,11 @@ static int gameMain()
                         escConsumed = true;
                         audio.play(Sfx::Back);
                     }
-                    if (key->code == sf::Keyboard::Key::Escape && showSettings) {
+                    if (key->code == sf::Keyboard::Key::Escape && showSettings && !escConsumed) {
                         showSettings = false;
                         audio.play(Sfx::Back);
                     }
-                    if (key->code == sf::Keyboard::Key::Escape && showKeyBinds && !rebindConsumed) {
+                    if (key->code == sf::Keyboard::Key::Escape && showKeyBinds && !rebindConsumed && !escConsumed) {
                         const bool backToPass = bindsFromPass;
                         showKeyBinds = false;          // Esc leaves the binds screen where it came from
                         bindsFromPass = false;
@@ -1403,15 +1427,15 @@ static int gameMain()
                         escConsumed = true;
                         audio.play(Sfx::Back);
                     }
-                    if (key->code == sf::Keyboard::Key::Escape && showInfo) {
+                    if (key->code == sf::Keyboard::Key::Escape && showInfo && !escConsumed) {
                         showInfo = false;
                         audio.play(Sfx::Back);
                     }
-                    if (key->code == sf::Keyboard::Key::Escape && showAbout) {
+                    if (key->code == sf::Keyboard::Key::Escape && showAbout && !escConsumed) {
                         showAbout = false;
                         audio.play(Sfx::Back);
                     }
-                    if (key->code == sf::Keyboard::Key::Escape && showScores) {
+                    if (key->code == sf::Keyboard::Key::Escape && showScores && !escConsumed) {
                         showScores = false;            // Esc leaves the scores page too
                         audio.play(Sfx::Back);
                     }
