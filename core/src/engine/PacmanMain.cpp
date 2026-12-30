@@ -319,18 +319,32 @@ static int gameMain()
                                    : std::to_string(resChoices[i].w) + "X" + std::to_string(resChoices[i].h));
         return names;
     };
+    // v0.1.6 fix: the OS window is (re)created in exactly ONE place per frame.
+    // Every fullscreen/resolution switch used to tear the window down while
+    // SFML was still delivering that window's events (button click, F11, the
+    // RESOLUTION page) - the source of the random crashes and of the mouse
+    // going dead after a switch. A request set anywhere in the frame is
+    // applied at the frame's safe point, before events are polled.
+    int   pendingDisplay = -1;         // -1 = nothing pending, 0 = windowed, 1 = fullscreen
+    float displayGrace   = 0.f;        // seconds the auto-pause ignores focus blips after a switch
     auto applyDisplay = [&](bool fs, sf::Vector2u windowedSize) {
         fullscreen = fs;
         if (fullscreen)
             window.create(sf::VideoMode::getDesktopMode(), windowTitle, sf::State::Fullscreen);
         else
             window.create(sf::VideoMode(windowedSize), windowTitle, sf::Style::Default, sf::State::Windowed);
+        if (!window.isOpen()) {        // v0.1.6 fix: a failed switch (unsupported mode, dead
+                                       // monitor) must not end the game silently - fall back
+            fullscreen = false;
+            window.create(sf::VideoMode({800, 600}), windowTitle, sf::Style::Default, sf::State::Windowed);
+        }
         window.setFramerateLimit(60);
         if (icon.getSize().x > 0) window.setIcon(icon.getSize(), icon.getPixelsPtr());
         applyLetterbox(window, window.getSize());      // keep the 4:3 game area centered
     };
     auto setFullscreen = [&](bool value) {
-        applyDisplay(value, resolveWindowedSize());    // leaving fullscreen honors the RESOLUTION choice
+        fullscreen = value;                    // the flag answers at once (labels, saves, checks)
+        pendingDisplay = value ? 1 : 0;        // the window itself is rebuilt at the frame's safe point
     };
 
     if (!autoFullscreen) {                             // windowed launch: honor the saved resolution
@@ -1194,6 +1208,21 @@ static int gameMain()
         float dt = std::min(clock.restart().asSeconds(), 0.05f);
         float realDt = dt;
 
+        // v0.1.6 fix: the deferred display change - the frame's one safe point
+        // for (re)creating the OS window. Nothing here runs inside SFML's own
+        // event delivery any more, so a fullscreen/resolution switch cannot
+        // crash the event loop or strand the mouse mid-click.
+        if (pendingDisplay >= 0) {
+            const bool wantFs = pendingDisplay == 1;
+            pendingDisplay = -1;
+            applyDisplay(wantFs, resolveWindowedSize());
+            displayGrace = 1.5f;               // the switch blurs focus for a moment: no auto-pause on it
+            for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel,
+                             &quitPanel, &settingsPanel, &resolutionPanel, &updatePanel})
+                p->mouseReleased();            // a slider drag never survives the switch
+        }
+        if (displayGrace > 0.f) displayGrace -= realDt;
+
         {   // v0.1.5: the background update check reports in (never blocks a frame)
             updater.expireStaleCheck();            // an offline check cannot hang on CHECKING forever
             const UpdateChecker::State us = updater.state();
@@ -1535,7 +1564,11 @@ static int gameMain()
         // Auto-pause: the window lost focus (Alt-Tab, another window opened,
         // the About page opened a link in the browser). The game freezes
         // exactly like a manual pause until the player resumes it.
-        if (!window.hasFocus() && gameState == GameState::Playing && !paused &&
+        // v0.1.6 fix: a display switch itself blurs the window for a moment
+        // (the old fullscreen window dies, the new one takes over) - the game
+        // used to auto-pause right after every fullscreen/resolution change.
+        if (!window.hasFocus() && displayGrace <= 0.f &&
+            gameState == GameState::Playing && !paused &&
             !showQuitConfirm)                    // the confirm already froze everything
             setPausedState(true);
 
@@ -1985,6 +2018,11 @@ static int gameMain()
                     hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted(), volumeToast, 1.5f, volumeToastAge);
                 hud.setLives(0);                      // no life icons on the home page
                 if (showQuitConfirm) quitPanel.draw(window);
+                // v0.1.6 fix: the update dialog is MODAL (every click and key
+                // goes to it) but was never drawn on the title screen - when
+                // the updater reported a new release, an invisible dialog
+                // swallowed every click and the whole menu looked dead.
+                if (updateVisible) updatePanel.draw(window);
                 hud.draw(window);
                 drawDip();
                 window.display();
