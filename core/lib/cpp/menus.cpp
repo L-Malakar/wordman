@@ -81,7 +81,8 @@ void Menus::buildPause(Panel& p, float volume01, bool muted) {
     p.addText("PAUSED", {112.f, 56.f}, kYellow, 16.f);
     p.addText("VOLUME", {112.f, 92.f}, kCyan);
     p.setSlider({112.f, 108.f}, 120.f, volume01);
-    p.addButton(BtnMute,   muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 150.f}, kBtn, 8.f, Panel::Icon::Sound);
+    p.addButton(BtnMute,   muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 150.f}, kBtn, 8.f,
+                muted ? Panel::Icon::Mute : Panel::Icon::Sound);   // the icon follows the state here too
     p.addButton(BtnResume, "RESUME",                            {112.f, 174.f}, kBtn, 8.f, Panel::Icon::Play);
     p.addButton(BtnRetry,  "RESTART",                           {112.f, 198.f}, kBtn, 8.f, Panel::Icon::Restart);
     p.addButton(BtnMenu,   "MENU",                              {112.f, 222.f}, kBtn, 8.f, Panel::Icon::Home);
@@ -131,9 +132,9 @@ void Menus::buildInfo(Panel& p) {
     p.addText("REBIND KEYS IN SETTINGS",      {112.f, 130.f}, kWhite, 6.f);
 
     p.addText("CLASSIC: EAT ALL DOTS",        {112.f, 140.f}, kCyan, 6.f);
-    p.addText("WORD MODE: COLLECT THE",       {112.f, 150.f}, kCyan, 6.f);
-    p.addText("LETTERS, FAST = BONUS",        {112.f, 160.f}, kCyan, 6.f);
-    p.addText("WRONG LETTER = -50 PTS",       {112.f, 170.f}, kCyan, 6.f);
+    p.addText("WORD MODE: COLLECT LETTERS",   {112.f, 150.f}, kCyan, 6.f);
+    p.addText("IN ORDER: +100 +200 +400...",  {112.f, 160.f}, kCyan, 6.f);
+    p.addText("FAST = BONUS, WRONG -50 PTS",  {112.f, 170.f}, kCyan, 6.f);
     p.addText("PAC-SNAKE: YOUR TAIL KILLS",   {112.f, 180.f}, kCyan, 6.f);
     p.addText("GHOSTS - DONT CROSS IT",       {112.f, 190.f}, kCyan, 6.f);
 
@@ -323,20 +324,27 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
 
     p.addText("SOUND",  {112.f, 62.f}, kCyan);
     p.addText("VOLUME", {112.f, 78.f}, kWhite);
-    p.setSlider({112.f, 92.f}, 120.f, volume01);
-    p.addButton(BtnMute, muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 110.f}, wide, 8.f, Panel::Icon::Sound);
+    // v0.1.6: the sound button is the little speaker at the LEFT of the
+    // volume bar now - icon only, and the icon IS the state: the speaking
+    // wave while the sound is on, the crossed speaker while it is muted.
+    // One click swaps it (the button keeps BtnMute, so Enter, the gamepad
+    // and the M key toggle the same way the old SOUND: ON/OFF row did).
+    // The icon sits close enough to the button column that Up / Down walk
+    // the whole page top to bottom (verified in scripts/nav_check.cpp).
+    p.addIconButton(BtnMute, muted ? Panel::Icon::Mute : Panel::Icon::Sound, {91.f, 92.f}, {22.f, 16.f});
+    p.setSlider({142.f, 92.f}, 72.f, volume01);
 
-    p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 130.f}, wide, 8.f, Panel::Icon::Expand);
-    p.addText("RESOLUTION", {112.f, 146.f}, kCyan);
+    p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 114.f}, wide, 8.f, Panel::Icon::Expand);
+    p.addText("RESOLUTION", {112.f, 132.f}, kCyan);
     // v0.1.6: RESOLUTION wears its own monitor icon - the corners glyph belongs
     // to FULLSCREEN alone, so the two rows are told apart at a glance.
-    p.addButton(BtnResolution, resLabel, {112.f, 160.f}, wide, 8.f, Panel::Icon::Screen);
-    p.addButton(BtnKeyBinds, "KEY BINDS", {112.f, 178.f}, wide, 8.f, Panel::Icon::Key);
-    p.addButton(BtnResetScores, scoresCleared ? "SCORES RESET" : "RESET SCORES", {112.f, 196.f}, wide, 8.f, Panel::Icon::Restart);
+    p.addButton(BtnResolution, resLabel, {112.f, 146.f}, wide, 8.f, Panel::Icon::Screen);
+    p.addButton(BtnKeyBinds, "KEY BINDS", {112.f, 164.f}, wide, 8.f, Panel::Icon::Key);
+    p.addButton(BtnResetScores, scoresCleared ? "SCORES RESET" : "RESET SCORES", {112.f, 182.f}, wide, 8.f, Panel::Icon::Restart);
     if (canUninstall)   // only the installed version has an uninstaller next to the exe
-        p.addButton(BtnUninstall, "UNINSTALL", {112.f, 214.f}, wide, 8.f, Panel::Icon::Trash);
+        p.addButton(BtnUninstall, "UNINSTALL", {112.f, 200.f}, wide, 8.f, Panel::Icon::Trash);
 
-    p.addButton(BtnBack, "BACK", {112.f, 232.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+    p.addButton(BtnBack, "BACK", {112.f, 218.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 // The RESOLUTION page (the settings' RESOLUTION row opens it): every size
