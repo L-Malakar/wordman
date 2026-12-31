@@ -156,9 +156,17 @@ RESET SCORES never takes them away.
   on click. BAD-MAN, the fourth skin, is a silver pac with angry red eyes
   who paints the maze red while he is worn — his mission (eat 20 pickups,
   any mode) reveals itself once a run reaches level 7 with 5000 points.
-  COOKIE-MAN's mission is now to eat 50 ghosts in total.
+  COOKIE-MAN's mission is now to eat 50 ghosts in total. **Ctrl + 1…4** on
+  the home menu jumps the box straight to that slot — an unlocked skin is
+  worn the moment it shows, a locked one answers with the usual buzz — and
+  the death animation wears the skin's body (cookie blue / bad-man silver)
+  like every other scene.
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
+- **F1 = HELP** — pressing F1 anywhere (home menu or mid-run) opens the
+  game's help page on GitHub — `HELP.md` in the repo root: controls, modes,
+  skins and missions, saves and troubleshooting. While a KEY BINDS slot
+  waits for its key, F1 is captured like any other key.
 - **Settings** — a volume row with the sound button as a wordless speaker
   icon at its left edge: the bar stays centered and the percentage reads
   on the right; the icon is the state (speaking wave = sound on, crossed
