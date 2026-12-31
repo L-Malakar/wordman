@@ -18,7 +18,9 @@
   </a>
   <img src="https://img.shields.io/badge/platform-Windows-2979FF?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/made%20with-C%2B%2B%20%2B%20SFML-FFCC00?style=flat-square" alt="C++ and SFML">
-  <img src="https://img.shields.io/badge/license-MIT-00aa00?style=flat-square" alt="MIT License">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-00aa00?style=flat-square" alt="MIT License">
+  </a>
   <a href="https://github.com/L-Malakar">
     <img src="https://img.shields.io/badge/Dev-LMalakar-00aa00?style=flat-square" alt="Dev L-Malakar">
   </a>
@@ -119,8 +121,11 @@ gc-sections) and the CI UPX-packs the binaries, so the download stays small.
   (+200 each, same frightened flow) and kills *you* on touch. It grows
   3 tiles per dot (cap 60) and melts 1 tile per 1.5 s, turns solid only
   0.4 s after the head left, forgives all crossing while a power pellet
-  runs — blinking white through that phase's last two seconds as the
-  "solid again" warning — and the tunnel teleports over it. The ghosts
+  runs — blinking the colour it wears while solid through that phase's
+  last two seconds as the "solid again" warning — and the tunnel
+  teleports over it. The tail wears your skin: the classic yellow for
+  Pac-Man and Ms Pack, cookie blue for COOKIE-MAN, silver for BAD-MAN.
+  The ghosts
   dodge the tail: they refuse to step onto a solid segment, refuse
   corridors the tail has already sealed, and fall back to wait when
   nothing ahead is safe, so a tail kill is a trap you built. Its own high
@@ -353,6 +358,12 @@ distribution. If you reuse them somewhere else, please credit Word-Man.
 - [CHANGELOG.md](CHANGELOG.md) — what changed in each version.
 
 # Developer
+
+<div align="center">
+  <a href="https://github.com/L-Malakar">
+    <img src="https://avatars.githubusercontent.com/u/261390550" alt="Lalmohan Malakar" width="110">
+  </a>
+</div>
 
 Word-Man is built by **Lalmohan Malakar** ([@L-Malakar](https://github.com/L-Malakar)) —
 "builder, game maker, always chasing the next idea worth shipping." Word-Man is
