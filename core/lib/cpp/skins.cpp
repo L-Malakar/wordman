@@ -288,6 +288,19 @@ sf::Color wallFlash(Skin s) {                                // the pale flash v
     }
 }
 
+// The pac-snake tail wears the skin too: the tail drags behind the pac's
+// body, so it takes that body's colour - the shipped yellow for Pac-Man and
+// Ms Pack (both wear the classic yellow), cookie blue and bad-man silver
+// for the recolored bodies. The power-pellet phase ignores this: cyan stays
+// the passable signal, and the phase-end warning blinks this solid colour.
+sf::Color tailColor(Skin s) {
+    switch (s) {
+    case Skin::CookieMan: return kCookieBlue;                // the cookie body
+    case Skin::BadMan:    return kBadSilver;                 // the silver body
+    default:              return sf::Color(255, 255, 0);     // the shipped yellow
+    }
+}
+
 void drawOverlays(sf::RenderTarget& target, Skin s, sf::Vector2f center,
                   sf::Angle facing, float scale, bool alive, bool mirrored) {
     if (!alive || s == Skin::Classic) return;
