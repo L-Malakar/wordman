@@ -135,8 +135,9 @@ int main() {
     const std::vector<Btn> pause = {                // v0.1.6: the settings' sound row (speaker
                                                     // glyph left, bar centered, percentage right)
                                                     // heads the column, and KEY BINDS + QUIT
-                                                    // joined it for quick access
-        {1, 112, 98, 152, 16}, {2, 112, 122, 116, 16}, {3, 112, 146, 116, 16},
+                                                    // joined it for quick access; the sound row
+                                                    // wears the column's own 116px width now
+        {1, 112, 98, 116, 16}, {2, 112, 122, 116, 16}, {3, 112, 146, 116, 16},
         {4, 112, 170, 116, 16}, {5, 112, 194, 116, 16}, {6, 112, 218, 116, 16},
     };
     const std::vector<Btn> death = {
