@@ -107,8 +107,9 @@ gc-sections) and the CI UPX-packs the binaries, so the download stays small.
 - **Classic** — the pure arcade maze: dots, fruit, tunnels and four ghosts
   with their original personalities.
 - **Word Finding** — the slot machine draws a word and hides its letters in
-  the maze instead of some dots; collect them all to win, with NO power
-  pellets in the maze — the hard mode. Collecting the word letter after
+  the maze instead of some dots; collect them all to win, power pellets
+  and all — a bite still turns the ghosts blue for an escape window.
+  Collecting the word letter after
   letter builds a streak that doubles the award every step (+100, +200,
   +400 …); a letter out of order or a wrong one drops the streak back to
   +100. Its own high score. **Locked until
