@@ -18,7 +18,10 @@ FULLSCREEN wears **a different icon for ON and OFF**, the ABOUT page's
 CHECK UPDATE button gets **its own magnifier** instead of sharing SOURCE
 ZIP's tray arrow, and the fourth skin slot stops teasing: **BAD-MAN** — a
 silver pac with angry red eyes who paints the maze red — becomes a real,
-unlockable skin, and COOKIE-MAN's mission now asks for 50 kills. Stability
+unlockable skin, and COOKIE-MAN's mission now asks for 50 kills. Word
+Finding **has its power pellets back**, the pause menu **wears the
+settings' sound row** and gains **KEY BINDS and QUIT rows** for quick
+access. Stability
 fixes for the display switches ride along. No new assets and no new DLLs —
 the new icons are the same 9x9 pixel glyphs as every other menu icon, and
 BAD-MAN is drawn in code over the shipped GIF, in the same style as every
@@ -73,6 +76,15 @@ other skin.
   AUTO already measures the monitor and takes the biggest exact-4:3 window
   that fits, so the change is optional and the player gets the room to
   reconsider before CANCEL or CONTINUE decides.
+- **The pause menu gains KEY BINDS and QUIT rows.** Rebinding a key or
+  leaving the game used to mean resuming first and walking the settings
+  page (or losing the run to reach the exit). Both now sit in the pause
+  column itself — RESUME, RESTART, KEY BINDS, MENU, QUIT — so a rebind or
+  an exit is one click away from the frozen game. KEY BINDS opens the
+  rebind screen right over the dimmed maze, and BACK / Esc returns to the
+  pause menu it came from (not to the settings page — there is none here);
+  QUIT asks "DO YOU WANT TO EXIT?" first, exactly like the MENU row's
+  "BACK TO THE MENU?".
 - **Word Finding pays double for collecting in order.** The letters of the
   word now build a streak: every letter collected letter after letter —
   each one being the letter the word waits on — doubles the award, so the
@@ -91,7 +103,7 @@ other skin.
   the sound is on, a new crossed-speaker glyph (`Panel::Icon::Mute`)
   while it is muted — one click on the row swaps between them (the bar
   claims its own hits first, so dragging the volume never toggles). The
-  pause menu's SOUND row wears the same crossed speaker while muted, and
+  pause menu wears the very same row now (see Changed), and
   the INFO page now explains the streak ("IN ORDER: +100 +200 +400...").
 - **Pac-Snake: the tail blinks yellow before it turns solid again.** While
   a power-pellet phase runs, the tail is cyan and crossing it is forgiven.
@@ -136,6 +148,27 @@ other skin.
   with the speaker at the row's left edge and the percentage on the right,
   and arrow-key navigation walks the page top to bottom exactly as before
   (verified by `scripts/nav_check.cpp`, updated to the new layout).
+- **The pause menu wears the settings' sound row.** The pause menu's
+  volume control was the old pattern the settings page outgrew: a bare
+  slider under a VOLUME label plus a full-width SOUND: ON/OFF button
+  below it. The paused menu now carries the exact row the settings page
+  built — the speaker glyph at the LEFT edge, the volume bar centered in
+  the row, the percentage on the right, and the icon as the state (the
+  speaking wave while sound is on, the crossed speaker while muted). One
+  click swaps mute, a drag sets the volume, and the bar freezes while
+  muted, just like in settings; the freed rows carry KEY BINDS and QUIT
+  (see Added). Arrow-key navigation walks the whole column top to
+  bottom (`scripts/nav_check.cpp` updated to the new layout).
+- **Word Finding has its power pellets back.** v0.1.5 stripped the four
+  power pellets out of Word Finding to make it the hard mode; that
+  experiment ends here and the mode plays whole again — the pellets sit
+  in their corners in every mode now, a bite still turns the ghosts
+  blue, and the pellets count toward the level clear like everywhere
+  else. The word letters never replace a pellet (letters only ever take
+  food dots), and nothing else in the mode changes — same words, same
+  slot machine, same scoring, plus the old escape hatch. The
+  `EatSystem::setPowerPellets` switch is gone entirely instead of being
+  wired off: one less special case.
 
 ### Fixed
 
