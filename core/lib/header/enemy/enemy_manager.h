@@ -37,6 +37,11 @@ public:
     void frighten(float seconds, int flashes = 5);         // power pellet eaten
     void hideEaten(bool hide);                             // hides the eaten ghost during the freeze
 
+    // The frightened ghost body follows the player's skin (Skins::scaredColor):
+    // rebuilds the scared frames of all four ghosts in `body`. Call once per
+    // fresh run - the skin cannot change while a run is playing.
+    void setScaredColor(sf::Color body);
+
     // Pac-Snake mode: the ghosts read the tail through this probe (tile
     // coordinates -> "is this a solid segment?") and dodge it while picking
     // directions (see Ghost::chooseDirection). The probe stays valid for the
