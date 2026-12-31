@@ -132,9 +132,12 @@ int main() {
         {1, 28, 256, 52, 14}, {2, 112, 256, 52, 14}, {3, 196, 256, 52, 14},
         {4, 204, -16, 24, 12}, {5, 176, -16, 24, 12},
     };
-    const std::vector<Btn> pause = {
-        {1, 112, 150, 116, 16}, {2, 112, 174, 116, 16},
-        {3, 112, 198, 116, 16}, {4, 112, 222, 116, 16},
+    const std::vector<Btn> pause = {                // v0.1.6: the settings' sound row (speaker
+                                                    // glyph left, bar centered, percentage right)
+                                                    // heads the column, and KEY BINDS + QUIT
+                                                    // joined it for quick access
+        {1, 112, 98, 152, 16}, {2, 112, 122, 116, 16}, {3, 112, 146, 116, 16},
+        {4, 112, 170, 116, 16}, {5, 112, 194, 116, 16}, {6, 112, 218, 116, 16},
     };
     const std::vector<Btn> death = {
         {1, 112, 178, 116, 16}, {2, 112, 200, 116, 16}, {3, 112, 222, 116, 16},
@@ -208,6 +211,10 @@ int main() {
     CHECK(pickNew(settings, 1, 0, 1) == 2, "SETTINGS: Down from the sound row lands on FULLSCREEN");
     CHECK(pickNew(settings, 2, 0, -1) == 1, "SETTINGS: Up from FULLSCREEN returns to the sound row");
     CHECK(pickEntry(settings, 0, 1) == 1, "SETTINGS: fresh Down enters on the sound row (topmost)");
+    CHECK(pickNew(pause, 1, 0, 1) == 2, "PAUSE: Down from the sound row lands on RESUME");
+    CHECK(pickNew(pause, 2, 0, -1) == 1, "PAUSE: Up from RESUME returns to the sound row");
+    CHECK(pickEntry(pause, 0, 1) == 1, "PAUSE: fresh Down enters on the sound row (topmost)");
+    CHECK(pickNew(pause, 5, 0, 1) == 6, "PAUSE: Down from MENU lands on QUIT (the last row)");
     CHECK(pickNew(title, 1, 1, 0) == 2, "TITLE: Right goes to INFO");
 
     // 3. the diagnosis: the old alignment score really orphans RESET DEFAULTS
