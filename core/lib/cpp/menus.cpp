@@ -82,7 +82,6 @@ void Menus::buildHudButtons(Panel& p) {
 void Menus::buildPause(Panel& p, float volume01, bool muted) {
     p.clear();
     p.setDim(190);
-    const sf::Vector2f wide(152.f, 16.f);
     p.addText("PAUSED", {112.f, 56.f}, kYellow, 16.f);
     p.addText("VOLUME", {112.f, 84.f}, kCyan);
     // v0.1.6: the paused menu wears the settings' sound row - the speaker
@@ -92,8 +91,12 @@ void Menus::buildPause(Panel& p, float volume01, bool muted) {
     // click on the row swaps it (the bar claims its own hits first, so
     // dragging the volume never toggles), and the drag feeds the same
     // volume the settings row does (the bar freezes while muted).
-    p.addIconButton(BtnMute, muted ? Panel::Icon::Mute : Panel::Icon::Sound, {112.f, 98.f}, wide);
-    p.setSlider({112.f, 98.f}, 72.f, volume01);
+    // v0.1.6 fix: the row is the pause column's OWN button size now - the
+    // settings page's rows are wider, and the volume row stuck out of the
+    // column. The bar shrinks and shifts right a little, so the percentage
+    // still reads inside the row's frame.
+    p.addIconButton(BtnMute, muted ? Panel::Icon::Mute : Panel::Icon::Sound, {112.f, 98.f}, kBtn);
+    p.setSlider({103.f, 98.f}, 60.f, volume01);
     // v0.1.6: KEY BINDS and QUIT joined the column for quick access - the
     // binds screen opens right over the frozen game and QUIT asks before
     // it exits, exactly like the MENU row below it.
@@ -145,7 +148,8 @@ void Menus::buildInfo(Panel& p) {
     p.addText("FULLSCREEN: F11/ALT+ENTER",    {112.f, 96.f},  kWhite);
     p.addText("MENUS: ARROWS/TAB + ENTER",    {112.f, 108.f}, kWhite);
     p.addText("MOUSE: CLICK BUTTONS",         {112.f, 120.f}, kWhite);
-    p.addText("REBIND KEYS IN SETTINGS",      {112.f, 130.f}, kWhite, 6.f);
+    p.addText("REBIND KEYS IN SETTINGS",      {112.f, 127.f}, kWhite, 6.f);
+    p.addText("SKIN: CTRL+1-4 / HELP: F1",    {112.f, 134.f}, kWhite, 6.f);
 
     p.addText("CLASSIC: EAT ALL DOTS",        {112.f, 140.f}, kCyan, 6.f);
     p.addText("WORD MODE: COLLECT LETTERS",   {112.f, 150.f}, kCyan, 6.f);
