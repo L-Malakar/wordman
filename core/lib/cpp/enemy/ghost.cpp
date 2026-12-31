@@ -101,6 +101,13 @@ void Ghost::reset() {
     }
 }
 
+// The scared look follows the player's skin: every direction's animation
+// rebuilds its frightened frames in the given body colour (the white flash
+// frames never change). Animations that never loaded answer with a no-op.
+void Ghost::setScaredBody(sf::Color body) {
+    for (GifAnimation& a : m_anims) a.setScaredBody(body);
+}
+
 void Ghost::release() {
     if (m_state != State::InHouse) return;
     m_state = State::Leaving;
