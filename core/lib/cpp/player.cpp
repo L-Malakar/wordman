@@ -317,8 +317,13 @@ void Player::updateDeath(float dt) {
         }
     }
 
+    // v0.1.6 fix: BAD-MAN's death wore the shipped yellow frames - only
+    // COOKIE-MAN was tested against the recolor. Both recolor skins wear
+    // their own body through the whole death animation now (the size guard
+    // still falls back when the GIF recolor failed or is missing).
+    const bool recoloredBody = (m_skin == Skins::Skin::CookieMan || m_skin == Skins::Skin::BadMan);
     const sf::Texture& tex =
-        (m_skin == Skins::Skin::CookieMan && m_skinDeath.frames.size() == m_death.frames.size())
+        (recoloredBody && m_skinDeath.frames.size() == m_death.frames.size())
             ? m_skinDeath.frames[m_frame] : m_death.frames[m_frame];
     m_sprite->setTexture(tex, true);
     sf::Vector2u sz = tex.getSize();
