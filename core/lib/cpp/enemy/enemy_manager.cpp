@@ -58,6 +58,13 @@ void EnemyManager::hideEaten(bool hide) {
     for (Ghost* g : m_ghosts) g->setHidden(hide && g->state() == Ghost::State::Eaten);
 }
 
+// The frightened ghost body wears the player's skin: all four ghosts rebuild
+// their scared frames in the skin's scared colour (the white flash frames
+// stay white). The skin is fixed while a run plays, so this is per fresh run.
+void EnemyManager::setScaredColor(sf::Color body) {
+    for (Ghost* g : m_ghosts) g->setScaredBody(body);
+}
+
 EnemyResult EnemyManager::update(float dt, sf::Vector2f playerWindowPos, int playerDir, int dotsEaten) {
     EnemyResult result;
     sf::Vector2f playerMap = (playerWindowPos - m_origin) / m_scale;
