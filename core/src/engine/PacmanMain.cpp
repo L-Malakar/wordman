@@ -791,11 +791,7 @@ static int gameMain()
         target.setView(old);
     };
 
-    auto cycleSkin = [&](int dir) -> Sfx {   // < > in the skin box: look, then wear
-        slideFrom = skinPreview;
-        slideDir  = dir;
-        slideT    = 0.f;                     // the preview slides to the next skin
-        skinPreview = (skinPreview + dir + Skins::COUNT) % Skins::COUNT;
+    auto wearShownSkin = [&]() -> Sfx {      // the skin the zone shows: wear it when unlocked
         const Skins::Skin s = Skins::skinAt(skinPreview);
         Sfx heard = Sfx::Click;
         if (Skins::isUnlocked(s)) {
@@ -810,6 +806,24 @@ static int gameMain()
         }
         refreshTitle();
         return heard;
+    };
+    auto cycleSkin = [&](int dir) -> Sfx {   // < > in the skin box: look, then wear
+        slideFrom = skinPreview;
+        slideDir  = dir;
+        slideT    = 0.f;                     // the preview slides to the next skin
+        skinPreview = (skinPreview + dir + Skins::COUNT) % Skins::COUNT;
+        return wearShownSkin();
+    };
+    // v0.1.6: Ctrl+1..4 on the home menu jumps the box straight to that
+    // slot - the same look-then-wear behavior, with the slide running from
+    // the skin that showed before. A locked slot still answers the buzz.
+    auto showSkinSlot = [&](int slot1to4) -> Sfx {
+        const int idx = slot1to4 - 1;                    // the slot's index 0..COUNT-1
+        slideFrom = skinPreview;
+        slideDir  = (idx > skinPreview) ? 1 : -1;
+        slideT    = 0.f;
+        skinPreview = idx;
+        return wearShownSkin();
     };
 
     auto announceSkin = [&](Skins::Skin won) { // a mission just completed: celebrate once
@@ -1410,6 +1424,35 @@ static int gameMain()
                      (key->code == sf::Keyboard::Key::Enter && key->alt)))
                     { setFullscreen(!fullscreen); autoFullscreen = fullscreen; refreshSettings();
                       audio.play(Sfx::Click); }        // same answer as the FULLSCREEN button
+                // v0.1.6: F1 opens the HELP page on the game's GitHub - from
+                // the menus and mid-run alike. The browser steals the focus,
+                // and the auto-pause freezes a running game until the window
+                // is focused again (the same thing Alt-Tab does).
+                if (!rebindConsumed && key->code == sf::Keyboard::Key::F1) {
+                    openUrl("https://github.com/L-Malakar/Wordman/blob/main/HELP.md");
+                    audio.play(Sfx::Click);
+                }
+                // v0.1.6: Ctrl+1..4 selects the matching skin slot on the
+                // home menu - the same look-then-wear slide the < > arrows
+                // play; a locked slot still answers with its buzz. Only on
+                // the bare home screen (no page covers the skin box) and
+                // never while a rebind waits for its key.
+                if (!rebindConsumed && key->control && gameState == GameState::Title &&
+                    !showWordSlot && !showModeSelect && !showInfo && !showAbout &&
+                    !showScores && !showSkinInfo && !showModeInfo && !showQuitConfirm &&
+                    !showSettings && !showResolution && !showKeyBinds && !updateVisible) {
+                    int slot = 0;
+                    using K = sf::Keyboard::Key;
+                    switch (key->code) {
+                        case K::Num1: case K::Numpad1: slot = 1; break;
+                        case K::Num2: case K::Numpad2: slot = 2; break;
+                        case K::Num3: case K::Numpad3: slot = 3; break;
+                        case K::Num4: case K::Numpad4: slot = 4; break;
+                        default: break;
+                    }
+                    if (slot > 0 && slot != skinPreview + 1)   // the slot already shows: nothing to slide
+                        audio.play(showSkinSlot(slot));
+                }
                 if (!rebindConsumed &&
                     binds.is(KeyBinds::Action::Pause, key->code) &&
                     gameState == GameState::Playing && !showQuitConfirm) {
