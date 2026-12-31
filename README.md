@@ -110,7 +110,8 @@ gc-sections) and the CI UPX-packs the binaries, so the download stays small.
   with their original personalities.
 - **Word Finding** — the slot machine draws a word and hides its letters in
   the maze instead of some dots; collect them all to win, power pellets
-  and all — a bite still turns the ghosts blue for an escape window.
+  and all — a bite still turns the ghosts the skin's frightened colour
+  for an escape window.
   Collecting the word letter after
   letter builds a streak that doubles the award every step (+100, +200,
   +400 …); a letter out of order or a wrong one drops the streak back to
@@ -165,7 +166,10 @@ RESET SCORES never takes them away.
   the home menu jumps the box straight to that slot — an unlocked skin is
   worn the moment it shows, a locked one answers with the usual buzz — and
   the death animation wears the skin's body (cookie blue / bad-man silver)
-  like every other scene.
+  like every other scene. A power pellet dresses the ghosts for the
+  occasion too: the frightened ghosts turn Ms Pack's pink, Cookie-Man's
+  blue or BAD-MAN's red instead of the shipped blue (the white flash at
+  the end of the phase is unchanged).
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
 - **F1 = HELP** — pressing F1 anywhere (home menu or mid-run) opens the
@@ -292,7 +296,7 @@ Wordman/
     │   │   ├── nanosvg.h            # SVG reader (third-party, single header)
     │   │   ├── nanosvgrast.h        # SVG rasterizer (third-party, single header)
     │   │   └── enemy/
-    │   │       ├── gif_animation.h    # GIF loader (+ blue/white scared frames)
+    │   │       ├── gif_animation.h    # GIF loader (+ scared frames in the skin's colour, white flash)
     │   │       ├── ghost.h            # ghost base class: tile movement, house, modes
     │   │       ├── blinky.h           # chases Pac-Man directly (speeds up near the end)
     │   │       ├── pinky.h            # aims 4 tiles ahead of Pac-Man
@@ -359,11 +363,7 @@ distribution. If you reuse them somewhere else, please credit Word-Man.
 
 # Developer
 
-<div align="center">
-  <a href="https://github.com/L-Malakar">
-    <img src="https://avatars.githubusercontent.com/u/261390550" alt="Lalmohan Malakar" width="110">
-  </a>
-</div>
+[<img src="https://avatars.githubusercontent.com/u/261390550" width="20" valign="bottom"/> @L-Malakar](https://github.com/L-Malakar)
 
 Word-Man is built by **Lalmohan Malakar** ([@L-Malakar](https://github.com/L-Malakar)) —
 "builder, game maker, always chasing the next idea worth shipping." Word-Man is
