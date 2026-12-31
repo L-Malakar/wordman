@@ -82,14 +82,26 @@ void Menus::buildHudButtons(Panel& p) {
 void Menus::buildPause(Panel& p, float volume01, bool muted) {
     p.clear();
     p.setDim(190);
+    const sf::Vector2f wide(152.f, 16.f);
     p.addText("PAUSED", {112.f, 56.f}, kYellow, 16.f);
-    p.addText("VOLUME", {112.f, 92.f}, kCyan);
-    p.setSlider({112.f, 108.f}, 120.f, volume01);
-    p.addButton(BtnMute,   muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 150.f}, kBtn, 8.f,
-                muted ? Panel::Icon::Mute : Panel::Icon::Sound);   // the icon follows the state here too
-    p.addButton(BtnResume, "RESUME",                            {112.f, 174.f}, kBtn, 8.f, Panel::Icon::Play);
-    p.addButton(BtnRetry,  "RESTART",                           {112.f, 198.f}, kBtn, 8.f, Panel::Icon::Restart);
-    p.addButton(BtnMenu,   "MENU",                              {112.f, 222.f}, kBtn, 8.f, Panel::Icon::Home);
+    p.addText("VOLUME", {112.f, 84.f}, kCyan);
+    // v0.1.6: the paused menu wears the settings' sound row - the speaker
+    // glyph at the LEFT edge, the volume bar centered in the row, and the
+    // percentage on the right. The icon IS the state: the speaking wave
+    // while the sound is on, the crossed speaker while it is muted. One
+    // click on the row swaps it (the bar claims its own hits first, so
+    // dragging the volume never toggles), and the drag feeds the same
+    // volume the settings row does (the bar freezes while muted).
+    p.addIconButton(BtnMute, muted ? Panel::Icon::Mute : Panel::Icon::Sound, {112.f, 98.f}, wide);
+    p.setSlider({112.f, 98.f}, 72.f, volume01);
+    // v0.1.6: KEY BINDS and QUIT joined the column for quick access - the
+    // binds screen opens right over the frozen game and QUIT asks before
+    // it exits, exactly like the MENU row below it.
+    p.addButton(BtnResume,   "RESUME",   {112.f, 122.f}, kBtn, 8.f, Panel::Icon::Play);
+    p.addButton(BtnRetry,    "RESTART",  {112.f, 146.f}, kBtn, 8.f, Panel::Icon::Restart);
+    p.addButton(BtnKeyBinds, "KEY BINDS", {112.f, 170.f}, kBtn, 8.f, Panel::Icon::Key);
+    p.addButton(BtnMenu,     "MENU",     {112.f, 194.f}, kBtn, 8.f, Panel::Icon::Home);
+    p.addButton(BtnQuit,     "QUIT",     {112.f, 218.f}, kBtn, 8.f, Panel::Icon::Power);
 }
 
 void Menus::buildDeath(Panel& p, int score, int highScore, int level) {
