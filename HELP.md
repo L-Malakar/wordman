@@ -82,7 +82,10 @@ and the equipped choice are saved across restarts.
 
 A skin dresses more than the pac: MS. PACK paints the walls pink,
 COOKIE-MAN paints them cookie gray, BAD-MAN paints them red — and the
-HUD life icons and the intro cutscene wear the skin too.
+HUD life icons and the intro cutscene wear the skin too. The frightened
+ghosts join in during a power-pellet phase: pink for MS. PACK, cookie
+blue for COOKIE-MAN, red for BAD-MAN (the classic skins keep the arcade
+blue; the white flash at the end of the phase is unchanged).
 
 ## Settings
 
