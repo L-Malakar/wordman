@@ -381,6 +381,7 @@ static int gameMain()
 
     SnakeTrail trail;                                 // Pac-Snake mode: the tail follows the head
     trail.setTransform(gameMap.getPosition(), gameMap.getScale());
+    trail.setSolidColor(Skins::tailColor(Skins::selected()));   // the tail wears the skin
 
     const int totalDots = eatSystem.foodLeft() + eatSystem.powerLeft();
 
@@ -648,6 +649,7 @@ static int gameMain()
         player.revive();
         spawnPlayer();
         trail.reset();                        // a fresh run starts with no tail
+        trail.setSolidColor(Skins::tailColor(Skins::selected()));   // the tail wears the skin
         enemies.markNewLevel();
         extraLifeGiven = false;
         paused = false;
@@ -2070,6 +2072,7 @@ static int gameMain()
                 player.setPosition(gameMap.getPosition() + sf::Vector2f(112.f, 188.f) * gameMap.getScale());
                 player.setDirection(Direction::Left);
                 trail.reset();                        // a fresh run starts with no tail
+                trail.setSolidColor(Skins::tailColor(Skins::selected()));   // the tail wears the skin
                 firstStart = true;
                 stateTimer = 0.f;
                 gameState = GameState::Ready;
