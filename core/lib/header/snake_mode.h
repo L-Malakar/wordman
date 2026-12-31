@@ -12,15 +12,21 @@
 // is forgiven completely. Eating grows the tail, time shrinks it: the tail is
 // a creature that needs feeding, and the maze fills with your own body.
 //
-// Zero assets: segments are drawn as small circles, tinted yellow (cyan while
-// a phase runs - the passable colour, which also stops the ghosts from
-// dodging it - blinking yellow through the phase's last seconds as the
-// "solid again" warning, since yellow is the tail's solid colour).
+// Zero assets: segments are drawn as small circles, tinted the equipped
+// skin's body colour (setSolidColor; yellow when unset) - cyan while a phase
+// runs, the passable colour, which also stops the ghosts from dodging it -
+// blinking the solid colour through the phase's last seconds as the
+// "solid again" warning.
 // Coordinates follow the ghost tile convention: tile
 // centers sit at (4 + 8*col, 4 + 8*row) map pixels, tile size 8 (see ghost.cpp).
 class SnakeTrail {
 public:
     void setTransform(sf::Vector2f origin, float scale) { m_origin = origin; m_scale = scale; }
+
+    // The tail wears the player's skin: it drags behind the pac's body, so it
+    // takes that body's colour (Skins::tailColor). Call once per fresh run -
+    // the skin cannot change while a run is playing. Defaults to yellow.
+    void setSolidColor(sf::Color c) { m_solid = c; }
 
     void reset();                       // empty tail (new game, new level, respawn)
     void grow(int dots);                // dots eaten: the tail keeps kGrowPerDot more tiles
@@ -64,6 +70,7 @@ private:
 
     sf::Vector2f m_origin{0.f, 0.f};
     float        m_scale = 1.f;
+    sf::Color    m_solid{255, 255, 0};   // the tail's solid colour (the skin's body)
     std::deque<Cell> m_cells;           // oldest first, newest last
     sf::Vector2i m_headCell{0, 0};      // the tile the head is in right now (not a segment yet)
     bool         m_hasHead = false;
@@ -76,6 +83,6 @@ private:
     static constexpr int   kMaxCells   = 60;    // hard cap: about a quarter of the corridors
     static constexpr float kDecayEvery = 1.5f;  // one tile of budget melts away per this many seconds
     static constexpr float kSolidDelay = 0.4f;  // a vacated tile turns solid after this long
-    static constexpr float kPhaseWarn  = 2.0f;  // the tail blinks yellow through the phase's
-                                                // last two seconds: crossing is ending
+    static constexpr float kPhaseWarn  = 2.0f;  // the tail blinks its solid colour through the
+                                                // phase's last two seconds: crossing is ending
 };
