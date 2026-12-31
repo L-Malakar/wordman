@@ -390,6 +390,7 @@ static int gameMain()
         return 1;
     enemies.setMap(&mapBox);
     enemies.setTransform(gameMap.getPosition(), gameMap.getScale());
+    enemies.setScaredColor(Skins::scaredColor(Skins::selected()));   // the scared look wears the skin
     // Pac-Snake: the ghosts read the tail through this probe and weave
     // around it while picking directions, so they cannot walk into a solid
     // segment (or a pocket the tail sealed) by themselves anymore. While a
@@ -640,6 +641,7 @@ static int gameMain()
         loading.setSkin(Skins::selected());   // the level-3 cutscene wears the skin too
         gameMap.setWallColor(Skins::wallColor(Skins::selected()),   // and the maze wears it
                              Skins::wallFlash(Skins::selected()));
+        enemies.setScaredColor(Skins::scaredColor(Skins::selected()));   // the scared ghosts too
         eatSystem.reset();                    // dots back, score 0
         lives = 3;
         level = 1;
@@ -2062,6 +2064,7 @@ static int gameMain()
                 dip();                            // mode select dissolves into the run
                 audio.stopAll();
                 audio.play(Sfx::GameStart);
+                enemies.setScaredColor(Skins::scaredColor(Skins::selected()));   // the scared ghosts wear the skin
                 eatSystem.reset();                    // dots back, score 0
                 lives = 3;
                 level = 1;
