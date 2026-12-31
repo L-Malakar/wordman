@@ -14,7 +14,9 @@ sound control becomes a **speaker icon at the left of the volume row**
 with a crossed-speaker mute state, and Pac-Snake teaches its ghosts to
 **dodge the tail** — a dodge that **switches off while a power phase runs**
 — while the tail itself **blinks before it turns solid again** and **wears
-the player's skin** (yellow, cookie blue or bad-man silver).
+the player's skin** (yellow, cookie blue or bad-man silver), and the
+**frightened ghosts wear the skin too** — pink, cookie blue or red during
+a power phase instead of the shipped blue.
 FULLSCREEN wears **a different icon for ON and OFF**, the ABOUT page's
 CHECK UPDATE button gets **its own magnifier** instead of sharing SOURCE
 ZIP's tray arrow, and the fourth skin slot stops teasing: **BAD-MAN** — a
@@ -141,6 +143,18 @@ other skin.
   `SnakeTrail::setSolidColor`). The phase's cyan stays the passable
   signal. Blink over: the tail is solid again — in the skin's colour —
   and the old rule applies. (`SnakeTrail::draw`.)
+- **The frightened ghosts wear the skin too.** A power pellet no longer
+  always paints the ghosts the shipped blue: while a power-pellet phase
+  runs, the scared body takes the equipped skin's own colour — Ms Pack's
+  **pink**, COOKIE-MAN's **cookie blue** (still blue, as ever) and
+  BAD-MAN's **red**; the classic skins keep the arcade blue. The pale
+  eyes stay pale and the end-of-phase **white flash stays white for every
+  skin**, so the "about to end" warning reads the same everywhere. The
+  frightened frames are rebuilt from the kept base frames at every fresh
+  run — no new assets, the same GIFs recolored in code
+  (`GifAnimation::setScaredBody` -> `Ghost::setScaredBody` ->
+  `EnemyManager::setScaredColor`, the colour from a new
+  `Skins::scaredColor`).
 - **Pac-Snake: the ghosts dodge the tail.** The ghosts read the trail
   through a probe (`EnemyManager::setTrailProbe` ->
   `SnakeTrail::solidCellAt`) while picking directions: a step onto a
@@ -192,7 +206,8 @@ other skin.
   power pellets out of Word Finding to make it the hard mode; that
   experiment ends here and the mode plays whole again — the pellets sit
   in their corners in every mode now, a bite still turns the ghosts
-  blue, and the pellets count toward the level clear like everywhere
+  scared (in the skin's frightened colour — see Added), and the pellets
+  count toward the level clear like everywhere
   else. The word letters never replace a pellet (letters only ever take
   food dots), and nothing else in the mode changes — same words, same
   slot machine, same scoring, plus the old escape hatch. The
