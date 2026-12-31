@@ -6,6 +6,30 @@
 
 #include "stb_image.h"   // declarations only: the implementation is compiled in player.cpp
 
+namespace {
+// The shipped scared blue (what the classic arcade ghosts turn when Pac-Man
+// bites a power pellet) - the default body of the frightened frames.
+constexpr sf::Color kClassicScared(33, 33, 255);
+
+// The scared recolor, shared by load() and setScaredBody(): every visible
+// pixel becomes the scared body colour, the near-white eye pixels stay pale
+// (coral on the coloured body, red on the white flash variant).
+sf::Image scaredOf(const sf::Image& src, sf::Color body, bool toWhite) {
+    sf::Image out = src;
+    const sf::Vector2u size = src.getSize();
+    for (unsigned y = 0; y < size.y; ++y)
+        for (unsigned x = 0; x < size.x; ++x) {
+            sf::Color c = src.getPixel({x, y});
+            if (c.a == 0) continue;
+            const bool eye = c.r > 200 && c.g > 200 && c.b > 200;
+            out.setPixel({x, y}, eye ? (toWhite ? sf::Color(255, 0, 0)
+                                                : sf::Color(255, 184, 174))
+                                     : (toWhite ? sf::Color(255, 255, 255) : body));
+        }
+    return out;
+}
+}
+
 bool GifAnimation::load(const std::string& path) {
     std::ifstream file(path, std::ios::binary);
     if (!file) {
@@ -35,12 +59,14 @@ bool GifAnimation::load(const std::string& path) {
     }
 
     frames.clear(); frightened.clear(); flashing.clear(); delays.clear();
+    m_base.clear();
     frames.reserve(count); frightened.reserve(count); flashing.reserve(count);
+    m_base.reserve(count);
 
     auto addTexture = [](const sf::Image& img, std::vector<sf::Texture>& out) {
         sf::Texture t;
         if (!t.loadFromImage(img)) return false;
-        out.push_back(t);
+        out.push_back(std::move(t));
         return true;
     };
 
@@ -49,20 +75,14 @@ bool GifAnimation::load(const std::string& path) {
     for (int i = 0; i < count && ok; ++i) {
         sf::Image img(sf::Vector2u(static_cast<unsigned>(w), static_cast<unsigned>(h)),
                       data + i * frameSize);
-        sf::Image blue = img, white = img;
+        // Scared look: body becomes the scared colour (blue by default, or
+        // white when flashing), pale eyes stay light. The base image is kept
+        // so setScaredBody can re-derive the frightened frames per skin.
+        m_base.push_back(img);
 
-        // Scared look: body becomes blue (or white when flashing), white eyes stay light
-        for (unsigned y = 0; y < static_cast<unsigned>(h); ++y) {
-            for (unsigned x = 0; x < static_cast<unsigned>(w); ++x) {
-                sf::Color c = img.getPixel({x, y});
-                if (c.a == 0) continue;
-                bool eye = c.r > 200 && c.g > 200 && c.b > 200;
-                blue.setPixel({x, y},  eye ? sf::Color(255, 184, 174) : sf::Color(33, 33, 255));
-                white.setPixel({x, y}, eye ? sf::Color(255, 0, 0)     : sf::Color(255, 255, 255));
-            }
-        }
-
-        ok = addTexture(img, frames) && addTexture(blue, frightened) && addTexture(white, flashing);
+        ok = addTexture(img, frames)
+          && addTexture(scaredOf(img, kClassicScared, false), frightened)
+          && addTexture(scaredOf(img, kClassicScared, true),  flashing);
 
         float d = delaysMs ? delaysMs[i] / 1000.f : 0.1f;
         if (d < 0.02f) d = 0.1f;               // many GIFs store 0 delay
@@ -73,4 +93,19 @@ bool GifAnimation::load(const std::string& path) {
     if (delaysMs) stbi_image_free(delaysMs);
     if (!ok) std::cerr << "[Ghost] Texture failed: " << path << "\n";
     return ok && !frames.empty();
+}
+
+void GifAnimation::setScaredBody(sf::Color body) {
+    if (m_base.empty()) return;                // nothing loaded yet
+    std::vector<sf::Texture> built;
+    built.reserve(m_base.size());
+    for (const sf::Image& img : m_base) {
+        sf::Texture t;
+        if (!t.loadFromImage(scaredOf(img, body, false))) {
+            std::cerr << "[Ghost] Scared rebuild failed - keeping the old set\n";
+            return;                            // all or nothing: never half-dressed
+        }
+        built.push_back(std::move(t));
+    }
+    frightened = std::move(built);
 }
