@@ -21,8 +21,12 @@ silver pac with angry red eyes who paints the maze red — becomes a real,
 unlockable skin, and COOKIE-MAN's mission now asks for 50 kills. Word
 Finding **has its power pellets back**, the pause menu **wears the
 settings' sound row** and gains **KEY BINDS and QUIT rows** for quick
-access. Stability
-fixes for the display switches ride along. No new assets and no new DLLs —
+access, **Ctrl+1…4 jumps the skin box** straight to a slot on the home
+menu, **F1 opens the game's HELP page on GitHub**, and the pause menu's
+volume row fits the pause column. Stability
+fixes for the display switches ride along — including BAD-MAN's death
+animation, which still wore the shipped yellow. No new assets and no new
+DLLs —
 the new icons are the same 9x9 pixel glyphs as every other menu icon, and
 BAD-MAN is drawn in code over the shipped GIF, in the same style as every
 other skin.
@@ -85,6 +89,24 @@ other skin.
   pause menu it came from (not to the settings page — there is none here);
   QUIT asks "DO YOU WANT TO EXIT?" first, exactly like the MENU row's
   "BACK TO THE MENU?".
+- **Ctrl + 1…4 selects the skin slot on the home menu.** The skin box's
+  < > arrows walk one slot at a time; a player who knows which slot they
+  want can now jump straight there — Ctrl+1 is the classic pac, Ctrl+2
+  MS. PACK, Ctrl+3 COOKIE-MAN and Ctrl+4 BAD-MAN. The same look-then-wear
+  slide plays (the old skin glides out, the picked one glides in), an
+  unlocked skin is equipped and saved the moment it shows, and a locked
+  one answers with the usual buzz and stays greyed. The shortcut works on
+  the bare home screen only — every page that covers the skin box keeps
+  the number keys to itself, and a slot already showing does nothing.
+- **F1 opens the game's HELP page on GitHub.** From the home menu or
+  mid-run, F1 launches the browser at the repo's HELP page (a new
+  `HELP.md` ships in the source tree: controls, the three modes, the
+  skins' missions and gates, the saves' files and a troubleshooting
+  list). Opening the browser blurs the game window, and a running game
+  auto-pauses on that exactly like on an Alt-Tab; back in the window,
+  play resumes where it was. While a KEY BINDS slot waits for its key,
+  F1 is captured by the rebind like any other key. The INFO page lists
+  the new keys ("SKIN: CTRL+1-4 / HELP: F1").
 - **Word Finding pays double for collecting in order.** The letters of the
   word now build a streak: every letter collected letter after letter —
   each one being the letter the word waits on — doubles the award, so the
@@ -171,6 +193,25 @@ other skin.
   wired off: one less special case.
 
 ### Fixed
+
+- **The pause menu's volume row fits the pause column.** When the sound
+  row moved into the pause menu it kept the settings page's width (152),
+  so it stuck out of the pause column's 116-wide buttons. The row now
+  wears the pause column's own button size — same frame, same edges as
+  RESUME / RESTART / KEY BINDS / MENU / QUIT above and below it — and the
+  volume bar shrinks and shifts right a little so the percentage still
+  reads inside the row's frame. Nothing about the behavior changes: one
+  click toggles mute, a drag sets the volume, the bar freezes while
+  muted.
+- **BAD-MAN's death animation wore the shipped yellow.** The death GIF
+  gets the same pixel recolor as the movement GIF, but the frame picker
+  only tested for COOKIE-MAN — so BAD-MAN died in the classic yellow body
+  while his movement, his HUD icons and the intro cutscene all wore the
+  silver. Both recolor skins wear their own body through the whole death
+  animation now. The audit of every other skin branch (movement frames,
+  HUD life icons, menu preview, loading cutscene, maze walls, eye
+  overlays) found them all already skin-aware — the death picker was the
+  one gap.
 
 - **The invisible update dialog could lock the whole title screen.** The
   one-click update dialog is modal — every click and every key goes to it —
