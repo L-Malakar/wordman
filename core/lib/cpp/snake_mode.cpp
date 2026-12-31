@@ -87,12 +87,12 @@ bool SnakeTrail::solidCellAt(int col, int row) const {
 void SnakeTrail::draw(sf::RenderTarget& target) const {
     if (m_cells.empty()) return;
     const bool phase = m_phase > 0.f;
-    // v0.1.6: through the phase's last two seconds the tail blinks yellow on
-    // the same beat the frightened ghosts flash - yellow is the tail's solid
-    // colour, so the flash previews exactly what the tail turns back into
-    // when the crossing grace ends.
+    // v0.1.6: through the phase's last two seconds the tail blinks its solid
+    // colour on the same beat the frightened ghosts flash - the flash previews
+    // exactly what the tail turns back into when the crossing grace ends
+    // (the tail wears the skin, so the warning wears the skin with it).
     const bool warn = phase && m_phase <= kPhaseWarn;
-    const bool blinkYellow = warn && (static_cast<int>(m_phase / 0.2f) % 2 == 0);
+    const bool blinkSolid = warn && (static_cast<int>(m_phase / 0.2f) % 2 == 0);
     const int n = static_cast<int>(m_cells.size());
     int i = 0;
     for (const Cell& c : m_cells) {
@@ -103,11 +103,12 @@ void SnakeTrail::draw(sf::RenderTarget& target) const {
         // Bright at the head, dimmer toward the tail tip; a tile that is not
         // solid yet (the head just left it) shows faintly, so the safe tiles
         // read at a glance. The pellet phase turns the whole tail cyan, and
-        // its final seconds blink yellow (the solid-again warning).
+        // its final seconds blink the tail's own colour (the solid-again
+        // warning) - the tail wears the player's skin.
         const bool fresh = !solid(c);
         const int fade = (n > 1) ? (110 + (255 - 110) * i / (n - 1)) : 255;
-        sf::Color color = phase ? sf::Color(0, 255, 255) : sf::Color(255, 255, 0);
-        if (blinkYellow) color = sf::Color(255, 255, 0);
+        sf::Color color = phase ? sf::Color(0, 255, 255) : m_solid;
+        if (blinkSolid) color = m_solid;
         color.a = static_cast<std::uint8_t>(fresh ? 80 : fade);
 
         const float r = 3.f * m_scale;
