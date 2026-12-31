@@ -54,6 +54,7 @@ bool noteRunGate(int level, int score);        // per-frame book-keeping; true w
 // Ms Pack paints the walls pink, Cookie-Man a cookie gray.
 sf::Color   wallColor(Skin s);                 // the maze walls
 sf::Color   wallFlash(Skin s);                 // the pale color the wall flash switches to
+sf::Color   tailColor(Skin s);                 // the pac-snake tail: the skin's body color
 
 // ---- rendering helpers (shared by the player, the HUD life icons and the
 //      menu preview) ----
