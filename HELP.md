@@ -59,7 +59,9 @@ Pac-Man meets Snake: every tile he leaves becomes a tail that follows his
 exact path. The tail eats ghosts (+200 each) but kills *you* on touch.
 It turns solid shortly after the head leaves a tile — while it is **blue**
 (power-pellet phase) crossing is forgiven for everyone, and through the
-last two seconds of that phase it **blinks yellow** as the warning. The
+last two seconds of that phase it **blinks the colour it wears while
+solid** as the warning. The tail wears your skin — yellow for Pac-Man and
+Ms Pack, cookie blue for COOKIE-MAN, silver for BAD-MAN. The
 ghosts dodge the solid tail and refuse corridors it has sealed.
 
 ## Skins and missions
