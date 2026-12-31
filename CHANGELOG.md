@@ -13,7 +13,8 @@ gains an **in-order streak that doubles the letters' score**, the settings'
 sound control becomes a **speaker icon at the left of the volume row**
 with a crossed-speaker mute state, and Pac-Snake teaches its ghosts to
 **dodge the tail** — a dodge that **switches off while a power phase runs**
-— while the tail itself **blinks yellow before it turns solid again**.
+— while the tail itself **blinks before it turns solid again** and **wears
+the player's skin** (yellow, cookie blue or bad-man silver).
 FULLSCREEN wears **a different icon for ON and OFF**, the ABOUT page's
 CHECK UPDATE button gets **its own magnifier** instead of sharing SOURCE
 ZIP's tray arrow, and the fourth skin slot stops teasing: **BAD-MAN** — a
@@ -127,14 +128,19 @@ other skin.
   claims its own hits first, so dragging the volume never toggles). The
   pause menu wears the very same row now (see Changed), and
   the INFO page now explains the streak ("IN ORDER: +100 +200 +400...").
-- **Pac-Snake: the tail blinks yellow before it turns solid again.** While
-  a power-pellet phase runs, the tail is cyan and crossing it is forgiven.
-  Through the phase's last two seconds the tail now **blinks yellow** —
-  the exact colour the tail wears whenever it is solid — on the same beat
+- **Pac-Snake: the tail blinks before it turns solid again — and wears the
+  player's skin.** While a power-pellet phase runs, the tail is cyan and
+  crossing it is forgiven. Through the phase's last two seconds the tail
+  now **blinks the colour it wears while solid** — on the same beat
   the frightened ghosts flash, so the warning previews precisely what the
   tail turns back into instead of just saying that something is about to
-  change. Blink over: the tail is yellow and solid, and the old rule
-  applies. (`SnakeTrail::draw`.)
+  change. And that colour follows the skin now: the shipped yellow for
+  Pac-Man and Ms Pack, **cookie blue** for COOKIE-MAN and **bad-man
+  silver** for BAD-MAN — the same body colour the pac is recolored to
+  (a new `Skins::tailColor`, carried into the trail at every fresh run;
+  `SnakeTrail::setSolidColor`). The phase's cyan stays the passable
+  signal. Blink over: the tail is solid again — in the skin's colour —
+  and the old rule applies. (`SnakeTrail::draw`.)
 - **Pac-Snake: the ghosts dodge the tail.** The ghosts read the trail
   through a probe (`EnemyManager::setTrailProbe` ->
   `SnakeTrail::solidCellAt`) while picking directions: a step onto a
@@ -147,8 +153,9 @@ other skin.
   probe follows the colour: while a power-pellet phase runs it answers
   false for every tile, so the ghosts **do not dodge the blue tail** —
   they walk it like any corridor, exactly like Pac-Man, and the tail
-  kills nobody while it is blue; once the phase ends (after the yellow
-  blink) the tail is solid yellow again and the dodge resumes. Eyes and
+  kills nobody while it is blue; once the phase ends (after the blink)
+  the tail is solid again — in the skin's colour — and the dodge resumes.
+  Eyes and
   house ghosts are exempt (the tail cannot hurt them), and outside
   Pac-Snake the probe is always false, so Classic and Word Finding keep
   the exact arcade behaviour.
@@ -213,6 +220,10 @@ other skin.
   overlays) found them all already skin-aware — the death picker was the
   one gap.
 
+- **The README's LICENSE badge was a dead end.** The little MIT badge at
+  the top of the README page had no link behind it — it opens the repo's
+  `LICENSE` file now — and the Developer section gained the developer's
+  GitHub avatar above the credits, linked to the profile.
 - **The invisible update dialog could lock the whole title screen.** The
   one-click update dialog is modal — every click and every key goes to it —
   but it was never drawn on the title screen (only in game). When the
