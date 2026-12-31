@@ -547,6 +547,9 @@ static int gameMain()
 
     bool showKeyBinds = false;        // the KEY BINDS screen is showing
     bool bindsFromPass = false;       // the KEY BINDS screen was opened from the pass menu
+    bool bindsFromPause = false;      // v0.1.6: the KEY BINDS screen was opened from the pause menu
+                                      // (BACK / Esc then returns to the frozen game's pause menu,
+                                      // not to the settings page - there is no settings page here)
     int  rebindSlot = -1;             // action waiting for its new key (-1 = none)
     bool uninstallWarned = false;     // the uninstall warning was read once (the next YES really uninstalls)
     std::string bindNote;             // red note under the binds title ("... IS ALREADY USED FOR ...")
@@ -636,7 +639,6 @@ static int gameMain()
         loading.setSkin(Skins::selected());   // the level-3 cutscene wears the skin too
         gameMap.setWallColor(Skins::wallColor(Skins::selected()),   // and the maze wears it
                              Skins::wallFlash(Skins::selected()));
-        eatSystem.setPowerPellets(!wordModeActive);   // Word Finding: no power-ups, the hard mode
         eatSystem.reset();                    // dots back, score 0
         lives = 3;
         level = 1;
@@ -1075,9 +1077,10 @@ static int gameMain()
                 break;
             case Menus::BtnModesInfoBack: uiSfx = Sfx::Back; showModeInfo = false; break;
             case Menus::BtnKeyBinds:
-                showKeyBinds = true;                   // the rebind screen — from settings or mid-game
+                showKeyBinds = true;                   // the rebind screen — from settings, pause or mid-game
                 showSettings = false;
                 bindsFromPass = (gameState == GameState::LevelClear && passVisible);
+                bindsFromPause = paused && !bindsFromPass;   // v0.1.6: opened over the pause menu
                 rebindSlot = -1;
                 bindNote.clear();
                 rebuildBinds();
@@ -1101,14 +1104,16 @@ static int gameMain()
                 } else {
                     const bool fromBinds = showKeyBinds;
                     const bool backToPass = bindsFromPass;
+                    const bool backToPause = bindsFromPause;   // v0.1.6: return to the pause menu
                     const bool fromRes = showResolution;
                     showInfo = false; showModeSelect = false; modeComingSoon = false; showSettings = false; showKeyBinds = false;
                     showResolution = false;
                     bindsFromPass = false;
-                    if ((fromBinds && !backToPass) || fromRes) {   // the binds and RESOLUTION screens return
+                    bindsFromPause = false;
+                    if ((fromBinds && !backToPass && !backToPause) || fromRes) {   // the binds and RESOLUTION screens return
                         showSettings = true;                       // to the settings; opened from the pass
-                        scoresCleared = false;                     // menu, the binds screen just closes there
-                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel());
+                        scoresCleared = false;                     // menu or the pause menu, the binds
+                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel());   // screen just closes there
                     }
                 }
                 break;
@@ -1201,8 +1206,9 @@ static int gameMain()
         if (menuScreen) audio.play(Sfx::Back);   // a screen closes: falling tone
         if (showQuitConfirm)      { showQuitConfirm = false; resumeBehindConfirm(); }
         else if (showKeyBinds)    { const bool backToPass = bindsFromPass;
-                                    showKeyBinds = false; bindsFromPass = false;
-                                    if (!backToPass) { showSettings = true; scoresCleared = false;
+                                    const bool backToPause = bindsFromPause;   // v0.1.6: back into the pause menu
+                                    showKeyBinds = false; bindsFromPass = false; bindsFromPause = false;
+                                    if (!backToPass && !backToPause) { showSettings = true; scoresCleared = false;
                                         Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel()); } }
         else if (showResolution)  { showResolution = false; showSettings = true; scoresCleared = false;
                                     Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel()); }
@@ -1462,9 +1468,11 @@ static int gameMain()
                     }
                     if (key->code == sf::Keyboard::Key::Escape && showKeyBinds && !rebindConsumed && !escConsumed) {
                         const bool backToPass = bindsFromPass;
+                        const bool backToPause = bindsFromPause;   // v0.1.6: Esc returns to the pause menu too
                         showKeyBinds = false;          // Esc leaves the binds screen where it came from
                         bindsFromPass = false;
-                        if (!backToPass) {
+                        bindsFromPause = false;
+                        if (!backToPass && !backToPause) {
                             showSettings = true;
                             scoresCleared = false;
                             Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall, resolutionLabel());
@@ -1996,7 +2004,6 @@ static int gameMain()
             if (classicRequested || wordModeRequested || snakeRequested) {
                 wordModeActive = wordModeRequested;     // pick the mode
                 snakeModeActive = snakeRequested;
-                eatSystem.setPowerPellets(!wordModeActive);   // Word Finding plays without power-ups
                 hud.setHighScore(0); hud.loadHighScore(highScorePath());
             }
             if ((classicRequested || wordModeRequested || snakeRequested) &&
