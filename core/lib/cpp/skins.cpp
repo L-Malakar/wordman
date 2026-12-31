@@ -301,6 +301,19 @@ sf::Color tailColor(Skin s) {
     }
 }
 
+// The frightened ghost body wears the skin as well: a power pellet turns the
+// ghosts into the skin's own scared colour instead of the shipped blue -
+// Ms Pack's pink, Cookie-Man's cookie blue (still blue, as ever) and
+// BAD-MAN's red. The end-of-phase white flash stays white for every skin.
+sf::Color scaredColor(Skin s) {
+    switch (s) {
+    case Skin::MsPack:    return sf::Color(252, 116, 190);   // Ms Pack's pink
+    case Skin::CookieMan: return kCookieBlue;                // the cookie blue
+    case Skin::BadMan:    return sf::Color(220, 36, 36);     // bad-man red
+    default:              return sf::Color(33, 33, 255);     // the shipped scared blue
+    }
+}
+
 void drawOverlays(sf::RenderTarget& target, Skin s, sf::Vector2f center,
                   sf::Angle facing, float scale, bool alive, bool mirrored) {
     if (!alive || s == Skin::Classic) return;
