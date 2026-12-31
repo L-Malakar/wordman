@@ -57,6 +57,11 @@ public:
     void release();                     // leave the ghost house
     void frighten();                    // turn blue, reverse
     void setFlash(bool flash) { m_flash = flash; }
+    // The scared look follows the player's skin: rebuilds the frightened
+    // frames of every direction's animation in `body` (the white flash
+    // frames never change). Call once per fresh run - the skin cannot
+    // change while a run is playing.
+    void setScaredBody(sf::Color body);
     void setSpeeds(float normal, float tunnel, float fright) { m_vNormal = normal; m_vTunnel = tunnel; m_vFright = fright; }
     void setElroy(float speed) { m_elroySpeed = speed; }      // Blinky only: 0 = off
     void setHidden(bool hidden) { m_hidden = hidden; }
