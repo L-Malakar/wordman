@@ -93,7 +93,7 @@ private:
     int   m_phase = 0;          // index into the schedule (even = scatter, odd = chase)
     float m_phaseTimer = 0.f;
     float m_frightTimer = 0.f;
-    float m_flashTime = 2.f;    // how long the blue ghosts flash at the end
+    float m_flashTime = 2.f;    // how long the scared ghosts flash at the end
     int   m_chain = 0;          // ghosts eaten in this scared period
     int   m_lastDots = 0;
     float m_idleTimer = 0.f;    // time since the last dot was eaten
