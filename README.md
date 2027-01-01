@@ -168,7 +168,7 @@ RESET SCORES never takes them away.
   the death animation wears the skin's body (cookie blue / bad-man silver)
   like every other scene. A power pellet dresses the ghosts for the
   occasion too: the frightened ghosts turn Ms Pack's pink, Cookie-Man's
-  blue or BAD-MAN's black instead of the shipped blue (the white flash at
+  blue or BAD-MAN's white instead of the shipped blue (the white flash at
   the end of the phase is unchanged).
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
