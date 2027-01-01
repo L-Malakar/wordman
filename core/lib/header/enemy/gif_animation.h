@@ -18,6 +18,8 @@ struct GifAnimation {
 
     bool load(const std::string& path);
     // Rebuilds the frightened frames in `body` (default: the shipped blue).
+    // The near-white eye pixels go coral - or plain red when `body` itself
+    // is light (BAD-MAN's bright white), where coral would wash out.
     // All or nothing: on any texture failure the previous set stays.
     void setScaredBody(sf::Color body);
     // Rebuilds the frightened frames as plain chocolate-chip cookies - the
