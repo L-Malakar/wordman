@@ -46,6 +46,8 @@ bool Ghost::load(const std::string& dir) {
         if (!m_anims[d].load(base + "enemy/" + names[d - 1] + std::string(".gif"))) return false;
     m_anims[4].mirrorFrom(m_anims[3]);   // right-facing: the mirrored copy
     for (int d = 1; d <= 4; ++d) recolorBody(m_anims[d], m_body);
+    for (int d = 1; d <= 4; ++d)
+        m_anims[d].setFlashBody(m_body);   // the flash blinks in the ghost's own colour
 
     m_sprite.emplace(m_anims[3].frames[0]);
     reset();
@@ -82,8 +84,9 @@ void Ghost::reset() {
 }
 
 // The scared look follows the player's skin: every direction's animation
-// rebuilds its frightened frames in the given body colour (the white flash
-// frames never change). Animations that never loaded answer with a no-op.
+// rebuilds its frightened frames in the given body colour (the flash frames
+// keep the ghost's own colour - see load). Animations that never loaded
+// answer with a no-op.
 void Ghost::setScaredBody(sf::Color body) {
     for (GifAnimation& a : m_anims) a.setScaredBody(body);
 }
