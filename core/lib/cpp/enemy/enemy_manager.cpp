@@ -58,19 +58,24 @@ void EnemyManager::hideEaten(bool hide) {
     for (Ghost* g : m_ghosts) g->setHidden(hide && g->state() == Ghost::State::Eaten);
 }
 
-// The frightened ghost body wears the player's skin: all four ghosts rebuild
-// their scared frames in the skin's scared colour (the end-of-phase flash
-// keeps the ghost's own colour - see Ghost::load). The skin is fixed while a
-// run plays, so this is per fresh run.
+// The frightened ghost body wears the player's skin, picked here in ONE
+// place: all four ghosts rebuild their scared frames in the skin's scared
+// colour, except under COOKIE-MAN they become plain cookies (the
+// end-of-phase flash keeps the ghost's own colour - see Ghost::load). Call
+// at every fresh run AND whenever the equipped skin changes on the home
+// menu, so the frightened look never trails the selection.
+void EnemyManager::applySkin(Skins::Skin s) {
+    if (s == Skins::Skin::CookieMan) setCookieBodies();
+    else                             setScaredColor(Skins::scaredColor(s));
+}
+
+// The two looks applySkin chooses between: the frightened body in one
+// colour, or the COOKIE-MAN cookies. The skin is fixed while a run plays,
+// so the switches happen between runs.
 void EnemyManager::setScaredColor(sf::Color body) {
     for (Ghost* g : m_ghosts) g->setScaredBody(body);
 }
 
-// The COOKIE-MAN power look: all four ghosts rebuild their frightened
-// frames as plain chocolate-chip cookies (see Ghost::setCookieBody) - the
-// chased enemies turn into cookies, like the skin's tease art. Per fresh
-// run, like setScaredColor above; setScaredColor brings the coloured-ghost
-// look back for any other skin.
 void EnemyManager::setCookieBodies() {
     for (Ghost* g : m_ghosts) g->setCookieBody();
 }
