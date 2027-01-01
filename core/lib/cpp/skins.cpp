@@ -303,15 +303,17 @@ sf::Color tailColor(Skin s) {
 
 // The frightened ghost body wears the skin as well: a power pellet turns the
 // ghosts into the skin's own scared colour instead of the shipped blue -
-// Ms Pack's bright pink, Cookie-Man's cookie blue (still blue, as ever) and
-// BAD-MAN's bright white - the pale glare that stands out on his red maze.
-// The end-of-phase flash does not follow the skin: every ghost blinks back
-// to its own colour (Blinky red, Pinky pink, Inky cyan, Clyde orange), so
-// the warning previews exactly the body that is coming back.
+// Ms Pack's bright pink and BAD-MAN's bright white - the pale glare that
+// stands out on his red maze. The end-of-phase flash does not follow the
+// skin: every ghost blinks back to its own colour (Blinky red, Pinky pink,
+// Inky cyan, Clyde orange), so the warning previews exactly the body that
+// is coming back. COOKIE-MAN is the exception that is not a colour: his
+// frightened ghosts become plain cookies (EnemyManager::setCookieBodies),
+// so his entry here is the fallback that the call sites no longer pick.
 sf::Color scaredColor(Skin s) {
     switch (s) {
     case Skin::MsPack:    return sf::Color(252, 116, 190);   // Ms Pack's bright pink
-    case Skin::CookieMan: return kCookieBlue;                // the cookie blue
+    case Skin::CookieMan: return kCookieBlue;                // cookie blue - see the cookies above
     case Skin::BadMan:    return sf::Color(255, 255, 255);   // bad-man's bright white
     default:              return sf::Color(33, 33, 255);     // the shipped scared blue
     }
