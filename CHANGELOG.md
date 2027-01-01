@@ -16,10 +16,13 @@ with a crossed-speaker mute state, and Pac-Snake teaches its ghosts to
 — while the tail itself **blinks before it turns solid again** and **wears
 the player's skin** (yellow, cookie blue or bad-man silver), and the
 **frightened ghosts wear the skin too** — pink, cookie blue or bad-man
-white during a power phase instead of the shipped blue.
+white during a power phase instead of the shipped blue, the loading
+cutscene's frightened Blinky included — and the end-of-phase flash blinks
+**each ghost's own colour** now instead of white.
 FULLSCREEN wears **a different icon for ON and OFF**, the ABOUT page's
 CHECK UPDATE button gets **its own magnifier** instead of sharing SOURCE
-ZIP's tray arrow, and the fourth skin slot stops teasing: **BAD-MAN** — a
+ZIP's tray arrow, the INFO and ABOUT pages gain a **HELP button** (the F1
+page, one click, with an F1 icon), and the fourth skin slot stops teasing: **BAD-MAN** — a
 silver pac with angry red eyes who paints the maze red — becomes a real,
 unlockable skin, and COOKIE-MAN's mission now asks for 50 kills. Word
 Finding **has its power pellets back**, the pause menu **wears the
@@ -150,10 +153,12 @@ other skin.
   BAD-MAN's **bright white** — the pale glare that stands out on his red
   maze; the classic skins keep
   the arcade blue. The pale
-  eyes stay pale and the end-of-phase **white flash stays white for every
-  skin** (on BAD-MAN the body is already white, so the flash reads through
-  the eyes, coral to red), so the "about to end" warning reads the same
-  everywhere. The
+  eyes stay pale, and the end-of-phase **flash wears the ghosts' own
+  colours now** instead of white: the scared body blinks between the
+  skin's colour and the colour each ghost is known by (Blinky red, Pinky
+  pink, Inky cyan, Clyde orange — a new `GifAnimation::setFlashBody`, set
+  once per ghost at load), so the warning previews exactly the body that
+  is coming back. The
   frightened frames are rebuilt from the kept base frames at every fresh
   run for **all four walking directions** — no new assets, the same GIFs
   recolored in code (`GifAnimation::setScaredBody` ->
@@ -163,6 +168,22 @@ other skin.
   the copy now carries the kept base frames too — before the fix, a
   scared ghost walking right silently kept the shipped blue on every
   skin.
+- **HELP joins the INFO and ABOUT pages.** Both pages carry a **HELP
+  button** now — a half-width row beside BACK wearing a new **F1 icon**
+  glyph (`Panel::Icon::F1`) — and it opens the very page the F1 key opens
+  (`HELP.md` on GitHub; the address lives in one shared constant now). The
+  INFO page is the page that documents the shortcut, so it wears the
+  button too; on ABOUT the button stays clickable even when the update
+  check says the machine is offline, like the F1 key itself. The arrow-key
+  cone test in `scripts/` walks both pages.
+- **The loading cutscene wears the enemy skin too.** The frightened
+  Blinky of the second chase used to stay the shipped blue while the pac
+  beside it already wore the skin: it takes the skin's scared colour now
+  (the same `Skins::scaredColor` rebuild the in-game ghosts get — pink
+  for Ms Pack, cookie blue, bad-man white, the arcade blue for the
+  classic skins). The cutscene's right-facing copy carries its kept base
+  frames with the mirror (`GifAnimation::mirrorFrom`), so the rebuild
+  reaches it too.
 - **Pac-Snake: the ghosts dodge the tail.** The ghosts read the trail
   through a probe (`EnemyManager::setTrailProbe` ->
   `SnakeTrail::solidCellAt`) while picking directions: a step onto a
