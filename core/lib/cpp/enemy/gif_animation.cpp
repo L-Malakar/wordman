@@ -13,10 +13,15 @@ namespace {
 // bites a power pellet) - the default body of the frightened frames.
 constexpr sf::Color kClassicScared(33, 33, 255);
 
-// The scared recolor, shared by load() and setScaredBody(): every visible
-// pixel becomes the scared body colour, the near-white eye pixels stay pale
-// (coral on the coloured body, red on the white variant).
-sf::Image scaredOf(const sf::Image& src, sf::Color body, bool toWhite) {
+// The scared recolor, shared by load(), setScaredBody() and setFlashBody():
+// every visible pixel becomes the body colour, the near-white eye pixels
+// take the eye colour. Coral reads on the darker bodies, but a LIGHT body
+// washes it out (BAD-MAN's bright white glare) - there the eyes go plain
+// red, the contrast the white body needs.
+sf::Image scaredOf(const sf::Image& src, sf::Color body) {
+    const bool lightBody = std::min({body.r, body.g, body.b}) >= 200;
+    const sf::Color eyes = lightBody ? sf::Color(255, 0, 0)          // red on a light body
+                                     : sf::Color(255, 184, 174);     // coral elsewhere
     sf::Image out = src;
     const sf::Vector2u size = src.getSize();
     for (unsigned y = 0; y < size.y; ++y)
@@ -24,9 +29,7 @@ sf::Image scaredOf(const sf::Image& src, sf::Color body, bool toWhite) {
             sf::Color c = src.getPixel({x, y});
             if (c.a == 0) continue;
             const bool eye = c.r > 200 && c.g > 200 && c.b > 200;
-            out.setPixel({x, y}, eye ? (toWhite ? sf::Color(255, 0, 0)
-                                                : sf::Color(255, 184, 174))
-                                     : (toWhite ? sf::Color(255, 255, 255) : body));
+            out.setPixel({x, y}, eye ? eyes : body);
         }
     return out;
 }
@@ -126,14 +129,15 @@ bool GifAnimation::load(const std::string& path) {
         sf::Image img(sf::Vector2u(static_cast<unsigned>(w), static_cast<unsigned>(h)),
                       data + i * frameSize);
         // Scared look: the body takes the scared colour (the shipped blue
-        // until told otherwise), pale eyes stay light. The base image is
-        // kept so setScaredBody / setFlashBody can re-derive both copies
-        // (per skin, and per ghost's own colour for the flash).
+        // until told otherwise), pale eyes stay light. The flash copy ships
+        // as the classic white blink (red eyes on the white body). The base
+        // image is kept so setScaredBody / setFlashBody can re-derive both
+        // copies (per skin, and per ghost's own colour for the flash).
         m_base.push_back(img);
 
         ok = addTexture(img, frames)
-          && addTexture(scaredOf(img, kClassicScared, false), frightened)
-          && addTexture(scaredOf(img, kClassicScared, true),  flashing);
+          && addTexture(scaredOf(img, kClassicScared),          frightened)
+          && addTexture(scaredOf(img, sf::Color(255, 255, 255)), flashing);
 
         float d = delaysMs ? delaysMs[i] / 1000.f : 0.1f;
         if (d < 0.02f) d = 0.1f;               // many GIFs store 0 delay
@@ -152,7 +156,7 @@ void GifAnimation::setScaredBody(sf::Color body) {
     built.reserve(m_base.size());
     for (const sf::Image& img : m_base) {
         sf::Texture t;
-        if (!t.loadFromImage(scaredOf(img, body, false))) {
+        if (!t.loadFromImage(scaredOf(img, body))) {
             std::cerr << "[Ghost] Scared rebuild failed - keeping the old set\n";
             return;                            // all or nothing: never half-dressed
         }
@@ -193,7 +197,7 @@ void GifAnimation::setFlashBody(sf::Color body) {
     built.reserve(m_base.size());
     for (const sf::Image& img : m_base) {
         sf::Texture t;
-        if (!t.loadFromImage(scaredOf(img, body, false))) {
+        if (!t.loadFromImage(scaredOf(img, body))) {
             std::cerr << "[Ghost] Flash rebuild failed - keeping the old set\n";
             return;                            // all or nothing: never half-dressed
         }
