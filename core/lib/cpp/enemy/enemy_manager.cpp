@@ -59,8 +59,9 @@ void EnemyManager::hideEaten(bool hide) {
 }
 
 // The frightened ghost body wears the player's skin: all four ghosts rebuild
-// their scared frames in the skin's scared colour (the white flash frames
-// stay white). The skin is fixed while a run plays, so this is per fresh run.
+// their scared frames in the skin's scared colour (the end-of-phase flash
+// keeps the ghost's own colour - see Ghost::load). The skin is fixed while a
+// run plays, so this is per fresh run.
 void EnemyManager::setScaredColor(sf::Color body) {
     for (Ghost* g : m_ghosts) g->setScaredBody(body);
 }
