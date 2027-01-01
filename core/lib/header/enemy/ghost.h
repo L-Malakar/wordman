@@ -63,6 +63,11 @@ public:
     // colour, set once at load). Call once per fresh run - the skin cannot
     // change while a run is playing.
     void setScaredBody(sf::Color body);
+    // The COOKIE-MAN power look: the frightened frames of every direction's
+    // animation stop being ghosts and become plain cookies (the flash keeps
+    // the ghost's own colour). Call once per fresh run, like setScaredBody -
+    // which brings the coloured-ghost look back for every other skin.
+    void setCookieBody();
     void setSpeeds(float normal, float tunnel, float fright) { m_vNormal = normal; m_vTunnel = tunnel; m_vFright = fright; }
     void setElroy(float speed) { m_elroySpeed = speed; }      // Blinky only: 0 = off
     void setHidden(bool hidden) { m_hidden = hidden; }
