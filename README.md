@@ -168,13 +168,16 @@ RESET SCORES never takes them away.
   the death animation wears the skin's body (cookie blue / bad-man silver)
   like every other scene. A power pellet dresses the ghosts for the
   occasion too: the frightened ghosts turn Ms Pack's pink, Cookie-Man's
-  blue or BAD-MAN's white instead of the shipped blue (the white flash at
-  the end of the phase is unchanged).
+  blue or BAD-MAN's white instead of the shipped blue — in the loading
+  cutscene just the same — and the end-of-phase flash blinks each ghost's
+  own colour instead of white, previewing the body that comes back.
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
 - **F1 = HELP** — pressing F1 anywhere (home menu or mid-run) opens the
   game's help page on GitHub — `HELP.md` in the repo root: controls, modes,
-  skins and missions, saves and troubleshooting. While a KEY BINDS slot
+  skins and missions, saves and troubleshooting. The INFO and ABOUT pages
+  carry a **HELP button** too (a half-width row beside BACK, wearing an F1
+  icon glyph) — the same page, one click. While a KEY BINDS slot
   waits for its key, F1 is captured like any other key.
 - **Settings** — a volume row with the sound button as a wordless speaker
   icon at its left edge: the bar stays centered and the percentage reads
@@ -296,7 +299,7 @@ Wordman/
     │   │   ├── nanosvg.h            # SVG reader (third-party, single header)
     │   │   ├── nanosvgrast.h        # SVG rasterizer (third-party, single header)
     │   │   └── enemy/
-    │   │       ├── gif_animation.h    # GIF loader (+ scared frames in the skin's colour, white flash)
+    │   │       ├── gif_animation.h    # GIF loader (+ scared frames in the skin's colour, flash in the ghost's own colour)
     │   │       ├── ghost.h            # ghost base class: tile movement, house, modes
     │   │       ├── blinky.h           # chases Pac-Man directly (speeds up near the end)
     │   │       ├── pinky.h            # aims 4 tiles ahead of Pac-Man
