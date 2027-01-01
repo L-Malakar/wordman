@@ -83,11 +83,12 @@ and the equipped choice are saved across restarts.
 A skin dresses more than the pac: MS. PACK paints the walls pink,
 COOKIE-MAN paints them cookie gray, BAD-MAN paints them red — and the
 HUD life icons and the intro cutscene wear the skin too. The frightened
-ghosts join in during a power-pellet phase: pink for MS. PACK, cookie
-blue for COOKIE-MAN, white for BAD-MAN (the classic skins keep the arcade
-blue). When a phase is about to end, the ghosts flash **each ghost's own
-colour** — Blinky red, Pinky pink, Inky cyan, Clyde orange — instead of
-white, so the warning shows exactly the body that is coming back.
+ghosts join in during a power-pellet phase: pink for MS. PACK, white for
+BAD-MAN (the classic skins keep the arcade blue) — and under COOKIE-MAN
+the chased ghosts turn into **four chocolate-chip cookies** instead. When
+a phase is about to end, the ghosts flash **each ghost's own colour** —
+Blinky red, Pinky pink, Inky cyan, Clyde orange — instead of white, so
+the warning shows exactly the body (or the ghost) that is coming back.
 
 ## Settings
 
