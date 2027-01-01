@@ -40,7 +40,13 @@ public:
     // The frightened ghost body follows the player's skin (Skins::scaredColor):
     // rebuilds the scared frames of all four ghosts in `body`. Call once per
     // fresh run - the skin cannot change while a run is playing.
+    // setCookieBodies() is the COOKIE-MAN variant: the frightened bodies
+    // become plain cookies instead of any colour.
     void setScaredColor(sf::Color body);
+    // The COOKIE-MAN power look: all four frightened bodies become plain
+    // chocolate-chip cookies (the flash still wears each ghost's own
+    // colour). Call once per fresh run, like setScaredColor.
+    void setCookieBodies();
 
     // Pac-Snake mode: the ghosts read the tail through this probe (tile
     // coordinates -> "is this a solid segment?") and dodge it while picking
