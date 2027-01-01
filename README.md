@@ -167,10 +167,13 @@ RESET SCORES never takes them away.
   worn the moment it shows, a locked one answers with the usual buzz — and
   the death animation wears the skin's body (cookie blue / bad-man silver)
   like every other scene. A power pellet dresses the ghosts for the
-  occasion too: the frightened ghosts turn Ms Pack's pink, Cookie-Man's
-  blue or BAD-MAN's white instead of the shipped blue — in the loading
-  cutscene just the same — and the end-of-phase flash blinks each ghost's
-  own colour instead of white, previewing the body that comes back.
+  occasion too: the frightened ghosts turn Ms Pack's pink or BAD-MAN's
+  white instead of the shipped blue (the classic skins keep the arcade
+  blue), and under COOKIE-MAN the chased ghosts stop being ghosts
+  altogether — **four chocolate-chip cookies** with a little bob, the
+  sticker art the skin teases — in the loading cutscene just the same —
+  and the end-of-phase flash blinks each ghost's own colour instead of
+  white, turning each cookie back into the ghost that comes back.
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
 - **F1 = HELP** — pressing F1 anywhere (home menu or mid-run) opens the
@@ -299,7 +302,7 @@ Wordman/
     │   │   ├── nanosvg.h            # SVG reader (third-party, single header)
     │   │   ├── nanosvgrast.h        # SVG rasterizer (third-party, single header)
     │   │   └── enemy/
-    │   │       ├── gif_animation.h    # GIF loader (+ scared frames in the skin's colour, flash in the ghost's own colour)
+    │   │       ├── gif_animation.h    # GIF loader (+ scared frames in the skin's colour or cookie form, flash in the ghost's own colour)
     │   │       ├── ghost.h            # ghost base class: tile movement, house, modes
     │   │       ├── blinky.h           # chases Pac-Man directly (speeds up near the end)
     │   │       ├── pinky.h            # aims 4 tiles ahead of Pac-Man
