@@ -10,7 +10,7 @@ public:
     enum class Align { Left, Center, Right };
     enum class Icon { None, Gear, Info, Key, Play, Power, Restart, Home, Back,
                       Expand, Compress, Trash, Sound, Mute, Plus, Bug, Person,
-                      Download, Refresh, Code, Check, Cross, Letter, Screen };
+                      Download, Refresh, Code, Check, Cross, Letter, Screen, F1 };
 
     static bool loadFont(const std::string& path);      // once, shared by every panel
 
