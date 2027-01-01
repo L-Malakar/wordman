@@ -85,7 +85,9 @@ COOKIE-MAN paints them cookie gray, BAD-MAN paints them red — and the
 HUD life icons and the intro cutscene wear the skin too. The frightened
 ghosts join in during a power-pellet phase: pink for MS. PACK, cookie
 blue for COOKIE-MAN, white for BAD-MAN (the classic skins keep the arcade
-blue; the white flash at the end of the phase is unchanged).
+blue). When a phase is about to end, the ghosts flash **each ghost's own
+colour** — Blinky red, Pinky pink, Inky cyan, Clyde orange — instead of
+white, so the warning shows exactly the body that is coming back.
 
 ## Settings
 
