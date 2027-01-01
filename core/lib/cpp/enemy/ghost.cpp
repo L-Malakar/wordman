@@ -29,26 +29,6 @@ void recolorBody(GifAnimation& anim, const sf::Color& body) {
     }
 }
 
-// Right-facing frames: a mirrored copy of the left-facing ones (the ghost
-// body is symmetric and the eyes mirror correctly).
-void mirrorAnim(const GifAnimation& src, GifAnimation& dst) {
-    dst.delays = src.delays;
-    auto mirror = [](const std::vector<sf::Texture>& in) {
-        std::vector<sf::Texture> out;
-        out.reserve(in.size());
-        for (const sf::Texture& t : in) {
-            sf::Image img = t.copyToImage();
-            img.flipHorizontally();
-            sf::Texture nt;
-            if (!nt.loadFromImage(img)) std::cerr << "[Gfx] mirrored frame reload failed\n";
-            out.push_back(std::move(nt));
-        }
-        return out;
-    };
-    dst.frames     = mirror(src.frames);
-    dst.frightened = mirror(src.frightened);
-    dst.flashing   = mirror(src.flashing);
-}
 }
 
 Ghost::Ghost(const std::string& name, sf::Vector2f houseSpot, sf::Color body)
@@ -64,7 +44,7 @@ bool Ghost::load(const std::string& dir) {
     const char* names[3] = {"enemy_up", "enemy_down", "enemy_side"};
     for (int d = 1; d <= 3; ++d)
         if (!m_anims[d].load(base + "enemy/" + names[d - 1] + std::string(".gif"))) return false;
-    mirrorAnim(m_anims[3], m_anims[4]);
+    m_anims[4].mirrorFrom(m_anims[3]);   // right-facing: the mirrored copy
     for (int d = 1; d <= 4; ++d) recolorBody(m_anims[d], m_body);
 
     m_sprite.emplace(m_anims[3].frames[0]);
