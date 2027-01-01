@@ -91,6 +91,13 @@ void Ghost::setScaredBody(sf::Color body) {
     for (GifAnimation& a : m_anims) a.setScaredBody(body);
 }
 
+// The COOKIE-MAN power look: every direction's frightened frames become
+// plain chocolate-chip cookies (see GifAnimation::setCookieBody).
+// Animations that never loaded answer with a no-op.
+void Ghost::setCookieBody() {
+    for (GifAnimation& a : m_anims) a.setCookieBody();
+}
+
 void Ghost::release() {
     if (m_state != State::InHouse) return;
     m_state = State::Leaving;
