@@ -58,8 +58,9 @@ public:
     void frighten();                    // turn blue, reverse
     void setFlash(bool flash) { m_flash = flash; }
     // The scared look follows the player's skin: rebuilds the frightened
-    // frames of every direction's animation in `body` (the white flash
-    // frames never change). Call once per fresh run - the skin cannot
+    // frames of every direction's animation in `body` (the end-of-phase
+    // flash frames never follow the skin - they wear the ghost's own
+    // colour, set once at load). Call once per fresh run - the skin cannot
     // change while a run is playing.
     void setScaredBody(sf::Color body);
     void setSpeeds(float normal, float tunnel, float fright) { m_vNormal = normal; m_vTunnel = tunnel; m_vFright = fright; }
