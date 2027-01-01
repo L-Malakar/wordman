@@ -159,10 +159,11 @@ void LoadingAnimation::draw(sf::RenderTarget& target) {
         float grow    = 1.f;                                                   // the GIF is already big
 
         drawSprite(frameAt(m_blinkyRight.frightened, m_blinkyRight.delays, m_time), blinkyX, 1.f);
-        // the big pac comes in from the left behind the blue Blinky - he wears
-        // the recolored skin's decorations too (the 32-pixel frame scales the
-        // 13-pixel tuning)
-        drawSprite(frameAt(pacRight.frames, pacRight.delays, m_time), pacX, grow, 0.f, false, recoloredBody);
+        // the big pac comes in from the left behind the blue Blinky - he
+        // keeps his skin's decorations like in the first chase (the bow too,
+        // not only the recolored bodies): the 32-pixel frame scales the
+        // 13-pixel tuning
+        drawSprite(frameAt(pacRight.frames, pacRight.delays, m_time), pacX, grow, 0.f, false, dress);
     }
 
     drawLoadingUi(target);                 // text, bar and percentage (clipped like the scene)
