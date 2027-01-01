@@ -18,6 +18,11 @@ struct GifAnimation {
     // Rebuilds the frightened frames in `body` (default: the shipped blue).
     // All or nothing: on any texture failure the previous set stays.
     void setScaredBody(sf::Color body);
+    // The right-facing copy of a left-facing animation: every texture set is
+    // mirrored, and the kept base frames flip along with them - so a later
+    // setScaredBody finds base images here too and the copy's frightened
+    // frames rebuild in the same skin colour as the original's.
+    void mirrorFrom(const GifAnimation& src);
     bool empty() const { return frames.empty(); }
 
 private:
