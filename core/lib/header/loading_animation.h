@@ -9,7 +9,8 @@
 // The classic chase scene:
 //  1. Pac-Man runs from right to left with Blinky right behind him
 //  2. Pac-Man comes back from the left, grows, and chases the frightened
-//     Blinky to the right - it wears the skin's scared colour
+//     Blinky to the right - it wears the skin's scared look (a plain cookie
+//     under COOKIE-MAN, the skin's scared colour for everyone else)
 class LoadingAnimation {
 public:
     LoadingAnimation() = default;
