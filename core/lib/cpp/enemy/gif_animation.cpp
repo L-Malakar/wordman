@@ -109,3 +109,35 @@ void GifAnimation::setScaredBody(sf::Color body) {
     }
     frightened = std::move(built);
 }
+
+// The right-facing copy of a left-facing animation (the ghost body is
+// symmetric and the eyes mirror correctly). Every texture set flips - and
+// the kept base frames flip along with them, so setScaredBody finds base
+// images here too. Without them the copy skipped every scared rebuild and
+// its frightened frames kept the shipped blue: a frightened ghost walking
+// right wore the classic look on any skin.
+void GifAnimation::mirrorFrom(const GifAnimation& src) {
+    delays = src.delays;
+    auto mirror = [](const std::vector<sf::Texture>& in) {
+        std::vector<sf::Texture> out;
+        out.reserve(in.size());
+        for (const sf::Texture& t : in) {
+            sf::Image img = t.copyToImage();
+            img.flipHorizontally();
+            sf::Texture nt;
+            if (!nt.loadFromImage(img)) std::cerr << "[Ghost] mirrored frame reload failed\n";
+            out.push_back(std::move(nt));
+        }
+        return out;
+    };
+    frames     = mirror(src.frames);
+    frightened = mirror(src.frightened);
+    flashing   = mirror(src.flashing);
+    m_base.clear();
+    m_base.reserve(src.m_base.size());
+    for (const sf::Image& img : src.m_base) {
+        sf::Image flipped = img;
+        flipped.flipHorizontally();
+        m_base.push_back(std::move(flipped));
+    }
+}
