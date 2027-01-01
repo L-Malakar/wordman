@@ -8,6 +8,7 @@
 #include "enemy/inky.h"
 #include "enemy/clyde.h"
 #include "level_config.h"
+#include "skins.h"
 
 struct EnemyResult {
     bool playerHit   = false;   // a ghost caught Pac-Man
@@ -37,15 +38,16 @@ public:
     void frighten(float seconds, int flashes = 5);         // power pellet eaten
     void hideEaten(bool hide);                             // hides the eaten ghost during the freeze
 
-    // The frightened ghost body follows the player's skin (Skins::scaredColor):
-    // rebuilds the scared frames of all four ghosts in `body`. Call once per
-    // fresh run - the skin cannot change while a run is playing.
-    // setCookieBodies() is the COOKIE-MAN variant: the frightened bodies
-    // become plain cookies instead of any colour.
+    // The frightened ghost body follows the player's skin, picked in ONE
+    // place: applySkin(s) dresses all four ghosts as cookies under
+    // COOKIE-MAN, in Skins::scaredColor(s) for every other skin. Call at
+    // every fresh run AND whenever the equipped skin changes on the home
+    // menu - the skin is fixed only while a run is playing.
+    void applySkin(Skins::Skin s);
+    // The two looks applySkin chooses between: the frightened body in one
+    // colour (rebuilds the scared frames of all four ghosts), or plain
+    // cookies (the COOKIE-MAN variant).
     void setScaredColor(sf::Color body);
-    // The COOKIE-MAN power look: all four frightened bodies become plain
-    // chocolate-chip cookies (the flash still wears each ghost's own
-    // colour). Call once per fresh run, like setScaredColor.
     void setCookieBodies();
 
     // Pac-Snake mode: the ghosts read the tail through this probe (tile
