@@ -395,9 +395,9 @@ static int gameMain()
     enemies.setMap(&mapBox);
     enemies.setTransform(gameMap.getPosition(), gameMap.getScale());
     // The scared look wears the skin: four chocolate-chip cookies under
-    // COOKIE-MAN, the skin's scared colour for everyone else.
-    if (Skins::selected() == Skins::Skin::CookieMan) enemies.setCookieBodies();
-    else enemies.setScaredColor(Skins::scaredColor(Skins::selected()));
+    // COOKIE-MAN, the skin's scared colour for everyone else (applySkin
+    // picks - the one chooser for the whole game).
+    enemies.applySkin(Skins::selected());
     // Pac-Snake: the ghosts read the tail through this probe and weave
     // around it while picking directions, so they cannot walk into a solid
     // segment (or a pocket the tail sealed) by themselves anymore. While a
@@ -650,8 +650,7 @@ static int gameMain()
                              Skins::wallFlash(Skins::selected()));
         // the scared ghosts too: cookies under COOKIE-MAN, the skin's
         // scared colour for everyone else
-        if (Skins::selected() == Skins::Skin::CookieMan) enemies.setCookieBodies();
-        else enemies.setScaredColor(Skins::scaredColor(Skins::selected()));
+        enemies.applySkin(Skins::selected());
         eatSystem.reset();                    // dots back, score 0
         lives = 3;
         level = 1;
@@ -813,8 +812,12 @@ static int gameMain()
             player.setSkin(s);
             hud.setSkin(s);
             loading.setSkin(s);            // the chase scenes wear it immediately
+            enemies.applySkin(s);          // the frightened ghosts dress at once too:
+                                           // the look follows the selection everywhere,
+                                           // not only from the next run on
             gameMap.setWallColor(Skins::wallColor(s),   // and the maze walls repaint at once
                                  Skins::wallFlash(s));
+            trail.setSolidColor(Skins::tailColor(s));   // the tail wears it before the run starts
         } else {
             heard = Sfx::Error;            // locked: the low buzz says "not yet"
         }
@@ -2078,8 +2081,7 @@ static int gameMain()
                 audio.play(Sfx::GameStart);
                 // the scared ghosts wear the skin: cookies under COOKIE-MAN,
                 // the skin's scared colour for everyone else
-                if (Skins::selected() == Skins::Skin::CookieMan) enemies.setCookieBodies();
-                else enemies.setScaredColor(Skins::scaredColor(Skins::selected()));
+                enemies.applySkin(Skins::selected());
                 eatSystem.reset();                    // dots back, score 0
                 lives = 3;
                 level = 1;
