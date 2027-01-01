@@ -82,6 +82,10 @@ static void openUrl(const std::string& url)
 #endif
 }
 
+// The HELP page: the F1 key opens it from anywhere, and the HELP buttons on
+// the INFO and ABOUT pages open the very same address.
+static const char* const kHelpUrl = "https://github.com/L-Malakar/Wordman/blob/main/HELP.md";
+
 // v0.1.5: the mode unlocks. Word Finding and PAC-SNAKE are earned in Classic
 // (score AND level in one run) and stay unlocked forever; the pair is saved
 // in its own tiny file so it travels with the other saves.
@@ -1113,6 +1117,8 @@ static int gameMain()
             case Menus::BtnAboutBug:  openUrl("https://github.com/L-Malakar/Wordman/issues/new?template=bug_report.yml"); break;
             case Menus::BtnAboutFeat: openUrl("https://github.com/L-Malakar/Wordman/issues/new?template=feature_request.yml"); break;
             case Menus::BtnAboutDev:  openUrl("https://github.com/L-Malakar"); break;
+            case Menus::BtnHelp:      openUrl(kHelpUrl);   // the F1 page, clickable
+                                      break;
             case Menus::BtnBack:   uiSfx = Sfx::Back;
                 if (showWordSlot) {
                     showWordSlot = false;
@@ -1433,7 +1439,7 @@ static int gameMain()
                 // and the auto-pause freezes a running game until the window
                 // is focused again (the same thing Alt-Tab does).
                 if (!rebindConsumed && key->code == sf::Keyboard::Key::F1) {
-                    openUrl("https://github.com/L-Malakar/Wordman/blob/main/HELP.md");
+                    openUrl(kHelpUrl);
                     audio.play(Sfx::Click);
                 }
                 // v0.1.6: Ctrl+1..4 selects the matching skin slot on the
