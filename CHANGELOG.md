@@ -149,10 +149,11 @@ other skin.
 - **The frightened ghosts wear the skin too.** A power pellet no longer
   always paints the ghosts the shipped blue: while a power-pellet phase
   runs, the scared body takes the equipped skin's own colour — Ms Pack's
-  **pink**, COOKIE-MAN's **cookie blue** (still blue, as ever) and
-  BAD-MAN's **bright white** — the pale glare that stands out on his red
+  **pink**, BAD-MAN's
+  **bright white** — the pale glare that stands out on his red
   maze; the classic skins keep
-  the arcade blue. The pale
+  the arcade blue, and COOKIE-MAN's scared look became the
+  **cookies** of the cookie bullet below instead of any colour. The pale
   eyes stay pale, and the end-of-phase **flash wears the ghosts' own
   colours now** instead of white: the scared body blinks between the
   skin's colour and the colour each ghost is known by (Blinky red, Pinky
@@ -178,9 +179,9 @@ other skin.
   cone test in `scripts/` walks both pages.
 - **The loading cutscene wears the enemy skin too.** The frightened
   Blinky of the second chase used to stay the shipped blue while the pac
-  beside it already wore the skin: it takes the skin's scared colour now
-  (the same `Skins::scaredColor` rebuild the in-game ghosts get — pink
-  for Ms Pack, cookie blue, bad-man white, the arcade blue for the
+  beside it already wore the skin: it takes the skin's scared look now
+  (the same rebuild the in-game ghosts get — pink for Ms Pack, the
+  **cookie** for COOKIE-MAN, bad-man white, the arcade blue for the
   classic skins). The cutscene's right-facing copy carries its kept base
   frames with the mirror (`GifAnimation::mirrorFrom`), so the rebuild
   reaches it too.
@@ -202,6 +203,23 @@ other skin.
   house ghosts are exempt (the tail cannot hurt them), and outside
   Pac-Snake the probe is always false, so Classic and Word Finding keep
   the exact arcade behaviour.
+- **COOKIE-MAN's power phase turns the chased ghosts into cookies.**
+  Under the COOKIE-MAN skin a power pellet no longer recolors the four
+  ghosts — it **replaces** them: the frightened bodies become plain
+  **chocolate-chip cookies** (the sticker art the skin teases), a golden
+  disc with a darker baked edge, a pale top-left highlight and five
+  hand-placed chips, drawn entirely in code like every other skin
+  decoration — no new assets (`GifAnimation::setCookieBody`). Every
+  other frame sits one pixel lower, a small bob that keeps the cookie
+  alive while it waddles down a corridor. The end-of-phase flash keeps
+  its job: each cookie blinks back into **the ghost's own colour**
+  (Blinky red, Pinky pink, Inky cyan, Clyde orange), so the warning
+  still previews exactly the body that is coming back. The look is
+  wired at every fresh run like the scared colour
+  (`Ghost::setCookieBody` -> `EnemyManager::setCookieBodies`; the
+  coloured-ghost look returns for any other skin), and the loading
+  cutscene's frightened Blinky wears the same cookie, so the chase
+  previews the run.
 
 ### Changed
 
