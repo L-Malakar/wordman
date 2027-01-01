@@ -8,7 +8,8 @@
 
 // The classic chase scene:
 //  1. Pac-Man runs from right to left with Blinky right behind him
-//  2. Pac-Man comes back from the left, grows, and chases a blue Blinky to the right
+//  2. Pac-Man comes back from the left, grows, and chases the frightened
+//     Blinky to the right - it wears the skin's scared colour
 class LoadingAnimation {
 public:
     LoadingAnimation() = default;
@@ -34,6 +35,7 @@ private:
                                                   // the skin in m_recolorFor
     Skins::Skin m_skin       = Skins::Skin::Classic;
     Skins::Skin m_recolorFor = Skins::Skin::None; // which skin the recolor was built for
+    Skins::Skin m_scaredFor  = Skins::Skin::None; // which skin the frightened Blinky was rebuilt for
 
     // LOADING text, bar and percentage
     sf::Font m_font;
