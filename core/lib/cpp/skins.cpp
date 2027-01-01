@@ -304,14 +304,14 @@ sf::Color tailColor(Skin s) {
 // The frightened ghost body wears the skin as well: a power pellet turns the
 // ghosts into the skin's own scared colour instead of the shipped blue -
 // Ms Pack's bright pink, Cookie-Man's cookie blue (still blue, as ever) and
-// BAD-MAN's bright black - the shadow silhouette his tease slot wore, back
-// as the colour of everything he frightens. The end-of-phase white flash
-// stays white for every skin.
+// BAD-MAN's bright white - the pale glare that stands out on his red maze.
+// The end-of-phase white flash stays white for every skin: on BAD-MAN the
+// body is already white, so the flash reads through the eyes, coral to red.
 sf::Color scaredColor(Skin s) {
     switch (s) {
     case Skin::MsPack:    return sf::Color(252, 116, 190);   // Ms Pack's bright pink
     case Skin::CookieMan: return kCookieBlue;                // the cookie blue
-    case Skin::BadMan:    return sf::Color(0, 0, 0);         // bad-man's bright black
+    case Skin::BadMan:    return sf::Color(255, 255, 255);   // bad-man's bright white
     default:              return sf::Color(33, 33, 255);     // the shipped scared blue
     }
 }
