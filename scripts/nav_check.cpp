@@ -169,9 +169,15 @@ int main() {
         {4, 112, 164, 152, 16}, {5, 112, 182, 152, 16}, {6, 112, 200, 152, 16},
         {7, 112, 218, 64, 14},
     };
-    const std::vector<Btn> about = {
-        {1, 112, 116, 116, 16}, {2, 112, 138, 116, 16}, {3, 112, 160, 116, 16},
-        {4, 112, 182, 116, 16}, {5, 112, 204, 116, 16}, {6, 112, 226, 116, 16},
+    const std::vector<Btn> about = {                // v0.1.6: HELP joined BACK on the
+                                                    // bottom line - six full-width
+                                                    // rows, then the half-width pair
+        {1, 112, 114, 116, 16}, {2, 112, 134, 116, 16}, {3, 112, 154, 116, 16},
+        {4, 112, 174, 116, 16}, {5, 112, 194, 116, 16}, {6, 112, 214, 116, 16},
+        {7, 82, 234, 56, 16}, {8, 142, 234, 56, 16},
+    };
+    const std::vector<Btn> info = {                 // v0.1.6: HELP (F1 icon) + BACK
+        {1, 82, 242, 56, 14}, {2, 142, 242, 56, 14},
     };
     std::vector<Btn> binds;                         // 10 binds + reset icons + 2 wide buttons
     for (int i = 0; i < 10; ++i)
@@ -192,6 +198,7 @@ int main() {
     CHECK(fullyReachable(unwarn, "UNINSTALL WARNING"), "UNINSTALL WARNING: arrows reach every button");
     CHECK(fullyReachable(settings, "SETTINGS"), "SETTINGS: arrows reach every button");
     CHECK(fullyReachable(about, "ABOUT"), "ABOUT: arrows reach every button");
+    CHECK(fullyReachable(info, "INFO"), "INFO: arrows reach every button");
     CHECK(fullyReachable(binds, "KEY BINDS"), "KEY BINDS: arrows reach every button (incl. RESET DEFAULTS)");
 
     // 2. directional sanity
@@ -217,6 +224,13 @@ int main() {
     CHECK(pickEntry(pause, 0, 1) == 1, "PAUSE: fresh Down enters on the sound row (topmost)");
     CHECK(pickNew(pause, 5, 0, 1) == 6, "PAUSE: Down from MENU lands on QUIT (the last row)");
     CHECK(pickNew(title, 1, 1, 0) == 2, "TITLE: Right goes to INFO");
+    CHECK(pickNew(info, 1, 1, 0) == 2, "INFO: Right goes from HELP to BACK");
+    CHECK(pickNew(info, 2, -1, 0) == 1, "INFO: Left goes from BACK to HELP");
+    CHECK(pickNew(about, 6, -1, 0) == 7, "ABOUT: Left from CHECK UPDATE lands on HELP");
+    CHECK(pickNew(about, 6, 1, 0) == 8, "ABOUT: Right from CHECK UPDATE lands on BACK");
+    CHECK(pickNew(about, 7, 0, -1) == 5, "ABOUT: Up from HELP lands on DEV PROFILE");
+    CHECK(pickNew(about, 8, 0, -1) == 5, "ABOUT: Up from BACK lands on DEV PROFILE");
+    CHECK(pickNew(about, 6, 0, 1) == -1, "ABOUT: Down from CHECK UPDATE stays (the pair lies outside the cone)");
 
     // 3. the diagnosis: the old alignment score really orphans RESET DEFAULTS
     {
