@@ -305,8 +305,9 @@ sf::Color tailColor(Skin s) {
 // ghosts into the skin's own scared colour instead of the shipped blue -
 // Ms Pack's bright pink, Cookie-Man's cookie blue (still blue, as ever) and
 // BAD-MAN's bright white - the pale glare that stands out on his red maze.
-// The end-of-phase white flash stays white for every skin: on BAD-MAN the
-// body is already white, so the flash reads through the eyes, coral to red.
+// The end-of-phase flash does not follow the skin: every ghost blinks back
+// to its own colour (Blinky red, Pinky pink, Inky cyan, Clyde orange), so
+// the warning previews exactly the body that is coming back.
 sf::Color scaredColor(Skin s) {
     switch (s) {
     case Skin::MsPack:    return sf::Color(252, 116, 190);   // Ms Pack's bright pink
