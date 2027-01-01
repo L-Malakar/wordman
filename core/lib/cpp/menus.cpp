@@ -163,7 +163,10 @@ void Menus::buildInfo(Panel& p) {
     p.addText("FAN-MADE PROJECT",             {112.f, 222.f}, kWhite, 6.f);
     p.addText("NOT AFFILIATED WITH BANDAI NAMCO", {112.f, 230.f}, kWhite, 6.f);
 
-    p.addButton(BtnBack, "BACK", {112.f, 242.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+    // v0.1.6: HELP joins BACK on the bottom line - the page the F1 key
+    // opens, now clickable from the page that documents the shortcut.
+    p.addButton(BtnHelp, "HELP", {82.f, 242.f}, {56.f, 14.f}, 8.f, Panel::Icon::F1);
+    p.addButton(BtnBack, "BACK", {142.f, 242.f}, {56.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildKeyBinds(Panel& p, const KeyBinds& binds, int rebindSlot, const std::string& note) {
@@ -462,7 +465,12 @@ void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st
     // it used to share with SOURCE ZIP stays on SOURCE ZIP alone, so the two
     // download-ish rows read differently at a glance.
     p.addButton(BtnCheckUpdate, "CHECK UPDATE",    {112.f, 214.f}, kBtn, 8.f, Panel::Icon::Refresh);
-    p.addButton(BtnAboutBack,   "BACK",              {112.f, 234.f}, kBtn, 8.f, Panel::Icon::Back);
+    // v0.1.6: HELP (the F1 page) joins BACK on the bottom line. It stays
+    // clickable even when the update check says this machine is offline -
+    // the F1 key opens the same page from anywhere, and the browser answers
+    // for itself when there is no internet.
+    p.addButton(BtnHelp,        "HELP",              {82.f, 234.f}, {56.f, 16.f}, 8.f, Panel::Icon::F1);
+    p.addButton(BtnAboutBack,   "BACK",              {142.f, 234.f}, {56.f, 16.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildScores(Panel& p, int classic, int word, int snake) {
