@@ -13,7 +13,7 @@ constexpr sf::Color kClassicScared(33, 33, 255);
 
 // The scared recolor, shared by load() and setScaredBody(): every visible
 // pixel becomes the scared body colour, the near-white eye pixels stay pale
-// (coral on the coloured body, red on the white flash variant).
+// (coral on the coloured body, red on the white variant).
 sf::Image scaredOf(const sf::Image& src, sf::Color body, bool toWhite) {
     sf::Image out = src;
     const sf::Vector2u size = src.getSize();
@@ -75,9 +75,10 @@ bool GifAnimation::load(const std::string& path) {
     for (int i = 0; i < count && ok; ++i) {
         sf::Image img(sf::Vector2u(static_cast<unsigned>(w), static_cast<unsigned>(h)),
                       data + i * frameSize);
-        // Scared look: body becomes the scared colour (blue by default, or
-        // white when flashing), pale eyes stay light. The base image is kept
-        // so setScaredBody can re-derive the frightened frames per skin.
+        // Scared look: the body takes the scared colour (the shipped blue
+        // until told otherwise), pale eyes stay light. The base image is
+        // kept so setScaredBody / setFlashBody can re-derive both copies
+        // (per skin, and per ghost's own colour for the flash).
         m_base.push_back(img);
 
         ok = addTexture(img, frames)
@@ -108,6 +109,25 @@ void GifAnimation::setScaredBody(sf::Color body) {
         built.push_back(std::move(t));
     }
     frightened = std::move(built);
+}
+
+// The end-of-phase flash wears the ghost's own colour: the frightened body
+// blinks between the skin's scared colour and the colour this ghost is known
+// by, so the warning previews exactly the body that is coming back. All or
+// nothing, like setScaredBody - a failed frame keeps the whole old set.
+void GifAnimation::setFlashBody(sf::Color body) {
+    if (m_base.empty()) return;                // nothing loaded yet
+    std::vector<sf::Texture> built;
+    built.reserve(m_base.size());
+    for (const sf::Image& img : m_base) {
+        sf::Texture t;
+        if (!t.loadFromImage(scaredOf(img, body, false))) {
+            std::cerr << "[Ghost] Flash rebuild failed - keeping the old set\n";
+            return;                            // all or nothing: never half-dressed
+        }
+        built.push_back(std::move(t));
+    }
+    flashing = std::move(built);
 }
 
 // The right-facing copy of a left-facing animation (the ghost body is
