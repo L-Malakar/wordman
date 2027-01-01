@@ -58,12 +58,18 @@ bool LoadingAnimation::load(const std::string& gameDir) {
 
 void LoadingAnimation::setSkin(Skins::Skin skin) {
     m_skin = skin;
-    // The frightened Blinky of the second chase wears the skin's scared
-    // colour too - the same rebuild the in-game ghosts get at every fresh
-    // run (the shipped blue for the classic skins). One rebuild per skin.
     if (m_scaredFor != skin && !m_blinkyLeft.frames.empty()) {
-        m_blinkyLeft.setScaredBody(Skins::scaredColor(skin));
-        m_blinkyRight.setScaredBody(Skins::scaredColor(skin));
+        // The frightened Blinky of the second chase wears the skin's scared
+        // look too - the same rebuild the in-game ghosts get at every fresh
+        // run. COOKIE-MAN's scared look is the cookies, not a colour: the
+        // chase previews exactly what the run's power phases will show.
+        if (skin == Skins::Skin::CookieMan) {
+            m_blinkyLeft.setCookieBody();
+            m_blinkyRight.setCookieBody();
+        } else {
+            m_blinkyLeft.setScaredBody(Skins::scaredColor(skin));
+            m_blinkyRight.setScaredBody(Skins::scaredColor(skin));
+        }
         m_scaredFor = skin;
     }
     // The recolored bodies (Cookie-Man's blue, BAD-MAN's silver): one recolor
