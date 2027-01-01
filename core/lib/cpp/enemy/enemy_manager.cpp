@@ -66,6 +66,15 @@ void EnemyManager::setScaredColor(sf::Color body) {
     for (Ghost* g : m_ghosts) g->setScaredBody(body);
 }
 
+// The COOKIE-MAN power look: all four ghosts rebuild their frightened
+// frames as plain chocolate-chip cookies (see Ghost::setCookieBody) - the
+// chased enemies turn into cookies, like the skin's tease art. Per fresh
+// run, like setScaredColor above; setScaredColor brings the coloured-ghost
+// look back for any other skin.
+void EnemyManager::setCookieBodies() {
+    for (Ghost* g : m_ghosts) g->setCookieBody();
+}
+
 EnemyResult EnemyManager::update(float dt, sf::Vector2f playerWindowPos, int playerDir, int dotsEaten) {
     EnemyResult result;
     sf::Vector2f playerMap = (playerWindowPos - m_origin) / m_scale;
