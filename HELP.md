@@ -89,6 +89,8 @@ the chased ghosts turn into **four chocolate-chip cookies** instead. When
 a phase is about to end, the ghosts flash **each ghost's own colour** —
 Blinky red, Pinky pink, Inky cyan, Clyde orange — instead of white, so
 the warning shows exactly the body (or the ghost) that is coming back.
+The scared eyes follow the body: coral on the darker colours, plain red
+on BAD-MAN's white, so his glare never loses its eyes.
 
 ## Settings
 
