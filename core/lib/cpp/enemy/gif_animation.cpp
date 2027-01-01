@@ -1,5 +1,7 @@
 #include "enemy/gif_animation.h"
 
+#include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -27,6 +29,54 @@ sf::Image scaredOf(const sf::Image& src, sf::Color body, bool toWhite) {
                                      : (toWhite ? sf::Color(255, 255, 255) : body));
         }
     return out;
+}
+
+// The COOKIE-MAN power look, drawn in code like the skin decorations (no new
+// image files): a golden disc with a darker baked edge, a pale highlight on
+// the upper-left rim and five hand-placed chocolate chips - the sticker art
+// the skin teases, one frame at a time. Every other frame sits one pixel
+// lower, a small bob that keeps the cookie alive while it waddles down a
+// corridor.
+constexpr sf::Color kCookieBase(243, 197, 95);    // the golden dough
+constexpr sf::Color kCookieRim(211, 156, 62);     // the darker baked edge
+constexpr sf::Color kCookieChip(66, 42, 26);      // the chocolate chips
+constexpr sf::Color kCookieHigh(252, 226, 150);   // pale arc, light from top-left
+
+sf::Image cookieFrame(sf::Vector2u size, bool bob) {
+    sf::Image img(size, sf::Color::Transparent);
+    const float w = static_cast<float>(size.x);
+    const float h = static_cast<float>(size.y);
+    const float cx = (w - 1.f) * 0.5f;
+    const float cy = (h - 1.f) * 0.5f + (bob ? 1.f : 0.f);
+    const float r  = std::min(w, h) * 0.5f - 1.f;   // a 12px disc in the 14px frame
+    for (unsigned y = 0; y < size.y; ++y)
+        for (unsigned x = 0; x < size.x; ++x) {
+            const float dx = static_cast<float>(x) - cx;
+            const float dy = static_cast<float>(y) - cy;
+            const float d = std::sqrt(dx * dx + dy * dy);
+            if (d > r) continue;
+            sf::Color c = kCookieBase;
+            if (d > r - 1.35f) c = kCookieRim;      // the baked edge all around
+            const float hx = dx + 1.2f, hy = dy + 1.2f;
+            const float hd = std::sqrt(hx * hx + hy * hy);
+            if (hd > r - 2.1f && hd <= r - 0.9f) c = kCookieHigh;   // pale top-left arc
+            img.setPixel({x, y}, c);
+        }
+    // The chips: fixed spots on the shipped 14x14 grid, scaled to any frame
+    // size (every sprite set ships in one size, but the drawing does not
+    // care) - and never floating off the dough.
+    constexpr float kChips[5][2] = {
+        { 4.f / 14.f,  4.f / 14.f}, { 9.f / 14.f, 5.f / 14.f}, { 6.f / 14.f, 8.f / 14.f},
+        {10.f / 14.f,  9.f / 14.f}, { 3.f / 14.f, 8.f / 14.f}};
+    for (const auto& chip : kChips) {
+        const int px = static_cast<int>(chip[0] * w + 0.5f);
+        const int py = static_cast<int>(chip[1] * h + 0.5f) + (bob ? 1 : 0);
+        if (px < 0 || py < 0 ||
+            px >= static_cast<int>(size.x) || py >= static_cast<int>(size.y)) continue;
+        const sf::Vector2u spot{static_cast<unsigned>(px), static_cast<unsigned>(py)};
+        if (img.getPixel(spot).a != 0) img.setPixel(spot, kCookieChip);
+    }
+    return img;
 }
 }
 
@@ -111,9 +161,31 @@ void GifAnimation::setScaredBody(sf::Color body) {
     frightened = std::move(built);
 }
 
-// The end-of-phase flash wears the ghost's own colour: the frightened body
-// blinks between the skin's scared colour and the colour this ghost is known
-// by, so the warning previews exactly the body that is coming back. All or
+// The COOKIE-MAN power look: the frightened frames stop being ghosts and
+// become plain chocolate-chip cookies, one per frame (every other frame one
+// pixel lower). All or nothing, like setScaredBody - and setScaredBody is
+// also what brings the coloured-ghost look back for any other skin, so the
+// two can switch freely inside one session. The kept base frames are never
+// touched here.
+void GifAnimation::setCookieBody() {
+    if (m_base.empty()) return;                // nothing loaded yet
+    std::vector<sf::Texture> built;
+    built.reserve(m_base.size());
+    for (std::size_t i = 0; i < m_base.size(); ++i) {
+        sf::Texture t;
+        if (!t.loadFromImage(cookieFrame(m_base[i].getSize(), (i % 2) == 1))) {
+            std::cerr << "[Ghost] Cookie rebuild failed - keeping the old set\n";
+            return;                            // all or nothing: never half-dressed
+        }
+        built.push_back(std::move(t));
+    }
+    frightened = std::move(built);
+}
+
+// The end-of-phase flash wears the ghost's own colour: the frightened look
+// blinks between the skin's scared body (the cookies under COOKIE-MAN) and
+// the colour this ghost is known by, so the warning previews exactly the
+// body that is coming back. All or
 // nothing, like setScaredBody - a failed frame keeps the whole old set.
 void GifAnimation::setFlashBody(sf::Color body) {
     if (m_base.empty()) return;                // nothing loaded yet
@@ -131,7 +203,9 @@ void GifAnimation::setFlashBody(sf::Color body) {
 }
 
 // The right-facing copy of a left-facing animation (the ghost body is
-// symmetric and the eyes mirror correctly). Every texture set flips - and
+// symmetric and the eyes mirror correctly; the cookie frames are symmetric
+// too, so a mirrored frightened cookie is the same cookie). Every texture
+// set flips - and
 // the kept base frames flip along with them, so setScaredBody finds base
 // images here too. Without them the copy skipped every scared rebuild and
 // its frightened frames kept the shipped blue: a frightened ghost walking
