@@ -260,6 +260,16 @@ other skin.
   slot machine, same scoring, plus the old escape hatch. The
   `EatSystem::setPowerPellets` switch is gone entirely instead of being
   wired off: one less special case.
+- **One chooser dresses the enemies now — and the skin box dresses them
+  the moment a skin is worn.** The frightened look was picked by the same
+  if-cookies-else-colour branch copied at three fresh-run sites; a new
+  `EnemyManager::applySkin(Skin)` makes the pick in exactly one place
+  (cookies under COOKIE-MAN, `Skins::scaredColor` for everyone else) and
+  all three sites call it. Equipping a skin on the home menu passes
+  through the same chooser now — the frightened ghosts and the snake tail
+  take the new skin the moment it is worn, not only from the next run on
+  (every fresh run keeps re-dressing them, so the runs stay correct even
+  when the equip happened elsewhere).
 
 ### Fixed
 
@@ -281,6 +291,24 @@ other skin.
   HUD life icons, menu preview, loading cutscene, maze walls, eye
   overlays) found them all already skin-aware — the death picker was the
   one gap.
+- **BAD-MAN's frightened eyes washed out on his white body.** The scared
+  recolor paints the near-white eye pixels coral (255,184,174) — pale eyes
+  on a pale ghost — but BAD-MAN's frightened body is the bright white
+  glare, and coral on white is nearly invisible: his scared ghosts became
+  a featureless blob. The recolor picks the eye colour by the body now:
+  coral on every darker body (the arcade blue, Ms Pack's pink, cookie
+  blue, and each ghost's own colour for the flash), **plain red** on a
+  light one — the contrast the white body needs. The white blink copy
+  ships the same way (the shipped end-of-phase flash is the classic white
+  with red eyes again, before each ghost dresses it in its own colour),
+  and the unused white-variant branch of the recolor is gone with it
+  (`GifAnimation::setScaredBody` / `setFlashBody` share one rule now).
+- **Ms Pack's bow vanished in the loading cutscene's second chase.** The
+  big Pac-Man of the second scene kept his decorations only when his body
+  was recolored (cookie blue, bad-man silver) — MS. PACK came back for the
+  big chase without her bow, while the first chase dressed her fine. Both
+  chases dress every non-classic skin now, so the bow travels with her
+  (`LoadingAnimation::draw`).
 
 - **The README's LICENSE badge was a dead end.** The little MIT badge at
   the top of the README page had no link behind it — it opens the repo's
