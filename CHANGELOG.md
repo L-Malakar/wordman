@@ -15,8 +15,8 @@ with a crossed-speaker mute state, and Pac-Snake teaches its ghosts to
 **dodge the tail** — a dodge that **switches off while a power phase runs**
 — while the tail itself **blinks before it turns solid again** and **wears
 the player's skin** (yellow, cookie blue or bad-man silver), and the
-**frightened ghosts wear the skin too** — pink, cookie blue or red during
-a power phase instead of the shipped blue.
+**frightened ghosts wear the skin too** — pink, cookie blue or bad-man
+black during a power phase instead of the shipped blue.
 FULLSCREEN wears **a different icon for ON and OFF**, the ABOUT page's
 CHECK UPDATE button gets **its own magnifier** instead of sharing SOURCE
 ZIP's tray arrow, and the fourth skin slot stops teasing: **BAD-MAN** — a
@@ -147,7 +147,9 @@ other skin.
   always paints the ghosts the shipped blue: while a power-pellet phase
   runs, the scared body takes the equipped skin's own colour — Ms Pack's
   **pink**, COOKIE-MAN's **cookie blue** (still blue, as ever) and
-  BAD-MAN's **red**; the classic skins keep the arcade blue. The pale
+  BAD-MAN's **bright black** — the shadow silhouette his tease slot wore,
+  back as the colour of everything he frightens; the classic skins keep
+  the arcade blue. The pale
   eyes stay pale and the end-of-phase **white flash stays white for every
   skin**, so the "about to end" warning reads the same everywhere. The
   frightened frames are rebuilt from the kept base frames at every fresh
