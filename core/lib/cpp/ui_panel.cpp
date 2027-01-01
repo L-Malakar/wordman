@@ -711,6 +711,17 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         ".X.....X.",
         "........."
     };
+    static const char* kF1[9] = {                    // the F1 key = HELP
+        ".........",
+        "XXXX...X.",
+        "X....XX..",
+        "XXX...X..",
+        "X.....X..",
+        "X.....X..",
+        "X....XXX.",
+        ".........",
+        "........."
+    };
     switch (icon) {
         case Panel::Icon::Gear:     return kGear;
         case Panel::Icon::Info:     return kInfo;
@@ -735,6 +746,7 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         case Panel::Icon::Check:    return kCheck;
         case Panel::Icon::Cross:    return kCross;
         case Panel::Icon::Letter:   return kLetter;
+        case Panel::Icon::F1:       return kF1;
         default: return nullptr;
     }
 }
