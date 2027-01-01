@@ -23,21 +23,6 @@ const sf::Texture* frameAt(const std::vector<sf::Texture>& frames,
     return &frames.back();
 }
 
-// Flips every frame of the animation horizontally (makes the right-facing copy)
-void mirrorInPlace(GifAnimation& a) {
-    auto flip = [](std::vector<sf::Texture>& v) {
-        for (sf::Texture& t : v) {
-            sf::Image img = t.copyToImage();
-            img.flipHorizontally();
-            // same-size in-memory reload; on failure the frame keeps its
-            // pre-flip content
-            if (!t.loadFromImage(img)) std::cerr << "[Gfx] frame reload failed\n";
-        }
-    };
-    flip(a.frames);
-    flip(a.frightened);
-    flip(a.flashing);
-}
 }
 
 bool LoadingAnimation::load(const std::string& gameDir) {
@@ -63,12 +48,24 @@ bool LoadingAnimation::load(const std::string& gameDir) {
     if (!m_pacRight.load(base + "/Pac-man/Pac-Man (Intermission #1).gif")) return false;
     if (!m_blinkyLeft.load(base + "/enemy/enemy_side.gif")) return false;
     if (!m_blinkyRight.load(base + "/enemy/enemy_side.gif")) return false;
-    mirrorInPlace(m_blinkyRight);          // the second chase runs to the right
+    // The second chase runs to the right. mirrorFrom (not a bare texture
+    // flip) so the kept base frames travel with the copy and the scared
+    // rebuild below reaches it too - a flip that skipped the base left the
+    // frightened frames in the shipped blue.
+    m_blinkyRight.mirrorFrom(m_blinkyLeft);
     return true;
 }
 
 void LoadingAnimation::setSkin(Skins::Skin skin) {
     m_skin = skin;
+    // The frightened Blinky of the second chase wears the skin's scared
+    // colour too - the same rebuild the in-game ghosts get at every fresh
+    // run (the shipped blue for the classic skins). One rebuild per skin.
+    if (m_scaredFor != skin && !m_blinkyLeft.frames.empty()) {
+        m_blinkyLeft.setScaredBody(Skins::scaredColor(skin));
+        m_blinkyRight.setScaredBody(Skins::scaredColor(skin));
+        m_scaredFor = skin;
+    }
     // The recolored bodies (Cookie-Man's blue, BAD-MAN's silver): one recolor
     // of both pac GIFs per skin, rebuilt when the worn recolor skin changes
     // (the cache holds one body). The bow and the eyes of the other skins are
