@@ -123,9 +123,9 @@ void load() {
         const auto eq = line.find('=');
         if (eq == std::string::npos) continue;
         const std::string key = line.substr(0, eq);
-        // The equipped skin is a full index (0..2), not a 0/1 flag: parse the
-        // whole number. Reading only the first digit made every "selected=2"
-        // (Cookie-Man) load as Classic again after a restart.
+        // The equipped skin is a full index (0..COUNT-1), not a 0/1 flag:
+        // parse the whole number. Reading only the first digit made every
+        // "selected=2" (Cookie-Man) load as Classic again after a restart.
         int value = 0;
         try {
             value = std::stoi(line.substr(eq + 1));
@@ -308,8 +308,8 @@ sf::Color tailColor(Skin s) {
 // skin: every ghost blinks back to its own colour (Blinky red, Pinky pink,
 // Inky cyan, Clyde orange), so the warning previews exactly the body that
 // is coming back. COOKIE-MAN is the exception that is not a colour: his
-// frightened ghosts become plain cookies (EnemyManager::setCookieBodies),
-// so his entry here is the fallback that the call sites no longer pick.
+// frightened ghosts become plain cookies (EnemyManager::applySkin picks the
+// cookie look), so his entry here is the fallback no caller picks.
 sf::Color scaredColor(Skin s) {
     switch (s) {
     case Skin::MsPack:    return sf::Color(252, 116, 190);   // Ms Pack's bright pink
