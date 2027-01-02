@@ -184,4 +184,31 @@ std::string timePlayed() {
     if (h > 0) return std::to_string(h) + "H " + (m < 10 ? "0" : "") + std::to_string(m) + "M";
     return std::to_string(m) + "M";
 }
+
+std::string shareText() {
+    // The SHARE button's payload (v0.1.7): the whole career as one
+    // paste-ready block for anywhere a friend might read it, closing with
+    // the repo link so they can download and play too. Same numbers and
+    // wording the PROFILE page shows, summed across the modes like the
+    // headline of a score sheet.
+    const auto sum = [](const std::array<int, MODE_COUNT>& a) {
+        return a[idx(Mode::Classic)] + a[idx(Mode::Word)] + a[idx(Mode::Snake)];
+    };
+    return "MY WORD-MAN PROFILE\n"
+           "RUNS "    + std::to_string(sum(s_runs)) +
+           " - DEATHS " + std::to_string(sum(s_deaths)) +
+           " - KILLS "  + std::to_string(sum(s_kills)) + "\n"
+           "BEST LEVEL: CLASSIC " + std::to_string(s_best[idx(Mode::Classic)])
+         + " - WORD "  + std::to_string(s_best[idx(Mode::Word)])
+         + " - SNAKE " + std::to_string(s_best[idx(Mode::Snake)]) + "\n"
+           "DOTS "    + std::to_string(s_dots)
+         + " - PELLETS " + std::to_string(s_pellets)
+         + " - FRUIT "   + std::to_string(s_fruit) + "\n"
+           "LEVELS CLEARED " + std::to_string(s_levels)
+         + " - WORDS WON " + std::to_string(s_words) + "\n"
+           "TAIL KILLS " + std::to_string(s_tail)
+         + " - EXTRA LIVES " + std::to_string(s_extras) + "\n"
+           "TIME PLAYED " + timePlayed() + "\n"
+           "PLAY FREE: https://github.com/L-Malakar/Wordman";
+}
 }
