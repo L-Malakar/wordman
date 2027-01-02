@@ -1,6 +1,8 @@
 # Word-Man
 
 <div align="center">
+  <img src=".github/background.jpg" alt="Word-Man background art" width="100%">
+  <br>
   <img src=".github/name.png" alt="WORD-MAN" width="420">
   <br>
   <a href="https://github.com/L-Malakar/Wordman/releases/tag/0.1.7">
@@ -53,25 +55,19 @@ gate — the missions, the maze colours each skin paints and the
 Ctrl + 1…4 quick-wear live in [Skins, keys and settings](#skins-keys-and-settings).
 The five gray slots keep their place until the next skins land.
 
-<div align="center">
 <table>
   <tr>
-    <td align="center"><img src="main/assets/graphic/game/Pac-man/Pac%20Man.png" alt="PAC-MAN" width="150"><br><sub><b>PAC-MAN</b></sub></td>
-    <td align="center"><img src=".github/skins/mspack.png" alt="MS. PACK" width="150"><br><sub><b>MS. PACK</b></sub></td>
-    <td align="center"><img src=".github/skins/cookieman.png" alt="COOKIE-MAN" width="150"><br><sub><b>COOKIE-MAN</b></sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src=".github/skins/badman.png" alt="BAD-MAN" width="150"><br><sub><b>BAD-MAN</b></sub></td>
-    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="150"><br><sub><b>COMING SOON</b></sub></td>
-    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="150"><br><sub><b>COMING SOON</b></sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="150"><br><sub><b>COMING SOON</b></sub></td>
-    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="150"><br><sub><b>COMING SOON</b></sub></td>
-    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="150"><br><sub><b>COMING SOON</b></sub></td>
+    <td align="center"><img src="main/assets/graphic/game/Pac-man/Pac%20Man.png" alt="PAC-MAN" width="100%"><br><sub><b>PAC-MAN</b></sub></td>
+    <td align="center"><img src=".github/skins/mspack.png" alt="MS. PACK" width="100%"><br><sub><b>MS. PACK</b></sub></td>
+    <td align="center"><img src=".github/skins/cookieman.png" alt="COOKIE-MAN" width="100%"><br><sub><b>COOKIE-MAN</b></sub></td>
+    <td align="center"><img src=".github/skins/badman.png" alt="BAD-MAN" width="100%"><br><sub><b>BAD-MAN</b></sub></td>
+    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="100%"><br><sub><b>COMING SOON</b></sub></td>
+    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="100%"><br><sub><b>COMING SOON</b></sub></td>
+    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="100%"><br><sub><b>COMING SOON</b></sub></td>
+    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="100%"><br><sub><b>COMING SOON</b></sub></td>
+    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="100%"><br><sub><b>COMING SOON</b></sub></td>
   </tr>
 </table>
-</div>
 
 # Download (`Windows`)
 
