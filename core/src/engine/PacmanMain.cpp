@@ -84,6 +84,32 @@ static void openUrl(const std::string& url)
 #endif
 }
 
+// The repo link the share sheet hands to the apps (the same address the
+// ABOUT page opens and the career card closes with).
+static const char* const kRepoUrl = "https://github.com/L-Malakar/Wordman";
+
+// v0.1.7: percent-encoding for the share sheet's links - the career card's
+// spaces, newlines and '&' must survive inside a URL. The RFC 3986
+// unreserved characters pass through, everything else goes out as %XX (the
+// card is plain ASCII: letters, digits and punctuation only).
+static std::string urlEncode(const std::string& text)
+{
+    static const char* const hex = "0123456789ABCDEF";
+    std::string out;
+    out.reserve(text.size() * 3);
+    for (const unsigned char c : text) {
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+            c == '-' || c == '_' || c == '.' || c == '~') {
+            out += static_cast<char>(c);
+        } else {
+            out += '%';
+            out += hex[c >> 4];
+            out += hex[c & 0xF];
+        }
+    }
+    return out;
+}
+
 // The HELP page: the F1 key opens it from anywhere, and the HELP buttons on
 // the INFO and ABOUT pages open the very same address.
 static const char* const kHelpUrl = "https://github.com/L-Malakar/Wordman/blob/main/HELP.md";
@@ -487,10 +513,12 @@ static int gameMain()
     bool  showInfo = false;           // the INFO screen is showing
     bool  showAbout = false;          // the ABOUT screen (links) is showing
     bool  showScores = false;         // the HIGH SCORES page (opened from the top bar)
-    bool  showProfile = false;        // v0.1.7: the PROFILE page (opened from HIGH SCORES,
-                                      // or from the person icon in any page's top-left corner)
+    bool  showProfile = false;        // v0.1.7: the PROFILE page (opened from HIGH SCORES' PROFILE
+                                      // button, or from the home menu's person icon)
     bool  profileShared = false;      // v0.1.7: the SHARE click answered - the page says COPIED TO
                                       // CLIPBOARD! until it is opened fresh again
+    bool  showShare = false;          // v0.1.7: the share sheet (opened by the PROFILE page's SHARE
+                                      // button; COPY TEXT and the app rows live there)
     bool  showSkinInfo = false;       // a locked skin's mission page (the (i) in the skin box)
     float skinInfoFade = 0.f;         // its Minecraft-style text box fades in and out smoothly
     bool  showModeSelect = false;     // the SELECT MODE screen is showing
@@ -503,8 +531,8 @@ static int gameMain()
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
         return 1;
-    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, resolutionPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel, profilePanel, skinInfoPanel, modeInfoPanel;
-    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &resolutionPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel, &profilePanel, &skinInfoPanel, &modeInfoPanel})
+    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, resolutionPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel, profilePanel, sharePanel, skinInfoPanel, modeInfoPanel;
+    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &resolutionPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel, &profilePanel, &sharePanel, &skinInfoPanel, &modeInfoPanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
     int  skinPreview = Skins::index(Skins::selected());   // what the home zone shows right now
     float  previewClock = 0.f;            // the zone's GIF clock (it keeps chomping)
@@ -1098,12 +1126,43 @@ static int gameMain()
                 Menus::buildProfile(profilePanel);
                 showProfile = true;
                 break;
-            case Menus::BtnProfileShare:           // v0.1.7: the career card - repo link included, so a
-                                                   // friend can download and play too - onto the clipboard
+            case Menus::BtnProfileShare:           // v0.1.7: the share sheet - the clipboard route
+                                                   // and the app rows live there now
+                Menus::buildShare(sharePanel);
+                showShare = true;
+                break;
+            case Menus::BtnShareCopy:              // the offline route: the whole career card onto
+                                                   // the clipboard, then back to the answering page
                 sf::Clipboard::setString(Profile::shareText());
+                showShare = false;
                 profileShared = true;
                 Menus::buildProfile(profilePanel, true);
                 break;
+            case Menus::BtnShareWhatsapp:          // the card into a chat: wa.me opens WhatsApp
+                                                   // with the text pre-filled
+                openUrl("https://wa.me/?text=" + urlEncode(Profile::shareText()));
+                break;
+            case Menus::BtnShareTelegram:          // the card and the repo link into a Telegram chat
+                openUrl("https://t.me/share/url?url=" + urlEncode(kRepoUrl) +
+                        "&text=" + urlEncode(Profile::shareText()));
+                break;
+            case Menus::BtnShareTwitter:           // the short line as a post (the whole card is
+                                                   // beyond a tweet; the summary keeps the
+                                                   // headline, the best levels and the link)
+                openUrl("https://twitter.com/intent/tweet?text=" + urlEncode(Profile::shareSummary()));
+                break;
+            case Menus::BtnShareFacebook:          // the repo link itself (the sharer takes a URL)
+                openUrl("https://www.facebook.com/sharer/sharer.php?u=" + urlEncode(kRepoUrl));
+                break;
+            case Menus::BtnShareReddit:            // the repo link with the short line as the title
+                openUrl("https://www.reddit.com/submit?url=" + urlEncode(kRepoUrl) +
+                        "&title=" + urlEncode(Profile::shareSummary()));
+                break;
+            case Menus::BtnShareEmail:             // the card as the message body
+                openUrl("mailto:?subject=" + urlEncode("MY WORD-MAN PROFILE") +
+                        "&body=" + urlEncode(Profile::shareText()));
+                break;
+            case Menus::BtnShareBack: uiSfx = Sfx::Back; showShare = false; break;
             case Menus::BtnProfileBack: uiSfx = Sfx::Back; showProfile = false; profileShared = false; break;
             case Menus::BtnResetClassic:           // one map's best: ask first, scores never come back
                 showQuitConfirm = true;
@@ -1221,6 +1280,7 @@ static int gameMain()
         if (showResolution) return &resolutionPanel;   // the RESOLUTION page is the click target while it is up
         if (showSettings) return &settingsPanel;
         if (showAbout) return &aboutPanel;
+        if (showShare) return &sharePanel;         // v0.1.7: the share sheet sits over the PROFILE page
         if (showProfile) return &profilePanel;     // v0.1.7: the PROFILE page sits over HIGH SCORES
         if (showScores) return &scoresPanel;       // the HIGH SCORES page (title only)
         if (showSkinInfo) return &skinInfoPanel;   // a locked skin's mission page (title only)
@@ -1256,8 +1316,8 @@ static int gameMain()
         if (showQuitConfirm) return;
         if (showKeyBinds) return;              // the binds screen: A only works its own buttons,
                                                // never "next level" behind it
-        if (showProfile) return;               // v0.1.7: the career page over pause/death/pass - A only
-                                               // works its own buttons, never RESUME/RETRY behind it
+        if (showShare || showProfile) return;  // v0.1.7: the career page and its share sheet - A only
+                                               // works their own buttons, never RESUME/RETRY behind them
         if (gameState == GameState::Loading || gameState == GameState::Cutscene) skipLoading = true;
         else if (gameState == GameState::WordSpin) skipSpin = true;
         else if (paused) setPausedState(false);
@@ -1274,7 +1334,7 @@ static int gameMain()
 
     auto menuBack = [&]() {                  // B: one step back
         const bool menuScreen = showQuitConfirm || showKeyBinds || showSettings || showResolution ||
-                                showModeSelect || showInfo || showAbout || showScores || showProfile;
+                                showModeSelect || showInfo || showAbout || showScores || showProfile || showShare;
         if (menuScreen) audio.play(Sfx::Back);   // a screen closes: falling tone
         if (showQuitConfirm)      { showQuitConfirm = false; resumeBehindConfirm(); }
         else if (showKeyBinds)    { const bool backToPass = bindsFromPass;
@@ -1289,6 +1349,7 @@ static int gameMain()
         else if (showModeSelect)  { showModeSelect = false; modeComingSoon = false; }
         else if (showInfo)        showInfo = false;
         else if (showAbout)       showAbout = false;
+        else if (showShare)       showShare = false;    // v0.1.7: the sheet closes back into the PROFILE page
         else if (showProfile)     { showProfile = false; profileShared = false; }   // v0.1.7: back into HIGH SCORES (or wherever the corner opened it)
         else if (showScores)      showScores = false;
         else if (showModeInfo)    showModeInfo = false;
@@ -1499,7 +1560,7 @@ static int gameMain()
                 // never while a rebind waits for its key.
                 if (!rebindConsumed && key->control && gameState == GameState::Title &&
                     !showWordSlot && !showModeSelect && !showInfo && !showAbout &&
-                    !showScores && !showProfile && !showSkinInfo && !showModeInfo && !showQuitConfirm &&
+                    !showScores && !showProfile && !showShare && !showSkinInfo && !showModeInfo && !showQuitConfirm &&
                     !showSettings && !showResolution && !showKeyBinds && !updateVisible) {
                     int slot = 0;
                     using K = sf::Keyboard::Key;
@@ -1516,7 +1577,8 @@ static int gameMain()
                 if (!rebindConsumed &&
                     binds.is(KeyBinds::Action::Pause, key->code) &&
                     gameState == GameState::Playing && !showQuitConfirm &&
-                    !showProfile) {                          // v0.1.7: P never unpauses under the career page
+                    !showProfile && !showShare) {             // v0.1.7: P never unpauses under the career
+                                                              // page or its share sheet
                     paused = !paused;
                     audio.setPaused(paused);
                     if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
@@ -1596,6 +1658,13 @@ static int gameMain()
                         showScores = false;            // Esc leaves the scores page too
                         audio.play(Sfx::Back);
                     }
+                    // v0.1.7: Esc leaves the share sheet first - one Esc, one
+                    // layer, back into the PROFILE page the sheet came from.
+                    if (key->code == sf::Keyboard::Key::Escape && showShare && !escConsumed) {
+                        showShare = false;
+                        escConsumed = true;
+                        audio.play(Sfx::Back);
+                    }
                     // v0.1.7: Esc leaves the PROFILE page - wherever the corner
                     // opened it from (pause included: one Esc, one layer, and the
                     // frozen game stays frozen underneath).
@@ -1611,8 +1680,8 @@ static int gameMain()
                     }
                 }
                 if (key->code == sf::Keyboard::Key::Enter && !key->alt && !enterConsumed &&
-                    !showQuitConfirm && !showKeyBinds && !showProfile) {   // Enter = the main button (never behind
-                                                                           // the binds screen or the career page)
+                    !showQuitConfirm && !showKeyBinds && !showShare && !showProfile) {   // Enter = the main button (never behind
+                                                                                         // the binds screen, the career page or its sheet)
                     if (paused) setPausedState(false);
                     else if (gameState == GameState::DeathScreen) {   // ENTER / gamepad A retry: roll the word slot too
                         wantSpin = wordModeActive; wordRoundNeeded = true; startNewGame();
@@ -1624,7 +1693,7 @@ static int gameMain()
             if (const auto* jb = event->getIf<sf::Event::JoystickButtonPressed>()) {
                 if (jb->button == 0)      menuConfirm();                          // A
                 else if (jb->button == 1) menuBack();                             // B
-                else if (jb->button == 7 && !showQuitConfirm && !showProfile) {   // Start: pause / resume
+                else if (jb->button == 7 && !showQuitConfirm && !showProfile && !showShare) {   // Start: pause / resume
                     if (paused) setPausedState(false);
                     else if (gameState == GameState::Playing) setPausedState(true);
                 }
@@ -2115,7 +2184,7 @@ static int gameMain()
                     Menus::buildWordSlot(slotPanel, true, static_cast<int>(slot.word().size()));
                 }
             }
-            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showScores && !showProfile && !showWordSlot && !showQuitConfirm && !showSettings && !showResolution && !showKeyBinds && !updateVisible &&
+            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showScores && !showProfile && !showShare && !showWordSlot && !showQuitConfirm && !showSettings && !showResolution && !showKeyBinds && !updateVisible &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LAlt) &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RAlt)) {
                 showModeSelect = true;                         // choose a mode first
@@ -2173,7 +2242,10 @@ static int gameMain()
                 else if (showKeyBinds) keyBindsPanel.draw(window);
                 else if (showInfo) infoPanel.draw(window);
                 else if (showAbout) aboutPanel.draw(window);
-                else if (showProfile) profilePanel.draw(window);   // v0.1.7: over HIGH SCORES
+                else if (showProfile) {            // v0.1.7: over HIGH SCORES - the share sheet
+                    if (showShare) sharePanel.draw(window);   // sits over the career page
+                    else profilePanel.draw(window);
+                }
                 else if (showScores) scoresPanel.draw(window);
                 else if (showSkinInfo || skinInfoFade > 0.01f) skinInfoPanel.draw(window, skinInfoFade);
                 else          { drawSkinZoneBack(window); titlePanel.draw(window); drawSkinZonePreview(window); }
@@ -2210,10 +2282,13 @@ static int gameMain()
         else if (gameState == GameState::DeathScreen)              deathPanel.draw(window);
         else if (gameState == GameState::LevelClear && passVisible) passPanel.draw(window);
         if (showKeyBinds) keyBindsPanel.draw(window);          // opened from the pass menu, over the level screen
-        // v0.1.7: the PROFILE page opened by a corner person icon sits over the
-        // frozen game the same way the binds screen does (the title state draws
-        // it in its own chain above - this line is the pause/death/pass copy).
-        if (showProfile && gameState != GameState::Title) profilePanel.draw(window);
+        // v0.1.7: the PROFILE page over the frozen game (the title state draws
+        // it in its own chain above - this line is the pause/death/pass copy),
+        // and the share sheet over the career page.
+        if (showProfile && gameState != GameState::Title) {
+            if (showShare) sharePanel.draw(window);
+            else           profilePanel.draw(window);
+        }
         if (showQuitConfirm) quitPanel.draw(window);
         if (updateVisible) updatePanel.draw(window);           // the update dialog sits on top of everything
         if (wordModeActive) wordMode.drawWordBar(window);
