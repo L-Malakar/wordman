@@ -46,6 +46,10 @@ int  tailKills();                          // PAC-SNAKE: ghosts the solid tail a
 int  extraLives();
 std::string timePlayed();                  // "3H 24M" / "42M" / "0M"
 std::string shareText();                   // the whole career as a paste-ready block,
-                                           // repo link included - the SHARE button's
-                                           // clipboard payload (v0.1.7)
+                                           // repo link included - the share sheet's
+                                           // COPY TEXT payload (v0.1.7)
+std::string shareSummary();                // the same career as one URL-safe line -
+                                           // headline, best levels, the clock and the
+                                           // repo link - for the app rows that take a
+                                           // short text (the X post, the Reddit title)
 }
