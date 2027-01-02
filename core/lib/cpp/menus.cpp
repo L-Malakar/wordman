@@ -32,20 +32,16 @@ std::string progressLine(Skins::Skin s) {
            std::to_string(Skins::MS_CLEAN_TARGET) + ")";
 }
 
-// v0.1.7: the PROFILE corner - a person icon in the top-left of every page
-// that can carry one (mirroring the gear's top-right), so the career page is
-// one click from wherever the menus go. The HUD's 1UP/score strip owns the
-// rows above the maze (y -24..-8), so the corner sits just below it and
-// never crosses the score digits; the modal dialogs, the slot screens and
-// the Minecraft-box pages (skin/mode info) stay without it.
-void addProfileCorner(Panel& p) {
-    p.addIconButton(Menus::BtnProfileCorner, Panel::Icon::Person, {12.f, 8.f}, {24.f, 14.f});
-}
 }
 
 void Menus::buildTitle(Panel& p, Skins::Skin skin) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the career page, one click from the home menu
+    // v0.1.7: the PROFILE corner - the person icon in the top-left, level
+    // with the gear and the (i) icons on the right: the same -16 row, the
+    // same 24x12 button (the icon sits at x 0..24 because the HUD's blinking
+    // 1UP owns x 24..48 of that row). One click opens the career page
+    // straight from the home menu; the other pages stay without it.
+    p.addIconButton(BtnProfileCorner, Panel::Icon::Person, {12.f, -16.f}, {24.f, 12.f});
     p.addButton(BtnPlay,  "PLAY",  {28.f, 256.f},  {52.f, 14.f}, 8.f, Panel::Icon::Play);
     p.addButton(BtnInfo,  "INFO",  {112.f, 256.f}, {52.f, 14.f}, 8.f, Panel::Icon::Info);
     p.addButton(BtnQuit,  "QUIT",  {196.f, 256.f}, {52.f, 14.f}, 8.f, Panel::Icon::Power);
@@ -94,7 +90,6 @@ void Menus::buildHudButtons(Panel& p) {
 
 void Menus::buildPause(Panel& p, float volume01, bool muted) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the career page over the frozen maze too
     p.setDim(190);
     p.addText("PAUSED", {112.f, 56.f}, kYellow, 16.f);
     p.addText("VOLUME", {112.f, 84.f}, kCyan);
@@ -123,7 +118,6 @@ void Menus::buildPause(Panel& p, float volume01, bool muted) {
 
 void Menus::buildDeath(Panel& p, int score, int highScore, int level) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: even the game-over screen reaches the career page
     p.setDim(215);
     p.addText("GAME OVER", {112.f, 56.f}, kRed, 16.f);
     if (score > 0 && score >= highScore)
@@ -140,7 +134,6 @@ void Menus::buildDeath(Panel& p, int score, int highScore, int level) {
 
 void Menus::buildPass(Panel& p, int level, int score) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the career page from the level-clear screen too
     p.setDim(215);
     p.addText("LEVEL CLEAR!", {112.f, 60.f}, kYellow, 16.f);
     p.addText("LEVEL " + std::to_string(level), {112.f, 92.f}, kOrange);
@@ -153,7 +146,6 @@ void Menus::buildPass(Panel& p, int level, int score) {
 
 void Menus::buildInfo(Panel& p) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the corner joins every page that can carry it
     p.setDim(235);
     p.addText("HOW TO PLAY",                  {112.f, 18.f},  kYellow);
 
@@ -188,7 +180,6 @@ void Menus::buildInfo(Panel& p) {
 
 void Menus::buildKeyBinds(Panel& p, const KeyBinds& binds, int rebindSlot, const std::string& note) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the corner joins every page that can carry it
     p.setDim(235);
 
     p.addText("KEY BINDS", {112.f, 26.f}, kYellow, 16.f);
@@ -238,7 +229,6 @@ void Menus::buildUninstallWarning(Panel& p) {
 
 void Menus::buildModeSelect(Panel& p, bool comingSoon, bool wordUnlocked, bool snakeUnlocked) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the corner joins every page that can carry it
     p.addText("SELECT MODE", {112.f, 40.f}, kYellow, 16.f);
 
     p.addButton(BtnClassic, "CLASSIC", {112.f, 86.f}, {128.f, 18.f}, 8.f, Panel::Icon::Play);
@@ -285,7 +275,6 @@ void Menus::buildWordSlot(Panel& p, bool finished, int letters) {
 
 void Menus::buildWordWin(Panel& p, const std::string& word, int level, int score, float seconds, int bonus) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the career page from the WORD FOUND! screen too
     p.setDim(215);
 
     int total = static_cast<int>(seconds);
@@ -360,7 +349,6 @@ void Menus::buildUpdate(Panel& p, const std::string& ver, UpdateChecker::State s
 void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen, bool scoresCleared,
                           bool canUninstall, const std::string& resLabel) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the corner joins every page that can carry it
     p.setDim(235);
     const sf::Vector2f wide(152.f, 16.f);
 
@@ -404,7 +392,6 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
 // choice carries the check mark; picking a row applies the size at once.
 void Menus::buildResolution(Panel& p, const std::vector<std::string>& options, int current) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the corner joins every page that can carry it
     p.setDim(235);
 
     p.addText("RESOLUTION", {112.f, 26.f}, kYellow, 16.f);
@@ -439,7 +426,6 @@ void Menus::buildResAutoWarning(Panel& p) {
 
 void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st, bool offline) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the corner joins every page that can carry it
     p.setDim(235);
 
     p.addText("ABOUT", {112.f, 20.f}, kYellow, 16.f);
@@ -498,7 +484,6 @@ void Menus::buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st
 
 void Menus::buildScores(Panel& p, int classic, int word, int snake) {
     p.clear();
-    addProfileCorner(p);   // v0.1.7: the corner joins every page that can carry it
     p.setDim(235);
 
     p.addText("HIGH SCORES", {112.f, 26.f}, kYellow, 16.f);
@@ -532,13 +517,10 @@ void Menus::buildScores(Panel& p, int classic, int word, int snake) {
 // word wins, the tail's kills, extra lives and the time actually played.
 // RESET SCORES never touches any of it: the high scores are the files this
 // page is opened from, the profile is the history behind them.
-// The bottom line is a half-width pair now: SHARE puts the whole career -
-// repo link included, so a friend can download and play too - onto the
-// clipboard as one paste-ready block (the note line answers COPIED TO
-// CLIPBOARD! until the page is opened fresh again); BACK leaves the page.
+// The bottom line is a half-width pair: SHARE opens the share sheet (the
+// clipboard route and the app rows live there now); BACK leaves the page.
 void Menus::buildProfile(Panel& p, bool justShared) {
     p.clear();
-    addProfileCorner(p);   // the corner lives here too, like on every other page
     p.setDim(235);
 
     p.addText("PROFILE",                {112.f, 22.f}, kYellow, 16.f);
@@ -591,10 +573,38 @@ void Menus::buildProfile(Panel& p, bool justShared) {
               {112.f, 166.f}, kWhite, 6.f);
     p.addText("TIME PLAYED " + Profile::timePlayed(), {112.f, 180.f}, kYellow, 6.f);
 
-    // The bottom pair (the INFO page's HELP | BACK shape): SHARE hands the
-    // career card to the clipboard, BACK closes the page.
+    // The bottom pair (the INFO page's HELP | BACK shape): SHARE opens the
+    // share sheet, BACK closes the page.
     p.addButton(BtnProfileShare, "SHARE", {82.f, 208.f}, {56.f, 14.f}, 8.f, Panel::Icon::Share);
     p.addButton(BtnProfileBack,  "BACK",  {142.f, 208.f}, {56.f, 14.f}, 8.f, Panel::Icon::Back);
+}
+
+// The share sheet (v0.1.7): opened by the PROFILE page's SHARE button - the
+// career card leaves the game the way other games hand a profile off. COPY
+// TEXT keeps the always-works clipboard route (the PROFILE page answers
+// COPIED TO CLIPBOARD! when the sheet closes); the app rows open a
+// pre-filled share in the player's own browser - WhatsApp and Telegram
+// carry the whole card into a chat, X posts the short line, Facebook and
+// Reddit share the repo link, EMAIL sends the card as the message body.
+// BACK returns to the career page.
+void Menus::buildShare(Panel& p) {
+    p.clear();
+    p.setDim(235);
+
+    p.addText("SHARE", {112.f, 26.f}, kYellow, 16.f);
+    p.addText("WHERE SHOULD IT GO?", {112.f, 48.f}, kWhite, 6.f);
+
+    // One centered column - the About page's shape - so the arrows walk it
+    // top to bottom with no cone detours: the clipboard route first (it
+    // works offline too), then the apps, BACK at the foot of the stack.
+    p.addButton(BtnShareCopy,     "COPY TEXT",   {112.f, 74.f},  kBtn, 8.f, Panel::Icon::Share);
+    p.addButton(BtnShareWhatsapp, "WHATSAPP",    {112.f, 96.f},  kBtn, 8.f);
+    p.addButton(BtnShareTelegram, "TELEGRAM",    {112.f, 118.f}, kBtn, 8.f);
+    p.addButton(BtnShareTwitter,  "TWITTER / X", {112.f, 140.f}, kBtn, 8.f);
+    p.addButton(BtnShareFacebook, "FACEBOOK",    {112.f, 162.f}, kBtn, 8.f);
+    p.addButton(BtnShareReddit,   "REDDIT",      {112.f, 184.f}, kBtn, 8.f);
+    p.addButton(BtnShareEmail,    "EMAIL",       {112.f, 206.f}, kBtn, 8.f, Panel::Icon::Letter);
+    p.addButton(BtnShareBack,     "BACK",        {112.f, 228.f}, kBtn, 8.f, Panel::Icon::Back);
 }
 
 // The locked skin's info page (opened by the (i) in the skin box's corner):
