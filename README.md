@@ -183,13 +183,14 @@ RESET SCORES never takes them away.
   lines: dots, power pellets, fruit, levels cleared, words won, extra
   lives earned at 10,000 points and the time actually played (pauses and
   menus never run the clock). Every run feeds it, RESET SCORES never
-  touches it, and a roundtrip test guards the file. A person icon in the
-  top-left corner of every page that can carry one opens the career page
-  directly (home menu, SELECT MODE, SETTINGS, RESOLUTION, KEY BINDS,
-  INFO, ABOUT, HIGH SCORES, pause, game over, level clear, WORD FOUND!),
-  and the page's **SHARE** button copies the whole career — repo link
-  included, so friends can download and play too — to the clipboard as
-  one paste-ready block.
+  touches it, and a roundtrip test guards the file. A person icon on the
+  home menu's top-left corner — level with the settings gear and the (i)
+  icon on its right — opens the career page directly, and the page's
+  **SHARE** button opens a share sheet: **COPY TEXT** keeps the whole
+  career — repo link included, so friends can download and play too — on
+  the clipboard as one paste-ready block, while **WHATSAPP**, **TELEGRAM**,
+  **TWITTER / X**, **FACEBOOK**, **REDDIT** and **EMAIL** rows open a
+  pre-filled share in your browser.
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
 - **F1 = HELP** — pressing F1 anywhere (home menu or mid-run) opens the
