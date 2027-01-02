@@ -3,18 +3,18 @@
 <div align="center">
   <img src=".github/name.png" alt="WORD-MAN" width="420">
   <br>
-  <a href="https://github.com/L-Malakar/Wordman/releases/tag/0.1.6">
+  <a href="https://github.com/L-Malakar/Wordman/releases/tag/0.1.7">
     <img src="main/assets/graphic/game/logo.png" alt="Word-Man logo" width="140">
   </a>
   <br>
-  <a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.6/Wordman_v0.1.6-setup.exe">
+  <a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.7/Wordman_v0.1.7-setup.exe">
     <img src="https://img.shields.io/badge/%E2%96%B6%20%20DOWNLOAD%20FOR%20WINDOWS-FFCC00?style=for-the-badge" alt="Download Word-Man for Windows" width="300">
   </a>
   <br><br>
   <b>Eat the dots. Dodge the ghosts. Beat the high score.</b>
   <br><br>
-  <a href="https://github.com/L-Malakar/Wordman/releases/tag/0.1.6">
-    <img src="https://img.shields.io/badge/version-0.1.6-E63946?style=flat-square" alt="Version 0.1.6">
+  <a href="https://github.com/L-Malakar/Wordman/releases/tag/0.1.7">
+    <img src="https://img.shields.io/badge/version-0.1.7-E63946?style=flat-square" alt="Version 0.1.7">
   </a>
   <img src="https://img.shields.io/badge/platform-Windows-2979FF?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/made%20with-C%2B%2B%20%2B%20SFML-FFCC00?style=flat-square" alt="C++ and SFML">
@@ -46,12 +46,12 @@
 
 <table>
   <tr>
-    <td align="left"><b>Word-Man (v0.1.6)</b> full game (exe + DLLs + assets): (<code>Wordman_v0.1.6-windows-x64.zip</code>)</td>
-    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.6/Wordman_v0.1.6-windows-x64.zip">Download</a></td>
+    <td align="left"><b>Word-Man (v0.1.7)</b> full game (exe + DLLs + assets): (<code>Wordman_v0.1.7-windows-x64.zip</code>)</td>
+    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.7/Wordman_v0.1.7-windows-x64.zip">Download</a></td>
   </tr>
   <tr>
-    <td align="left"><b>Word-Man (v0.1.6)</b> installer (standard wizard: license, install folder, desktop-shortcut option, uninstaller included): (<code>Wordman_v0.1.6-setup.exe</code>)</td>
-    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.6/Wordman_v0.1.6-setup.exe">Download</a></td>
+    <td align="left"><b>Word-Man (v0.1.7)</b> installer (standard wizard: license, install folder, desktop-shortcut option, uninstaller included): (<code>Wordman_v0.1.7-setup.exe</code>)</td>
+    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.7/Wordman_v0.1.7-setup.exe">Download</a></td>
   </tr>
   <tr>
     <td align="left"><b>Source Code</b>: (<a href="https://github.com/L-Malakar/Wordman"><code>Wordman-main.zip</code></a>)</td>
@@ -93,7 +93,7 @@ CI does the same thing in the cloud: the
 [Windows Build workflow](https://github.com/L-Malakar/Wordman/blob/main/.github/workflows/windows-build.yml)
 builds the exe on every push, resolves **every runtime DLL** the game needs,
 verifies the finished package file by file, and attaches the full zip to the
-release when you push a version tag (for example `0.1.6`). The game itself
+release when you push a version tag (for example `0.1.7`). The game itself
 checks the same releases on every launch and offers a one-click update
 (v0.1.5): it downloads the new installer, runs it and exits, so the next
 launch is the new version. The same check also asks GitHub whether the
@@ -174,6 +174,16 @@ RESET SCORES never takes them away.
   sticker art the skin teases — in the loading cutscene just the same —
   and the end-of-phase flash blinks each ghost's own colour instead of
   white, turning each cookie back into the ghost that comes back.
+- **PROFILE** *(new in 0.1.7)* — the game keeps a history of you, just
+  like any other game's career page: the HIGH SCORES page (the top-bar
+  score box on the home menu) carries a **PROFILE** button beside BACK.
+  It reads `profile.txt` — a table per mode (runs played, deaths, ghosts
+  eaten, best level reached — the PAC-SNAKE tail's kills counted in the
+  kill total and kept as their own lifetime row too) plus the lifetime
+  lines: dots, power pellets, fruit, levels cleared, words won, extra
+  lives earned at 10,000 points and the time actually played (pauses and
+  menus never run the clock). Every run feeds it, RESET SCORES never
+  touches it, and a roundtrip test guards the file.
 - **Key bindings** — every action can be bound to two keys (settings →
   KEY BINDS), saved to `keys.txt` so they survive a restart.
 - **F1 = HELP** — pressing F1 anywhere (home menu or mid-run) opens the
@@ -199,7 +209,7 @@ Wordman/
 ├── build.bat                      # build and launch script (builds Wordman.exe, copies assets and Data)
 ├── README.md / LICENSE / CHANGELOG.md
 ├── PRIVACY.md / CONTRIBUTING.md / CODE_OF_CONDUCT.md / SECURITY.md
-├── Update/                        # the current version's GitHub release note (v0.1.6.md)
+├── Update/                        # the current version's GitHub release note (v0.1.7.md)
 ├── .gitignore                     # ignores build output, saves and the local Gitmd/ folder
 ├── .github/
 │   └── workflows/
@@ -219,6 +229,7 @@ Wordman/
 │   │       ├── settings.txt           # fullscreen + resolution choices
 │   │       ├── sound_settings.txt     # volume and mute
 │   │       ├── skins.txt              # unlocked/equipped skins and mission progress
+│   │       ├── profile.txt            # the player's career: runs, kills, deaths, levels, wins, time (v0.1.7)
 │   │       └── keys.txt               # custom key bindings
 │   └── assets/
 │       ├── audio/
@@ -287,13 +298,14 @@ Wordman/
     │   │   ├── title_screen.h       # home page: WORD-MAN logo, character list
     │   │   ├── loading_animation.h  # start-up chase scene, loading text and bar, cutscene
     │   │   ├── ui_panel.h           # menu screens: buttons, slider, volume popup, key navigation
-    │   │   ├── menus.h              # title, mode select, slot, word win, pause, settings, key binds, dialogs, death, pass and info screens
+    │   │   ├── menus.h              # title, mode select, slot, word win, pause, settings, key binds, dialogs, death, pass, info and profile screens
     │   │   ├── slot_machine.h       # slot machine that picks the word (Crackman letters)
     │   │   ├── word_mode.h          # Word Finding: letters in the maze, word at the top, win check
     │   │   ├── snake_mode.h         # PAC-SNAKE: the tail that follows Pac-Man's path, grows on dots, turns solid
     │   │   ├── audio_system.h       # global sound system (Audio::get()), saved sound settings
     │   │   ├── level_config.h       # difficulty per level (speeds, scared time, timing)
     │   │   ├── skins.h              # unlockable skins, unlock missions and progress (skins.txt)
+    │   │   ├── profile.h            # the player's history: runs, kills, deaths, levels, wins, time (profile.txt)
     │   │   ├── key_binds.h          # two rebindable keys per action (keys.txt)
     │   │   ├── update_checker.h     # GitHub release check: one-click update, removed-version guard
     │   │   ├── motion.h             # UI motion math: easing, approach, frame-rate-independent helpers
@@ -326,6 +338,7 @@ Wordman/
     │       ├── snake_mode.cpp
     │       ├── audio_system.cpp
     │       ├── skins.cpp
+    │       ├── profile.cpp          # the history behind the PROFILE page (v0.1.7)
     │       ├── key_binds.cpp
     │       ├── update_checker.cpp
     │       ├── motion.cpp
