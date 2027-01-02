@@ -111,20 +111,29 @@ The history lives in `profile.txt` and grows every run. RESET SCORES
 wipes only the best-run files — the profile is history, and history
 survives a reset.
 
-**Opening it from anywhere.** Every page that can carry one — the home
-menu, SELECT MODE, SETTINGS, RESOLUTION, KEY BINDS, INFO, ABOUT, HIGH
-SCORES, the pause menu, and the game-over / level-clear / WORD FOUND!
-screens — has a **person icon in its top-left corner** that opens the
-profile page directly. Opened from the pause menu it reads the history
-while the maze stays frozen; BACK, Esc or the gamepad's B returns to
-wherever you opened it from.
+**Opening it.** The home menu wears a **person icon in its top-left
+corner** — level with the settings gear and the (i) icon on the right —
+that opens the profile page straight from the title screen. The HIGH
+SCORES page's **PROFILE** button opens the same page.
 
-**Sharing it.** The profile page's **SHARE** button (beside BACK) puts
-the whole career on your clipboard as one paste-ready block — the
-headline sums the modes (runs, deaths, kills), then the best level per
-mode, the lifetime lines and the time played — and closes with the
-repo link, so whoever you paste it to can download and play too. The
-page answers COPIED TO CLIPBOARD! until you open it again.
+**Sharing it.** The profile page's **SHARE** button opens a **share
+sheet**, the way other games hand a profile off:
+
+- **COPY TEXT** puts the whole career on your clipboard as one
+  paste-ready block — the headline sums the modes (runs, deaths, kills),
+  then the best level per mode, the lifetime lines and the time played —
+  and closes with the repo link, so whoever you paste it to can download
+  and play too. The profile page answers COPIED TO CLIPBOARD! until you
+  open it again.
+- **WHATSAPP** and **TELEGRAM** open a chat with the whole card
+  pre-filled;
+- **TWITTER / X** posts a one-line summary (headline, best levels, the
+  repo link); **FACEBOOK** and **REDDIT** share the repo link itself;
+- **EMAIL** sends the card as the message body.
+
+Every app row opens in your browser (or the app itself, if installed),
+so those rows need an internet connection; COPY TEXT always works. BACK
+— or Esc, or the gamepad's B — returns to the profile page.
 
 ## Settings
 
