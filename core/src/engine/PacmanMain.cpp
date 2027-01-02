@@ -19,6 +19,7 @@
 #include "menus.h"
 #include "key_binds.h"
 #include "skins.h"
+#include "profile.h"                // v0.1.7: the player's history (profile.txt, the PROFILE page)
 #include "slot_machine.h"
 #include <filesystem>
 #include "word_mode.h"
@@ -258,6 +259,7 @@ static int gameMain()
             if (fs::exists(oldPath, ec) && !fs::exists(newPath, ec)) fs::copy_file(oldPath, newPath, ec);
         }
         Skins::load();                    // which skins are unlocked and which is worn
+        Profile::load();                  // v0.1.7: the career behind the PROFILE page
     }
 
     const std::string windowTitle = std::string("Word-Man v") + WORDMAN_VERSION;
@@ -484,6 +486,7 @@ static int gameMain()
     bool  showInfo = false;           // the INFO screen is showing
     bool  showAbout = false;          // the ABOUT screen (links) is showing
     bool  showScores = false;         // the HIGH SCORES page (opened from the top bar)
+    bool  showProfile = false;        // v0.1.7: the PROFILE page (opened from HIGH SCORES)
     bool  showSkinInfo = false;       // a locked skin's mission page (the (i) in the skin box)
     float skinInfoFade = 0.f;         // its Minecraft-style text box fades in and out smoothly
     bool  showModeSelect = false;     // the SELECT MODE screen is showing
@@ -496,8 +499,8 @@ static int gameMain()
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
         return 1;
-    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, resolutionPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel, skinInfoPanel, modeInfoPanel;
-    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &resolutionPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel, &skinInfoPanel, &modeInfoPanel})
+    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, resolutionPanel, aboutPanel, keyBindsPanel, updatePanel, scoresPanel, profilePanel, skinInfoPanel, modeInfoPanel;
+    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &resolutionPanel, &aboutPanel, &keyBindsPanel, &updatePanel, &scoresPanel, &profilePanel, &skinInfoPanel, &modeInfoPanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
     int  skinPreview = Skins::index(Skins::selected());   // what the home zone shows right now
     float  previewClock = 0.f;            // the zone's GIF clock (it keeps chomping)
@@ -593,6 +596,11 @@ static int gameMain()
         hud.loadHighScore(highScorePath());
         return v;
     };
+    auto curMode = [&]() {                                        // v0.1.7: the mode history is kept per
+        return snakeModeActive ? Profile::Mode::Snake              // mode - this is the one the run reports
+             : wordModeActive ? Profile::Mode::Word
+             : Profile::Mode::Classic;
+    };
     auto refreshScoresPage = [&]() {         // the HIGH SCORES page: fresh peeks of all three files
         Menus::buildScores(scoresPanel, peekScore("main/Data/User_data/highscore.txt"),
                            peekScore("main/Data/User_data/highscore_word.txt"),
@@ -669,12 +677,14 @@ static int gameMain()
         gameMap.stopFlash();
         firstStart = true;
         stateTimer = 0.f;
+        Profile::noteRun(curMode());          // v0.1.7: the history counts every attempt
         gameState = GameState::Ready;
     };
 
     auto goToMenu = [&]() {
         dip();                                // leaving the maze: a deliberate break
         hud.saveHighScore(highScorePath());
+        Profile::save();                      // v0.1.7: the dots and seconds of the quit run land here
         audio.stopAll();
         gameMap.stopFlash();
         paused = false;
@@ -920,6 +930,7 @@ static int gameMain()
                 break;
             }
             case Menus::BtnUpdateExit:             // a removed version can only be left behind
+                Profile::save();                   // v0.1.7: the history lands before the exit
                 window.close();
                 break;
             case Menus::BtnUpdateLater:
@@ -1023,6 +1034,7 @@ static int gameMain()
                     ShellExecuteW(nullptr, L"open", (exeFolder() + L"\\unins000.exe").c_str(),
                                   L"/SILENT", nullptr, SW_SHOWNORMAL);
 #endif
+                    Profile::save();                   // v0.1.7: even the uninstaller's exit flushes
                     window.close();
                 } else if (confirmWhat == 5) {         // confirmed: arrows, WASD, P, M again
                     binds.resetDefaults();
@@ -1053,6 +1065,7 @@ static int gameMain()
                                                        // RESOLUTION page is still the screen behind the dialog)
                     resPendingPick = -1;
                 } else {
+                    Profile::save();                   // v0.1.7: the exit flushes the history first
                     window.close();
                 }
                 break;
@@ -1069,6 +1082,11 @@ static int gameMain()
                 refreshScoresPage();
                 break;
             case Menus::BtnScoresBack: uiSfx = Sfx::Back; showScores = false; break;
+            case Menus::BtnProfile:                // v0.1.7: the career page the history system keeps
+                Menus::buildProfile(profilePanel);
+                showProfile = true;
+                break;
+            case Menus::BtnProfileBack: uiSfx = Sfx::Back; showProfile = false; break;
             case Menus::BtnResetClassic:           // one map's best: ask first, scores never come back
                 showQuitConfirm = true;
                 confirmWhat = 6;
@@ -1185,6 +1203,7 @@ static int gameMain()
         if (showResolution) return &resolutionPanel;   // the RESOLUTION page is the click target while it is up
         if (showSettings) return &settingsPanel;
         if (showAbout) return &aboutPanel;
+        if (showProfile) return &profilePanel;     // v0.1.7: the PROFILE page sits over HIGH SCORES
         if (showScores) return &scoresPanel;       // the HIGH SCORES page (title only)
         if (showSkinInfo) return &skinInfoPanel;   // a locked skin's mission page (title only)
         if (showModeInfo) return &modeInfoPanel;   // the SELECT MODE (i) page (mode select stays behind it)
@@ -1229,13 +1248,13 @@ static int gameMain()
         else if (gameState == GameState::Title && startLock <= 0.f) {
             if (showWordSlot) { if (slot.finished()) onButton(Menus::BtnPlayWord); }
             else if (showModeSelect) classicRequested = true;
-            else if (!showInfo && !showSettings && !showResolution && !showAbout && !showScores) onButton(Menus::BtnPlay);
+            else if (!showInfo && !showSettings && !showResolution && !showAbout && !showScores && !showProfile) onButton(Menus::BtnPlay);
         }
     };
 
     auto menuBack = [&]() {                  // B: one step back
         const bool menuScreen = showQuitConfirm || showKeyBinds || showSettings || showResolution ||
-                                showModeSelect || showInfo || showAbout || showScores;
+                                showModeSelect || showInfo || showAbout || showScores || showProfile;
         if (menuScreen) audio.play(Sfx::Back);   // a screen closes: falling tone
         if (showQuitConfirm)      { showQuitConfirm = false; resumeBehindConfirm(); }
         else if (showKeyBinds)    { const bool backToPass = bindsFromPass;
@@ -1250,6 +1269,7 @@ static int gameMain()
         else if (showModeSelect)  { showModeSelect = false; modeComingSoon = false; }
         else if (showInfo)        showInfo = false;
         else if (showAbout)       showAbout = false;
+        else if (showProfile)     showProfile = false;   // v0.1.7: back into HIGH SCORES
         else if (showScores)      showScores = false;
         else if (showModeInfo)    showModeInfo = false;
         else if (showSkinInfo)    showSkinInfo = false;
@@ -1283,6 +1303,7 @@ static int gameMain()
             const UpdateChecker::State us = updater.state();
             if (us == UpdateChecker::Ready && !quitForUpdate) {
                 quitForUpdate = true;          // the new installer is on screen: leave the game
+                Profile::save();               // v0.1.7: the update's exit keeps the history too
                 window.close();
             }
             // A revoked version ignores LATER: the dialog cannot be dismissed,
@@ -1458,7 +1479,7 @@ static int gameMain()
                 // never while a rebind waits for its key.
                 if (!rebindConsumed && key->control && gameState == GameState::Title &&
                     !showWordSlot && !showModeSelect && !showInfo && !showAbout &&
-                    !showScores && !showSkinInfo && !showModeInfo && !showQuitConfirm &&
+                    !showScores && !showProfile && !showSkinInfo && !showModeInfo && !showQuitConfirm &&
                     !showSettings && !showResolution && !showKeyBinds && !updateVisible) {
                     int slot = 0;
                     using K = sf::Keyboard::Key;
@@ -1690,6 +1711,7 @@ static int gameMain()
             trail.update(gdt, player.getPosition());
         }
         eatPause += static_cast<float>(eaten.food + 3 * eaten.power) / 60.f;   // arcade: 1 frame per dot, 3 per pellet
+        Profile::noteDots(eaten.food, eaten.power);     // v0.1.7: the history counts every dot
         if (eaten.food > 0)  audio.play(Sfx::Dot);            // power pellet: ghosts turn blue
 
         // Word Finding: collect the letters
@@ -1723,6 +1745,7 @@ static int gameMain()
                 // BAD-MAN's mission: every fruit counts toward the lifetime
                 // total (the unlock, if any, announces itself once)
                 const Skins::Skin pickupWon = Skins::notePickupsEaten(1);
+                Profile::noteFruit(1);                 // v0.1.7: the history counts the fruit too
                 if (pickupWon != Skins::Skin::None) announceSkin(pickupWon);
             }
         }
@@ -1764,6 +1787,7 @@ static int gameMain()
         // COOKIE-MAN's mission: every ghost eaten (frightened or tail-killed)
         // counts toward the lifetime total; unlocking announces itself once.
         const Skins::Skin ghostWon = Skins::noteGhostsEaten(hit.ghostsEaten + tailKills);
+        Profile::noteGhosts(curMode(), hit.ghostsEaten, tailKills);   // v0.1.7: the career's kill count
         if (ghostWon != Skins::Skin::None) announceSkin(ghostWon);
 
         // Pac-Snake: entering one of your own solid tail tiles costs a life.
@@ -1783,6 +1807,7 @@ static int gameMain()
             // the clean streak alive (any death resets it; best attempt is kept).
             const Skins::Skin levelWon = Skins::noteLevelCleared(level, runDeaths);
             if (levelWon != Skins::Skin::None) announceSkin(levelWon);
+            Profile::noteLevelCleared(curMode(), level);   // v0.1.7: levels, best level, word wins
             // The mode unlocks watch the same moment: the level being entered
             // with the score already banked earns Word Finding (1000 + level 2)
             // and PAC-SNAKE (2000 + level 4) for good. Unlocks never reset.
@@ -1852,6 +1877,7 @@ static int gameMain()
 
         // After "GAME OVER" has shown on the maze for 3 seconds: the death screen
         if (gameState == GameState::GameOver && stateTimer >= 3.0f) {
+            Profile::noteGameOver(curMode(), level);    // v0.1.7: the run's last word, and the flush
             hud.setScore(eatSystem.getScore());          // makes sure a new high score counts
             hud.saveHighScore(highScorePath());
             Menus::buildDeath(deathPanel, eatSystem.getScore(), hud.highScore(), level);
@@ -1907,6 +1933,7 @@ static int gameMain()
             // (no maze flash on death)
         } else if (gameState == GameState::Dying && player.deathFinished()) {
             ++runDeaths;                           // one death on the board (missions watch it)
+            Profile::noteDeath(curMode());         // v0.1.7: the career counts this death too
             if (--lives <= 0) gameState = GameState::GameOver;     // out of lives
             else              { gameState = GameState::Respawn; enemies.markDeath(dotsEaten); }           // short pause on the empty maze
             stateTimer = 0.f;
@@ -1925,6 +1952,7 @@ static int gameMain()
         else if (!extraLifeGiven) {
             extraLifeGiven = true;
             ++lives;
+            Profile::noteExtraLife();              // v0.1.7: the 10,000-point life goes on record
             audio.play(Sfx::ExtraLife);
         }
 
@@ -1954,6 +1982,7 @@ static int gameMain()
 
         hud.setScore(eatSystem.getScore());
         hud.setLives(lives > 0 ? lives - 1 : 0);   // icons show the extra lives
+        Profile::tickTime(dt, gameState == GameState::Playing && !paused && !confirmPausedGame);   // v0.1.7: only real play runs the clock
         hud.showPlayerOne(gameState == GameState::Ready && firstStart && stateTimer < 1.8f);
         hud.showReady(gameState == GameState::Ready);
         hud.showGameOver(gameState == GameState::GameOver);
@@ -2055,7 +2084,7 @@ static int gameMain()
                     Menus::buildWordSlot(slotPanel, true, static_cast<int>(slot.word().size()));
                 }
             }
-            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showScores && !showWordSlot && !showQuitConfirm && !showSettings && !showResolution && !showKeyBinds && !updateVisible &&
+            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showScores && !showProfile && !showWordSlot && !showQuitConfirm && !showSettings && !showResolution && !showKeyBinds && !updateVisible &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LAlt) &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RAlt)) {
                 showModeSelect = true;                         // choose a mode first
@@ -2076,6 +2105,11 @@ static int gameMain()
                 wordModeRequested = false;        // the pick must not leak into the NEXT game
                 snakeRequested = false;
                 showModeSelect = false;
+                runDeaths = 0;                    // v0.1.7 fix: a fresh run starts with no deaths on
+                                                  // the board - the mode-select start never reset the
+                                                  // counter, so MS. PACK's no-death mission inherited
+                                                  // the previous run's deaths and could never complete
+                Profile::noteRun(curMode());      // v0.1.7: the history counts this attempt
                 dip();                            // mode select dissolves into the run
                 audio.stopAll();
                 audio.play(Sfx::GameStart);
@@ -2108,6 +2142,7 @@ static int gameMain()
                 else if (showKeyBinds) keyBindsPanel.draw(window);
                 else if (showInfo) infoPanel.draw(window);
                 else if (showAbout) aboutPanel.draw(window);
+                else if (showProfile) profilePanel.draw(window);   // v0.1.7: over HIGH SCORES
                 else if (showScores) scoresPanel.draw(window);
                 else if (showSkinInfo || skinInfoFade > 0.01f) skinInfoPanel.draw(window, skinInfoFade);
                 else          { drawSkinZoneBack(window); titlePanel.draw(window); drawSkinZonePreview(window); }
