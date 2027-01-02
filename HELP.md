@@ -92,6 +92,25 @@ the warning shows exactly the body (or the ghost) that is coming back.
 The scared eyes follow the body: coral on the darker colours, plain red
 on BAD-MAN's white, so his glare never loses its eyes.
 
+## Your profile
+
+The **HIGH SCORE box** on the home menu opens the scores page; beside its
+BACK button sits **PROFILE** — the game's whole history of you, just like
+any other game's career page:
+
+- a table per mode (CLASSIC / WORD / SNAKE): **runs** played (every
+  attempt, retries included), **deaths**, **ghosts eaten** and the **best
+  level** ever reached;
+- the lifetime rows underneath: **dots** eaten, **power pellets**,
+  **fruit**, **levels cleared**, **words won**, the PAC-SNAKE **tail
+  kills**, **extra lives** earned at 10,000 points, and the **time
+  actually played** (the clock runs only while the maze does — pauses,
+  menus and dialogs never count).
+
+The history lives in `profile.txt` and grows every run. RESET SCORES
+wipes only the best-run files — the profile is history, and history
+survives a reset.
+
 ## Settings
 
 The gear on the home menu opens the settings page:
@@ -120,10 +139,12 @@ Everything the game remembers lives next to the exe under
 | File | What it holds |
 | --- | --- |
 | `highscore.txt` / `highscore_word.txt` / `highscore_snake.txt` | Best run per map |
+| `profile.txt` | Your whole career: runs, deaths, kills, levels, wins, dots, time |
 | `skins.txt` | Unlocked skins, mission progress, equipped skin, reveal gates |
 | `modes.txt` | Word Finding / PAC-SNAKE unlocks |
 | `keys.txt` | Rebound keys |
 | `settings.txt` | Fullscreen flag and pinned windowed size |
+| `sound_settings.txt` | Volume and mute |
 
 Deleting a file resets just that part. RESET SCORES in settings is the
 safe way to wipe scores.
@@ -147,6 +168,6 @@ safe way to wipe scores.
 ## For developers
 
 The whole source builds with C++17 and [SFML 3.0.2](https://www.sfml-dev.org/);
-`source_0.1.6.zip` on the releases page is the exact tree of this build.
+`source_0.1.7.zip` on the releases page is the exact tree of this build.
 Headless logic checks live in `scripts/` (`nav_check`, `motion_check`,
 `snake_check`) — see `CONTRIBUTING.md`.
