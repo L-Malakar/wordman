@@ -5,6 +5,32 @@ All notable changes to Word-Man are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.7] — 2027-01-02
+
+Word-Man keeps **a profile of you** now — the history system every game
+has: a new `profile.txt` in the same User_data folder records **every run
+started, death suffered, ghost eaten and level reached** (per mode:
+Classic, Word Finding, PAC-SNAKE) plus the **lifetime lines** — levels
+cleared, Word Finding words won, dots eaten, power pellets, bonus fruit,
+the PAC-SNAKE tail's kills, extra lives earned at 10,000 points and the
+**time actually played** (pauses, menus and dialogs never run the
+clock). The HIGH SCORES page (the top-bar score box on the home menu)
+grows a **PROFILE button** beside BACK that shows the whole career; the
+file is written at run events, never per frame, **RESET SCORES never
+touches it** (history survives a score reset), and a two-process
+roundtrip test guards the save.
+A fresh game launched from SELECT MODE **starts with a clean death
+counter again** — the mode-select start never reset `runDeaths` (only
+the retry path did), so MS. PACK's levels-1-3-no-death mission inherited
+the previous run's deaths and could never complete once any run had a
+death on the board.
+The README's screenshots were re-shot from the current build (SELECT
+MODE's COMING SOON (i), Word Finding's four corner power pellets, the
+settings' wordless sound row and its RESOLUTION row), and the version is
+bumped to 0.1.7 everywhere — `version.h`, the installer, the README's
+badges and links, the SECURITY supported-versions table and the bug
+report template — with `Update/` carrying `v0.1.7.md`.
+
 ## [0.1.6] — 2026-12-30
 
 The RESOLUTION settings row gets **its own icon**, a **warning before
