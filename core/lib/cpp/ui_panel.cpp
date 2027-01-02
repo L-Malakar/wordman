@@ -722,6 +722,19 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         ".........",
         "........."
     };
+    static const char* kShare[9] = {                 // v0.1.7: the share symbol - one node
+                                                     // wired to two others. The PROFILE
+                                                     // page's SHARE button wears it.
+        "......XX.",
+        ".....XXX.",
+        "....X....",
+        "...X.....",
+        "XXX......",
+        "XXX......",
+        "...X.....",
+        "....X.XX.",
+        ".....XXX."
+    };
     switch (icon) {
         case Panel::Icon::Gear:     return kGear;
         case Panel::Icon::Info:     return kInfo;
@@ -747,6 +760,7 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         case Panel::Icon::Cross:    return kCross;
         case Panel::Icon::Letter:   return kLetter;
         case Panel::Icon::F1:       return kF1;
+        case Panel::Icon::Share:    return kShare;
         default: return nullptr;
     }
 }
