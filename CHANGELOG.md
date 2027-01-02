@@ -30,6 +30,21 @@ settings' wordless sound row and its RESOLUTION row), and the version is
 bumped to 0.1.7 everywhere — `version.h`, the installer, the README's
 badges and links, the SECURITY supported-versions table and the bug
 report template — with `Update/` carrying `v0.1.7.md`.
+The PROFILE page grows a **SHARE button** beside BACK (wearing a share
+glyph): one click puts the whole career on the clipboard as a
+paste-ready block for anywhere a friend reads it — the headline sums the
+modes, the per-mode best levels, the lifetime lines and the time played,
+and it closes with the repo link so friends can download and play too;
+the page answers **COPIED TO CLIPBOARD!** until it is opened fresh
+again. Every page that can carry one — the home menu, SELECT MODE,
+SETTINGS, RESOLUTION, KEY BINDS, INFO, ABOUT, HIGH SCORES, PROFILE, the
+pause, game-over, level-clear and WORD FOUND! screens — grows a **person
+icon in its top-left corner** that opens the career page directly (the
+modal dialogs, the slot screens and the Minecraft-box info pages stay
+without it); opened over pause it reads the history while the maze
+stays frozen, and Esc, B, BACK and one-Esc-per-layer all behave exactly
+like the key-binds overlay. The headless nav check walks the corner on
+all eleven modelled pages and the SHARE | BACK pair.
 
 ## [0.1.6] — 2026-12-30
 
