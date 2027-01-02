@@ -131,7 +131,9 @@ int main() {
     const std::vector<Btn> title = {
         {1, 28, 256, 52, 14}, {2, 112, 256, 52, 14}, {3, 196, 256, 52, 14},
         {4, 204, -16, 24, 12}, {5, 176, -16, 24, 12},
-        {6, 12, 8, 24, 14},                             // v0.1.7: the PROFILE corner (top-left person icon)
+        {6, 12, -16, 24, 12},                           // v0.1.7: the PROFILE corner - level with the
+                                                        // gear row (the HUD's blinking 1UP owns x 24..48,
+                                                        // so the icon sits at x 0..24)
     };
     const std::vector<Btn> pause = {                // v0.1.6: the settings' sound row (speaker
                                                     // glyph left, bar centered, percentage right)
@@ -140,20 +142,16 @@ int main() {
                                                     // wears the column's own 116px width now
         {1, 112, 98, 116, 16}, {2, 112, 122, 116, 16}, {3, 112, 146, 116, 16},
         {4, 112, 170, 116, 16}, {5, 112, 194, 116, 16}, {6, 112, 218, 116, 16},
-        {7, 12, 8, 24, 14},                             // v0.1.7: the PROFILE corner
     };
     const std::vector<Btn> death = {
         {1, 112, 178, 116, 16}, {2, 112, 200, 116, 16}, {3, 112, 222, 116, 16},
-        {4, 12, 8, 24, 14},                             // v0.1.7: the PROFILE corner
     };
     const std::vector<Btn> pass = {
         {1, 112, 172, 116, 16}, {2, 112, 196, 116, 16}, {3, 112, 220, 116, 16},
-        {4, 12, 8, 24, 14},                             // v0.1.7: the PROFILE corner
     };
     const std::vector<Btn> mode = {
         {1, 112, 95, 128, 18}, {2, 112, 137, 128, 18},
         {3, 112, 179, 128, 18}, {4, 112, 214, 64, 14},
-        {5, 12, 8, 24, 14},                             // v0.1.7: the PROFILE corner
     };
     const std::vector<Btn> slot = {                 // word slot, finished
         {1, 60, 196, 104, 16}, {2, 160, 196, 64, 16}, {3, 112, 222, 64, 14},
@@ -173,7 +171,6 @@ int main() {
         {1, 112, 92, 152, 16}, {2, 112, 114, 152, 16}, {3, 112, 146, 152, 16},
         {4, 112, 164, 152, 16}, {5, 112, 182, 152, 16}, {6, 112, 200, 152, 16},
         {7, 112, 218, 64, 14},
-        {8, 12, 8, 24, 14},                             // v0.1.7: the PROFILE corner
     };
     const std::vector<Btn> about = {                // v0.1.6: HELP joined BACK on the
                                                     // bottom line - six full-width
@@ -181,25 +178,31 @@ int main() {
         {1, 112, 114, 116, 16}, {2, 112, 134, 116, 16}, {3, 112, 154, 116, 16},
         {4, 112, 174, 116, 16}, {5, 112, 194, 116, 16}, {6, 112, 214, 116, 16},
         {7, 82, 234, 56, 16}, {8, 142, 234, 56, 16},
-        {9, 12, 8, 24, 14},                             // v0.1.7: the PROFILE corner
     };
     const std::vector<Btn> info = {                 // v0.1.6: HELP (F1 icon) + BACK
         {1, 82, 242, 56, 14}, {2, 142, 242, 56, 14},
-        {3, 12, 8, 24, 14},                             // v0.1.7: the PROFILE corner
     };
     const std::vector<Btn> scores = {               // v0.1.7: PROFILE joined BACK on the
                                                     // bottom line (the INFO pair's shape):
                                                     // three trash icons, RESET ALL, the pair
         {1, 186, 86, 18, 14}, {2, 186, 116, 18, 14}, {3, 186, 146, 18, 14},
         {4, 112, 180, 116, 16}, {5, 82, 206, 56, 14}, {6, 142, 206, 56, 14},
-        {7, 12, 8, 24, 14},                             // v0.1.7: the PROFILE corner
     };
     const std::vector<Btn> profile = {              // v0.1.7: the career page - SHARE | BACK on
-                                                    // the bottom line + the corner person icon;
-                                                    // SHARE hands the whole card (repo link
-                                                    // included) to the clipboard
+                                                    // the bottom line; SHARE opens the sheet
         {1, 82, 208, 56, 14}, {2, 142, 208, 56, 14},
-        {3, 12, 8, 24, 14},
+    };
+    const std::vector<Btn> share = {                // v0.1.7: the share sheet - one centered
+                                                    // column, the About page's shape: COPY TEXT
+                                                    // first, the six app rows, BACK
+        {1, 112, 74, 116, 16},                      // COPY TEXT
+        {2, 112, 96, 116, 16},                      // WHATSAPP
+        {3, 112, 118, 116, 16},                     // TELEGRAM
+        {4, 112, 140, 116, 16},                     // TWITTER / X
+        {5, 112, 162, 116, 16},                     // FACEBOOK
+        {6, 112, 184, 116, 16},                     // REDDIT
+        {7, 112, 206, 116, 16},                     // EMAIL
+        {8, 112, 228, 116, 16},                     // BACK
     };
     std::vector<Btn> binds;                         // 10 binds + reset icons + 2 wide buttons
     for (int i = 0; i < 10; ++i)
@@ -208,7 +211,6 @@ int main() {
         binds.push_back({ i + 11, (i % 2 == 0) ? 104.f : 216.f, 76.f + 18.f * (i / 2), 12.f, 13.f });
     binds.push_back({ 21, 112, 179, 120, 14 });     // RESET DEFAULTS
     binds.push_back({ 22, 112, 209, 64, 14 });      // BACK
-    binds.push_back({ 23, 12, 8, 24, 14 });         // v0.1.7: the PROFILE corner
 
     // 1. the shipped rule: every button reachable from every other, on every screen
     CHECK(fullyReachable(title, "TITLE"), "TITLE: arrows reach every button");
@@ -224,6 +226,7 @@ int main() {
     CHECK(fullyReachable(info, "INFO"), "INFO: arrows reach every button");
     CHECK(fullyReachable(scores, "SCORES"), "SCORES: arrows reach every button (incl. PROFILE)");
     CHECK(fullyReachable(profile, "PROFILE"), "PROFILE: arrows reach every button");
+    CHECK(fullyReachable(share, "SHARE SHEET"), "SHARE SHEET: arrows reach every button");
     CHECK(fullyReachable(binds, "KEY BINDS"), "KEY BINDS: arrows reach every button (incl. RESET DEFAULTS)");
 
     // 2. directional sanity
@@ -233,8 +236,8 @@ int main() {
     CHECK(pickNew(binds, 11, 1, 0) == 2, "KEY BINDS: Right again lands in the right column");
     CHECK(pickNew(binds, 22, 0, -1) == 21, "KEY BINDS: Up from BACK lands on RESET DEFAULTS");
     CHECK(pickNew(binds, 21, 0, 1) == 22, "KEY BINDS: Down from RESET DEFAULTS lands on BACK");
-    CHECK(pickNew(binds, 1, 0, -1) == 23, "KEY BINDS: Up from the top row lands on the PROFILE corner");
-    CHECK(pickEntry(binds, 0, 1) == 23, "KEY BINDS: fresh Down enters on the PROFILE corner (topmost)");
+    CHECK(pickNew(binds, 1, 0, -1) == -1, "KEY BINDS: Up from the top row stays (nothing above)");
+    CHECK(pickEntry(binds, 0, 1) == 11, "KEY BINDS: fresh Down enters on the top row's reset icon (topmost)");
     CHECK(pickEntry(title, 1, 0) == 6, "TITLE: fresh Right enters on the PROFILE corner (leftmost)");
     CHECK(pickNew(slot, 1, 1, 0) == 3 && pickNew(slot, 3, 1, 0) == 2,
           "WORD SLOT: Right walks SPIN AGAIN -> BACK -> PLAY (no orphan)");
@@ -243,10 +246,10 @@ int main() {
     CHECK(pickNew(settings, 2, 0, 1) == 3, "SETTINGS: Down walks the single column");
     CHECK(pickNew(settings, 1, 0, 1) == 2, "SETTINGS: Down from the sound row lands on FULLSCREEN");
     CHECK(pickNew(settings, 2, 0, -1) == 1, "SETTINGS: Up from FULLSCREEN returns to the sound row");
-    CHECK(pickEntry(settings, 0, 1) == 8, "SETTINGS: fresh Down enters on the PROFILE corner (topmost)");
+    CHECK(pickEntry(settings, 0, 1) == 1, "SETTINGS: fresh Down enters on the sound row (topmost)");
     CHECK(pickNew(pause, 1, 0, 1) == 2, "PAUSE: Down from the sound row lands on RESUME");
     CHECK(pickNew(pause, 2, 0, -1) == 1, "PAUSE: Up from RESUME returns to the sound row");
-    CHECK(pickEntry(pause, 0, 1) == 7, "PAUSE: fresh Down enters on the PROFILE corner (topmost)");
+    CHECK(pickEntry(pause, 0, 1) == 1, "PAUSE: fresh Down enters on the sound row (topmost)");
     CHECK(pickNew(pause, 5, 0, 1) == 6, "PAUSE: Down from MENU lands on QUIT (the last row)");
     CHECK(pickNew(title, 1, 1, 0) == 2, "TITLE: Right goes to INFO");
     CHECK(pickNew(info, 1, 1, 0) == 2, "INFO: Right goes from HELP to BACK");
@@ -263,27 +266,23 @@ int main() {
     CHECK(pickNew(scores, 6, 0, -1) == 3, "SCORES: Up from BACK returns to the trash column");
     CHECK(pickNew(scores, 5, 0, -1) == 1, "SCORES: Up from PROFILE climbs into the trash column's top");
 
-    // v0.1.7: the PROFILE corner - the person icon every page carries in its
-    // top-left corner, and the PROFILE page's SHARE | BACK pair
+    // v0.1.7: the PROFILE corner - the home menu's person icon, level with
+    // the gear row; the other pages stay without it
     CHECK(pickNew(title, 6, 0, 1) == 1, "TITLE: Down from the corner lands on PLAY");
     CHECK(pickNew(title, 1, 0, -1) == 6, "TITLE: Up from PLAY returns to the corner");
-    CHECK(pickNew(pause, 7, 1, 0) == 1, "PAUSE: Right from the corner lands on the sound row");
-    CHECK(pickNew(pause, 1, -1, 0) == 7, "PAUSE: Left from the sound row lands on the corner");
-    CHECK(pickNew(settings, 8, 1, 0) == 1, "SETTINGS: Right from the corner lands on the sound row");
-    CHECK(pickNew(death, 4, 0, 1) == 1, "DEATH: Down from the corner lands on RETRY");
-    CHECK(pickNew(pass, 4, 0, 1) == 1, "PASS: Down from the corner lands on NEXT LEVEL");
-    CHECK(pickNew(mode, 5, 1, 0) == 1, "MODE SELECT: Right from the corner lands on CLASSIC");
-    CHECK(pickNew(mode, 1, -1, 0) == 5, "MODE SELECT: Left from CLASSIC returns to the corner");
-    CHECK(pickNew(about, 9, 0, 1) == 1, "ABOUT: Down from the corner lands on SOURCE CODE");
-    CHECK(pickNew(info, 3, 0, 1) == 1, "INFO: Down from the corner lands on HELP");
-    CHECK(pickNew(scores, 7, 1, 0) == 1, "SCORES: Right from the corner lands on the trash column's top");
-    CHECK(pickNew(scores, 7, 0, 1) == 4, "SCORES: Down from the corner lands on RESET ALL");
-    CHECK(pickNew(binds, 23, 0, 1) == 1, "KEY BINDS: Down from the corner lands on the top-left action");
+    CHECK(pickNew(title, 6, 1, 0) == 5, "TITLE: Right from the corner crosses to the (i) icon");
     CHECK(pickNew(profile, 1, 1, 0) == 2, "PROFILE: Right walks SHARE -> BACK");
     CHECK(pickNew(profile, 2, -1, 0) == 1, "PROFILE: Left walks BACK -> SHARE");
-    CHECK(pickNew(profile, 3, 0, 1) == 1, "PROFILE: Down from the corner lands on SHARE");
-    CHECK(pickNew(profile, 1, 0, -1) == 3, "PROFILE: Up from SHARE returns to the corner");
-    CHECK(pickNew(profile, 2, 0, -1) == 3, "PROFILE: Up from BACK reaches the corner too (the pair lies in the cone)");
+
+    // v0.1.7: the share sheet's single centered column walks top to bottom
+    // like the About page's rows; sideways there is nothing to reach.
+    CHECK(pickEntry(share, 0, 1) == 1, "SHARE: fresh Down enters on COPY TEXT (topmost)");
+    CHECK(pickNew(share, 1, 0, 1) == 2, "SHARE: Down walks COPY TEXT -> WHATSAPP");
+    CHECK(pickNew(share, 2, 0, -1) == 1, "SHARE: Up returns WHATSAPP -> COPY TEXT");
+    CHECK(pickNew(share, 7, 0, 1) == 8, "SHARE: Down walks EMAIL -> BACK");
+    CHECK(pickNew(share, 8, 0, -1) == 7, "SHARE: Up returns BACK -> EMAIL");
+    CHECK(pickNew(share, 4, 1, 0) == -1 && pickNew(share, 4, -1, 0) == -1,
+          "SHARE: sideways stays (one centered column)");
 
     // 3. the diagnosis: the old alignment score really orphans RESET DEFAULTS
     {
