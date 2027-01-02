@@ -45,4 +45,7 @@ int  fruitEaten();
 int  tailKills();                          // PAC-SNAKE: ghosts the solid tail ate
 int  extraLives();
 std::string timePlayed();                  // "3H 24M" / "42M" / "0M"
+std::string shareText();                   // the whole career as a paste-ready block,
+                                           // repo link included - the SHARE button's
+                                           // clipboard payload (v0.1.7)
 }
