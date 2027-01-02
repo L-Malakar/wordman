@@ -31,20 +31,22 @@ bumped to 0.1.7 everywhere — `version.h`, the installer, the README's
 badges and links, the SECURITY supported-versions table and the bug
 report template — with `Update/` carrying `v0.1.7.md`.
 The PROFILE page grows a **SHARE button** beside BACK (wearing a share
-glyph): one click puts the whole career on the clipboard as a
-paste-ready block for anywhere a friend reads it — the headline sums the
-modes, the per-mode best levels, the lifetime lines and the time played,
-and it closes with the repo link so friends can download and play too;
-the page answers **COPIED TO CLIPBOARD!** until it is opened fresh
-again. Every page that can carry one — the home menu, SELECT MODE,
-SETTINGS, RESOLUTION, KEY BINDS, INFO, ABOUT, HIGH SCORES, PROFILE, the
-pause, game-over, level-clear and WORD FOUND! screens — grows a **person
-icon in its top-left corner** that opens the career page directly (the
-modal dialogs, the slot screens and the Minecraft-box info pages stay
-without it); opened over pause it reads the history while the maze
-stays frozen, and Esc, B, BACK and one-Esc-per-layer all behave exactly
-like the key-binds overlay. The headless nav check walks the corner on
-all eleven modelled pages and the SHARE | BACK pair.
+glyph) that opens a **share sheet** — the way other games hand a profile
+off, one centered column in the About page's shape: **COPY TEXT** keeps
+the always-works clipboard route (the whole career as a paste-ready
+block that closes with the repo link; the page answers **COPIED TO
+CLIPBOARD!** until it is opened fresh again), and six app rows open a
+pre-filled share in the player's own browser — **WHATSAPP** and
+**TELEGRAM** carry the whole card into a chat, **TWITTER / X** posts a
+one-line summary of the career, **FACEBOOK** and **REDDIT** share the
+repo link, **EMAIL** sends the card as the message body. The home menu
+wears a **person icon in its top-left corner** — level with the settings
+gear and the (i) icon on the right (the same row, the same 24x12
+button, the icon sitting at x 0..24 beside the HUD's blinking 1UP) —
+that opens the career page directly from the title screen; Esc, B, BACK
+and one-Esc-per-layer behave exactly like the key-binds overlay. The
+headless nav check walks the icon's arrows, the SHARE | BACK pair and
+the sheet's column.
 
 ## [0.1.6] — 2026-12-30
 
