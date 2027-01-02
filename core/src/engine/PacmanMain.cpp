@@ -1,4 +1,5 @@
 #include <SFML/Graphics.hpp>
+#include <SFML/Window/Clipboard.hpp>   // v0.1.7: the SHARE button hands the profile to the OS clipboard
 #include <optional>
 #include "player.h"
 #include "map.h"
@@ -486,7 +487,10 @@ static int gameMain()
     bool  showInfo = false;           // the INFO screen is showing
     bool  showAbout = false;          // the ABOUT screen (links) is showing
     bool  showScores = false;         // the HIGH SCORES page (opened from the top bar)
-    bool  showProfile = false;        // v0.1.7: the PROFILE page (opened from HIGH SCORES)
+    bool  showProfile = false;        // v0.1.7: the PROFILE page (opened from HIGH SCORES,
+                                      // or from the person icon in any page's top-left corner)
+    bool  profileShared = false;      // v0.1.7: the SHARE click answered - the page says COPIED TO
+                                      // CLIPBOARD! until it is opened fresh again
     bool  showSkinInfo = false;       // a locked skin's mission page (the (i) in the skin box)
     float skinInfoFade = 0.f;         // its Minecraft-style text box fades in and out smoothly
     bool  showModeSelect = false;     // the SELECT MODE screen is showing
@@ -1083,10 +1087,24 @@ static int gameMain()
                 break;
             case Menus::BtnScoresBack: uiSfx = Sfx::Back; showScores = false; break;
             case Menus::BtnProfile:                // v0.1.7: the career page the history system keeps
+                profileShared = false;
                 Menus::buildProfile(profilePanel);
                 showProfile = true;
                 break;
-            case Menus::BtnProfileBack: uiSfx = Sfx::Back; showProfile = false; break;
+            case Menus::BtnProfileCorner:          // v0.1.7: the person icon in the top-left of every
+                                                   // page - straight to the career page, pause included:
+                                                   // its BACK returns wherever the icon was clicked
+                profileShared = false;
+                Menus::buildProfile(profilePanel);
+                showProfile = true;
+                break;
+            case Menus::BtnProfileShare:           // v0.1.7: the career card - repo link included, so a
+                                                   // friend can download and play too - onto the clipboard
+                sf::Clipboard::setString(Profile::shareText());
+                profileShared = true;
+                Menus::buildProfile(profilePanel, true);
+                break;
+            case Menus::BtnProfileBack: uiSfx = Sfx::Back; showProfile = false; profileShared = false; break;
             case Menus::BtnResetClassic:           // one map's best: ask first, scores never come back
                 showQuitConfirm = true;
                 confirmWhat = 6;
@@ -1238,6 +1256,8 @@ static int gameMain()
         if (showQuitConfirm) return;
         if (showKeyBinds) return;              // the binds screen: A only works its own buttons,
                                                // never "next level" behind it
+        if (showProfile) return;               // v0.1.7: the career page over pause/death/pass - A only
+                                               // works its own buttons, never RESUME/RETRY behind it
         if (gameState == GameState::Loading || gameState == GameState::Cutscene) skipLoading = true;
         else if (gameState == GameState::WordSpin) skipSpin = true;
         else if (paused) setPausedState(false);
@@ -1269,7 +1289,7 @@ static int gameMain()
         else if (showModeSelect)  { showModeSelect = false; modeComingSoon = false; }
         else if (showInfo)        showInfo = false;
         else if (showAbout)       showAbout = false;
-        else if (showProfile)     showProfile = false;   // v0.1.7: back into HIGH SCORES
+        else if (showProfile)     { showProfile = false; profileShared = false; }   // v0.1.7: back into HIGH SCORES (or wherever the corner opened it)
         else if (showScores)      showScores = false;
         else if (showModeInfo)    showModeInfo = false;
         else if (showSkinInfo)    showSkinInfo = false;
@@ -1495,7 +1515,8 @@ static int gameMain()
                 }
                 if (!rebindConsumed &&
                     binds.is(KeyBinds::Action::Pause, key->code) &&
-                    gameState == GameState::Playing && !showQuitConfirm) {
+                    gameState == GameState::Playing && !showQuitConfirm &&
+                    !showProfile) {                          // v0.1.7: P never unpauses under the career page
                     paused = !paused;
                     audio.setPaused(paused);
                     if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
@@ -1575,13 +1596,23 @@ static int gameMain()
                         showScores = false;            // Esc leaves the scores page too
                         audio.play(Sfx::Back);
                     }
+                    // v0.1.7: Esc leaves the PROFILE page - wherever the corner
+                    // opened it from (pause included: one Esc, one layer, and the
+                    // frozen game stays frozen underneath).
+                    if (key->code == sf::Keyboard::Key::Escape && showProfile && !escConsumed) {
+                        showProfile = false;
+                        profileShared = false;
+                        escConsumed = true;
+                        audio.play(Sfx::Back);
+                    }
                     if (key->code == sf::Keyboard::Key::Escape && !escConsumed) {
                         if (paused) setPausedState(false);
                         else if (gameState == GameState::Playing) setPausedState(true);
                     }
                 }
                 if (key->code == sf::Keyboard::Key::Enter && !key->alt && !enterConsumed &&
-                    !showQuitConfirm && !showKeyBinds) {     // Enter = the main button (never behind the binds screen)
+                    !showQuitConfirm && !showKeyBinds && !showProfile) {   // Enter = the main button (never behind
+                                                                           // the binds screen or the career page)
                     if (paused) setPausedState(false);
                     else if (gameState == GameState::DeathScreen) {   // ENTER / gamepad A retry: roll the word slot too
                         wantSpin = wordModeActive; wordRoundNeeded = true; startNewGame();
@@ -1593,7 +1624,7 @@ static int gameMain()
             if (const auto* jb = event->getIf<sf::Event::JoystickButtonPressed>()) {
                 if (jb->button == 0)      menuConfirm();                          // A
                 else if (jb->button == 1) menuBack();                             // B
-                else if (jb->button == 7 && !showQuitConfirm) {                   // Start: pause / resume
+                else if (jb->button == 7 && !showQuitConfirm && !showProfile) {   // Start: pause / resume
                     if (paused) setPausedState(false);
                     else if (gameState == GameState::Playing) setPausedState(true);
                 }
@@ -2179,6 +2210,10 @@ static int gameMain()
         else if (gameState == GameState::DeathScreen)              deathPanel.draw(window);
         else if (gameState == GameState::LevelClear && passVisible) passPanel.draw(window);
         if (showKeyBinds) keyBindsPanel.draw(window);          // opened from the pass menu, over the level screen
+        // v0.1.7: the PROFILE page opened by a corner person icon sits over the
+        // frozen game the same way the binds screen does (the title state draws
+        // it in its own chain above - this line is the pause/death/pass copy).
+        if (showProfile && gameState != GameState::Title) profilePanel.draw(window);
         if (showQuitConfirm) quitPanel.draw(window);
         if (updateVisible) updatePanel.draw(window);           // the update dialog sits on top of everything
         if (wordModeActive) wordMode.drawWordBar(window);
