@@ -1,5 +1,7 @@
 #include "menus.h"
 
+#include "profile.h"                           // v0.1.7: the PROFILE page reads the history
+
 #include <string>
 #include "version.h"
 
@@ -494,7 +496,72 @@ void Menus::buildScores(Panel& p, int classic, int word, int snake) {
     // half-width pair, its centered label ran into the glyph. The About
     // page's full-width rows fit icon and text side by side.
     p.addButton(BtnResetAllScores, "RESET ALL", {112.f, 180.f}, kBtn, 8.f, Panel::Icon::Restart);
-    p.addButton(BtnScoresBack,     "BACK",      {112.f, 208.f}, kBtn, 8.f, Panel::Icon::Back);
+    // v0.1.7: the history system's PROFILE page joins BACK on the bottom
+    // line - the same half-width pair the INFO page carries (HELP | BACK).
+    // The career page reads the whole profile.txt: every run, win, kill,
+    // death and level the player ever banked, per mode and lifetime.
+    p.addButton(BtnProfile,     "PROFILE", {82.f, 206.f}, {56.f, 14.f}, 8.f);
+    p.addButton(BtnScoresBack,  "BACK",    {142.f, 206.f}, {56.f, 14.f}, 8.f);
+}
+
+// The PROFILE page (v0.1.7): the player's whole career, read straight out
+// of the history system. A per-mode table (runs, deaths, kills, best level)
+// and the lifetime rows underneath - dots, pellets, fruit, level clears,
+// word wins, the tail's kills, extra lives and the time actually played.
+// RESET SCORES never touches any of it: the high scores are the files this
+// page is opened from, the profile is the history behind them.
+void Menus::buildProfile(Panel& p) {
+    p.clear();
+    p.setDim(235);
+
+    p.addText("PROFILE",                {112.f, 22.f}, kYellow, 16.f);
+    p.addText("EVERY RUN REMEMBERED",   {112.f, 44.f}, kWhite, 6.f);
+
+    // The per-mode table: three number columns, one row per stat. The label
+    // column sits left (left-aligned so long words never cross the table),
+    // the numbers are centered in their columns like the scores page's.
+    p.addText("CLASSIC", {100.f, 58.f}, kCyan, 6.f);
+    p.addText("WORD",    {148.f, 58.f}, kCyan, 6.f);
+    p.addText("SNAKE",   {196.f, 58.f}, kCyan, 6.f);
+
+    struct Row { const char* label; int a, b, c; };
+    const Row rows[] = {
+        { "RUNS",       Profile::runs(Profile::Mode::Classic),
+                        Profile::runs(Profile::Mode::Word),
+                        Profile::runs(Profile::Mode::Snake) },
+        { "DEATHS",     Profile::deaths(Profile::Mode::Classic),
+                        Profile::deaths(Profile::Mode::Word),
+                        Profile::deaths(Profile::Mode::Snake) },
+        { "KILLS",      Profile::kills(Profile::Mode::Classic),
+                        Profile::kills(Profile::Mode::Word),
+                        Profile::kills(Profile::Mode::Snake) },
+        { "BEST LEVEL", Profile::bestLevel(Profile::Mode::Classic),
+                        Profile::bestLevel(Profile::Mode::Word),
+                        Profile::bestLevel(Profile::Mode::Snake) },
+    };
+    for (int i = 0; i < 4; ++i) {
+        const float y = 72.f + 12.f * i;
+        p.addText(rows[i].label, {20.f, y}, kWhite, 6.f, Panel::Align::Left);
+        p.addText(std::to_string(rows[i].a), {100.f, y}, kWhite, 6.f);
+        p.addText(std::to_string(rows[i].b), {148.f, y}, kWhite, 6.f);
+        p.addText(std::to_string(rows[i].c), {196.f, y}, kWhite, 6.f);
+    }
+
+    // The lifetime block: one centered line per pair, the time in yellow.
+    p.addText("LIFETIME", {112.f, 124.f}, kCyan, 6.f);
+    p.addText("DOTS " + std::to_string(Profile::dotsEaten())
+              + " - PELLETS " + std::to_string(Profile::pelletsEaten())
+              + " - FRUIT " + std::to_string(Profile::fruitEaten()),
+              {112.f, 138.f}, kWhite, 6.f);
+    p.addText("LEVELS CLEARED " + std::to_string(Profile::levelsCleared())
+              + " - WORDS WON " + std::to_string(Profile::wordWins()),
+              {112.f, 152.f}, kWhite, 6.f);
+    p.addText("TAIL KILLS " + std::to_string(Profile::tailKills())
+              + " - EXTRA LIVES " + std::to_string(Profile::extraLives()),
+              {112.f, 166.f}, kWhite, 6.f);
+    p.addText("TIME PLAYED " + Profile::timePlayed(), {112.f, 180.f}, kYellow, 6.f);
+
+    p.addButton(BtnProfileBack, "BACK", {112.f, 208.f}, kBtn, 8.f, Panel::Icon::Back);
 }
 
 // The locked skin's info page (opened by the (i) in the skin box's corner):
