@@ -111,6 +111,21 @@ The history lives in `profile.txt` and grows every run. RESET SCORES
 wipes only the best-run files — the profile is history, and history
 survives a reset.
 
+**Opening it from anywhere.** Every page that can carry one — the home
+menu, SELECT MODE, SETTINGS, RESOLUTION, KEY BINDS, INFO, ABOUT, HIGH
+SCORES, the pause menu, and the game-over / level-clear / WORD FOUND!
+screens — has a **person icon in its top-left corner** that opens the
+profile page directly. Opened from the pause menu it reads the history
+while the maze stays frozen; BACK, Esc or the gamepad's B returns to
+wherever you opened it from.
+
+**Sharing it.** The profile page's **SHARE** button (beside BACK) puts
+the whole career on your clipboard as one paste-ready block — the
+headline sums the modes (runs, deaths, kills), then the best level per
+mode, the lifetime lines and the time played — and closes with the
+repo link, so whoever you paste it to can download and play too. The
+page answers COPIED TO CLIPBOARD! until you open it again.
+
 ## Settings
 
 The gear on the home menu opens the settings page:
