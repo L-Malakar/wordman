@@ -42,6 +42,37 @@
   </tr>
 </table>
 
+# Skins
+
+The home page's skin box holds nine planned Pac-Man skins — four are in the
+game today, five more are on the way. The classic PAC-MAN ships unlocked;
+MS. PACK, COOKIE-MAN and BAD-MAN each hide behind a mission (clear levels
+1-3 of one run without dying, eat 50 ghosts in total, eat 20 pickups in
+total) that reveals itself once a run reaches the skin box's LEVEL + PTS
+gate — the missions, the maze colours each skin paints and the
+Ctrl + 1…4 quick-wear live in [Skins, keys and settings](#skins-keys-and-settings).
+The five gray slots keep their place until the next skins land.
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="main/assets/graphic/game/Pac-man/Pac%20Man.png" alt="PAC-MAN" width="150"><br><sub><b>PAC-MAN</b></sub></td>
+    <td align="center"><img src=".github/skins/mspack.png" alt="MS. PACK" width="150"><br><sub><b>MS. PACK</b></sub></td>
+    <td align="center"><img src=".github/skins/cookieman.png" alt="COOKIE-MAN" width="150"><br><sub><b>COOKIE-MAN</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src=".github/skins/badman.png" alt="BAD-MAN" width="150"><br><sub><b>BAD-MAN</b></sub></td>
+    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="150"><br><sub><b>COMING SOON</b></sub></td>
+    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="150"><br><sub><b>COMING SOON</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="150"><br><sub><b>COMING SOON</b></sub></td>
+    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="150"><br><sub><b>COMING SOON</b></sub></td>
+    <td align="center"><img src=".github/skins/coming_soon.png" alt="Coming soon" width="150"><br><sub><b>COMING SOON</b></sub></td>
+  </tr>
+</table>
+</div>
+
 # Download (`Windows`)
 
 <table>
