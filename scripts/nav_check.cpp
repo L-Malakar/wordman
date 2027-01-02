@@ -179,6 +179,15 @@ int main() {
     const std::vector<Btn> info = {                 // v0.1.6: HELP (F1 icon) + BACK
         {1, 82, 242, 56, 14}, {2, 142, 242, 56, 14},
     };
+    const std::vector<Btn> scores = {               // v0.1.7: PROFILE joined BACK on the
+                                                    // bottom line (the INFO pair's shape):
+                                                    // three trash icons, RESET ALL, the pair
+        {1, 186, 86, 18, 14}, {2, 186, 116, 18, 14}, {3, 186, 146, 18, 14},
+        {4, 112, 180, 116, 16}, {5, 82, 206, 56, 14}, {6, 142, 206, 56, 14},
+    };
+    const std::vector<Btn> profile = {              // v0.1.7: the career page - one BACK
+        {1, 112, 208, 116, 16},
+    };
     std::vector<Btn> binds;                         // 10 binds + reset icons + 2 wide buttons
     for (int i = 0; i < 10; ++i)
         binds.push_back({ i + 1, (i % 2 == 0) ? 51.f : 163.f, 82.5f + 18.f * (i / 2), 90.f, 13.f });
@@ -199,6 +208,8 @@ int main() {
     CHECK(fullyReachable(settings, "SETTINGS"), "SETTINGS: arrows reach every button");
     CHECK(fullyReachable(about, "ABOUT"), "ABOUT: arrows reach every button");
     CHECK(fullyReachable(info, "INFO"), "INFO: arrows reach every button");
+    CHECK(fullyReachable(scores, "SCORES"), "SCORES: arrows reach every button (incl. PROFILE)");
+    CHECK(fullyReachable(profile, "PROFILE"), "PROFILE: arrows reach every button");
     CHECK(fullyReachable(binds, "KEY BINDS"), "KEY BINDS: arrows reach every button (incl. RESET DEFAULTS)");
 
     // 2. directional sanity
@@ -231,6 +242,12 @@ int main() {
     CHECK(pickNew(about, 7, 0, -1) == 5, "ABOUT: Up from HELP lands on DEV PROFILE");
     CHECK(pickNew(about, 8, 0, -1) == 5, "ABOUT: Up from BACK lands on DEV PROFILE");
     CHECK(pickNew(about, 6, 0, 1) == -1, "ABOUT: Down from CHECK UPDATE stays (the pair lies outside the cone)");
+    CHECK(pickNew(scores, 4, 1, 0) == 6, "SCORES: Right from RESET ALL lands on BACK (the pair sits below-right)");
+    CHECK(pickNew(scores, 4, -1, 0) == 5, "SCORES: Left from RESET ALL lands on PROFILE");
+    CHECK(pickNew(scores, 5, 1, 0) == 4, "SCORES: Right from PROFILE returns to RESET ALL (the nearest step)");
+    CHECK(pickNew(scores, 3, 0, 1) == 6, "SCORES: Down from PAC-SNAKE's trash lands on BACK");
+    CHECK(pickNew(scores, 6, 0, -1) == 3, "SCORES: Up from BACK returns to the trash column");
+    CHECK(pickNew(scores, 5, 0, -1) == 1, "SCORES: Up from PROFILE climbs into the trash column's top");
 
     // 3. the diagnosis: the old alignment score really orphans RESET DEFAULTS
     {
