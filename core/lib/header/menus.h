@@ -6,7 +6,7 @@
 
 // What each screen looks like. The ids are what Panel::mousePressed returns.
 namespace Menus {
-enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall, BtnKeyBinds, BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight, BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight, BtnBindPause, BtnBindMute, BtnBindsReset, BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight, BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight, BtnBindRPause, BtnBindRMute, BtnSnakeMode, BtnSkinPrev, BtnSkinNext, BtnUpdateNow, BtnUpdateLater, BtnCheckUpdate, BtnScores, BtnScoresBack, BtnResetClassic, BtnResetWord, BtnResetSnake, BtnResetAllScores, BtnSkinInfo, BtnSkinInfoBack, BtnUpdateExit, BtnReverse, BtnModeInfoWord, BtnModeInfoSnake, BtnModeInfoSoon, BtnModesInfoBack, BtnResolution, BtnResPick, BtnHelp };
+enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall, BtnKeyBinds, BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight, BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight, BtnBindPause, BtnBindMute, BtnBindsReset, BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight, BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight, BtnBindRPause, BtnBindRMute, BtnSnakeMode, BtnSkinPrev, BtnSkinNext, BtnUpdateNow, BtnUpdateLater, BtnCheckUpdate, BtnScores, BtnScoresBack, BtnResetClassic, BtnResetWord, BtnResetSnake, BtnResetAllScores, BtnSkinInfo, BtnSkinInfoBack, BtnUpdateExit, BtnReverse, BtnModeInfoWord, BtnModeInfoSnake, BtnModeInfoSoon, BtnModesInfoBack, BtnResolution, BtnResPick, BtnHelp, BtnProfile, BtnProfileBack };
 enum ModeInfoPage { MiWord, MiSnake, MiSoon };   // which (i) was pressed: a locked mode's rule, or the coming-soon tease
 
 void buildTitle(Panel& p, Skins::Skin skin);                // PLAY / INFO / QUIT + the skin zone
@@ -28,6 +28,7 @@ void buildUpdate(Panel& p, const std::string& ver, UpdateChecker::State st, int 
 void buildInfo(Panel& p);                                    // controls and credits
 void buildAbout(Panel& p, const std::string& ver, UpdateChecker::State st, bool offline = false);   // links: source, bugs, features, dev - plus the live updater line (CHECK UPDATE answers here); offline = the check says this machine has no internet: the browser links go dull
 void buildScores(Panel& p, int classic, int word, int snake);   // HIGH SCORES: the best run on each of the three maps
+void buildProfile(Panel& p);                                    // PROFILE: the whole career the history system keeps (v0.1.7)
 void buildSkinInfo(Panel& p, Skins::Skin s);                    // a locked skin's mission page: the goal and its N/M progress
 void buildModeInfo(Panel& p, ModeInfoPage m);   // a locked mode row's (i): its unlock rule; the COMING SOON slot's (i) only says COMING SOON!!
 }
