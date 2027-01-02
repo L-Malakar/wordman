@@ -186,7 +186,7 @@ std::string timePlayed() {
 }
 
 std::string shareText() {
-    // The SHARE button's payload (v0.1.7): the whole career as one
+    // The share sheet's COPY TEXT payload (v0.1.7): the whole career as one
     // paste-ready block for anywhere a friend might read it, closing with
     // the repo link so they can download and play too. Same numbers and
     // wording the PROFILE page shows, summed across the modes like the
@@ -210,5 +210,24 @@ std::string shareText() {
          + " - EXTRA LIVES " + std::to_string(s_extras) + "\n"
            "TIME PLAYED " + timePlayed() + "\n"
            "PLAY FREE: https://github.com/L-Malakar/Wordman";
+}
+
+std::string shareSummary() {
+    // The share sheet's short line (v0.1.7): the same career as ONE line,
+    // for the app rows that carry a short text instead of the whole card
+    // (the X post and the Reddit title). One line also means one
+    // percent-encodable run with no newlines to survive a URL.
+    const auto sum = [](const std::array<int, MODE_COUNT>& a) {
+        return a[idx(Mode::Classic)] + a[idx(Mode::Word)] + a[idx(Mode::Snake)];
+    };
+    return "MY WORD-MAN PROFILE"
+           " - RUNS "   + std::to_string(sum(s_runs))
+         + " - DEATHS " + std::to_string(sum(s_deaths))
+         + " - KILLS "  + std::to_string(sum(s_kills))
+         + " - BEST LEVELS CLASSIC " + std::to_string(s_best[idx(Mode::Classic)])
+         + " / WORD "  + std::to_string(s_best[idx(Mode::Word)])
+         + " / SNAKE " + std::to_string(s_best[idx(Mode::Snake)])
+         + " - TIME PLAYED " + timePlayed()
+         + " - PLAY FREE: https://github.com/L-Malakar/Wordman";
 }
 }
